@@ -34,6 +34,12 @@ npx skills add github.com/Taste-AI/skills/tree/main/skills/taste-director
 npx skills add github.com/Taste-AI/skills/tree/main/skills/brand-adherence
 ```
 
+## Start right away
+
+An agent with no Taste Engine credentials can start without any setup. It registers its own trial account with [auth.md](https://engine.tastelabs.com/auth.md) (10 credits, no API key, no sign-up), calls the [HTTP API](https://docs.tastelabs.com/quickstart) with that token, and the person can claim the account later to keep it. The skills are served over the same API, free: `GET https://api.tastelabs.com/skills` lists them. See [Agent sign-up](https://docs.tastelabs.com/ai-tools/agent-sign-up).
+
+For regular use, connect the MCP server below.
+
 ## Connect the MCP
 
 `npx skills add` installs the instructions, not the tools, so connect the MCP server too:
