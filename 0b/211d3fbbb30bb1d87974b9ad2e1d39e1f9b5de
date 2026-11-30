@@ -1,0 +1,19 @@
+README.md
+  s_17145812a5c5e8::t_9b85e9f4ed985a 37-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "0b211d3fbbb30bb1d87974b9ad2e1d39e1f9b5de",
+  "prompts": {},
+  "sessions": {
+    "s_17145812a5c5e8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "05966457-8e40-4d21-be23-745ae9b2f258",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Tadeo Donegana Braunschweig <tadeo@thetaste.ai>"
+    }
+  }
+}
