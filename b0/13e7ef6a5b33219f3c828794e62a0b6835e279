@@ -1,0 +1,23 @@
+.cursor-plugin/marketplace.json
+  s_a91f433d218c88::t_bed1910596daa7 1-17
+docs/grok-bot.md
+  s_a91f433d218c88::t_63e2f4a71b906c 1-86
+.cursor-plugin/plugin.json
+  s_a91f433d218c88::t_bed1910596daa7 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "b013e7ef6a5b33219f3c828794e62a0b6835e279",
+  "prompts": {},
+  "sessions": {
+    "s_a91f433d218c88": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20ec4-2ab8-7130-a776-715032dd821c",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Tadeo Donegana Braunschweig <tadeo@thetaste.ai>"
+    }
+  }
+}
