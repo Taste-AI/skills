@@ -102,6 +102,33 @@ Maintain the skills and their supporting resources in this repository, together 
 
 ## Development Checks
 
+### OpenAI directory updates
+
+The existing OpenAI listing uses `brand-api` as its package name and MCP key.
+Keep those internal identifiers in `plugin.json` and `mcp.json`: OpenAI rejects
+an update whose package name differs from the existing listing
+([submission errors](https://developers.openai.com/plugins/deploy/submission-errors#zip-upload-errors-and-warnings)).
+The public name remains **Taste Engine** through
+`extensions.com.openai.interface.displayName`. Claude's separate manifests
+continue to use `taste-engine`.
+
+From the committed release, build the OpenAI ZIP with all three skills and the
+listing assets:
+
+```bash
+git archive --format=zip --output=/tmp/taste-engine-openai.zip HEAD \
+  plugin.json mcp.json skills assets README.md LICENSE
+```
+
+Upload it to the existing OpenAI plugin, then complete its checks, review, and
+publication. Packaging does not publish anything or replace the review process.
+The manifest includes the required five positive and three negative review
+scenarios. Run them with the dedicated reviewer account before submitting, add
+an accessible demo-recording URL to `extensions.com.openai.review`, and enter
+reviewer credentials separately in the portal. Keep credentials out of the ZIP.
+
+### Claude directory validation
+
 Validate the complete plugin package with:
 
 ```bash
