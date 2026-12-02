@@ -55,7 +55,7 @@ The server uses streamable HTTP. Add its URL and complete the browser sign-in to
 
 ## Install as a Plugin
 
-The Claude and Codex plugins use separate manifests with one shared skills directory. Each manifest declares the remote Taste Engine MCP server inline at `https://mcp.tastelabs.com/mcp`; complete the browser OAuth sign-in when prompted. Claude keeps the server key `taste-engine`, and Codex keeps `brand-api` to preserve the existing identifiers. The standalone `npx skills add` installation still needs the separate MCP setup above.
+The Claude and Codex plugins use separate manifests with one shared skills directory. Claude declares its MCP server inline, while Codex references `./codex-mcp.json`. Both connect to `https://mcp.tastelabs.com/mcp`; complete the browser OAuth sign-in when prompted. The Codex-specific filename prevents Claude from automatically loading a second MCP connection from a root `.mcp.json`. Claude keeps the server key `taste-engine`, and Codex keeps `brand-api` to preserve the existing identifiers. The standalone `npx skills add` installation still needs the separate MCP setup above.
 
 In Claude Code:
 
@@ -110,6 +110,7 @@ Maintain the skills and their supporting resources in this repository, together 
 | `.claude-plugin/plugin.json` | Claude plugin configuration |
 | `.claude-plugin/marketplace.json` | `/plugin install` from this repo |
 | `.codex-plugin/plugin.json` | Codex plugin configuration |
+| `codex-mcp.json` | Codex MCP configuration referenced by its manifest |
 | [assets/taste-icon.png](assets/taste-icon.png) | the directory listings |
 
 ## Development Checks
