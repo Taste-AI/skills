@@ -5,20 +5,22 @@ Claude manifest and icon, native `.mcp.json`, license, README and all three skil
 with their supporting files. It has no symlinks or references to parent folders.
 The OpenAI-specific root `plugin.json` and `mcp.json` are deliberately excluded.
 
-The canonical skills remain in the root `skills/` directory. Edit those files,
-the root Claude manifest/icon or `.mcp.json`, then regenerate and commit:
+The root files remain in place for the existing integrations. This package
+contains committed copies, maintained manually. When shared skills change,
+update both `skills/` and `packages/claude/skills/` in the same PR. Likewise,
+keep the Claude manifest, icon, `.mcp.json` and license aligned with their root
+counterparts. Keep the package README's description and data-sharing guidance
+aligned with the root documentation.
+
+Before a release, compare the skill copies and validate the Claude package:
 
 ```sh
-python3 packaging/sync_claude.py
-python3 packaging/sync_claude.py --check
+diff -qr skills packages/claude/skills
 claude plugin validate packages/claude --strict --profile directory
 ```
 
-The package README is generated from the Claude description, skill links and the
-root README's data-sharing section. Do not edit generated files directly. Run
-the `--check` command above manually before each release to detect missing,
-changed or unexpected files; the generator removes stale files only inside
-`packages/claude`.
+There is no sync script or automated workflow. The validator checks the package
+structure; it does not check whether the copies match the root files.
 
 ## Claude directory validation and rollout
 
