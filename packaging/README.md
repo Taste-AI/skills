@@ -15,9 +15,10 @@ claude plugin validate packages/claude --strict --profile directory
 ```
 
 The package README is generated from the Claude description, skill links and the
-root README's data-sharing section. Do not edit generated files directly. CI
-checks for missing, changed or unexpected files; the generator removes stale
-files only inside `packages/claude`.
+root README's data-sharing section. Do not edit generated files directly. Run
+the `--check` command above manually before each release to detect missing,
+changed or unexpected files; the generator removes stale files only inside
+`packages/claude`.
 
 ## Claude directory validation and rollout
 
