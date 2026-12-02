@@ -1,6 +1,7 @@
 {
   "mcpServers": {
     "brand-api": {
+      "type": "streamable-http",
       "url": "https://mcp.tastelabs.com/mcp"
     }
   }
