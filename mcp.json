@@ -3,17 +3,7 @@
   "mcpServers": {
     "brand-api": {
       "type": "streamable-http",
-      "url": "https://mcp.tastelabs.com/mcp",
-      "extensions": {
-        "com.openai": {
-          "auth": {
-            "type": "oauth",
-            "client": {
-              "mode": "dcr"
-            }
-          }
-        }
-      }
+      "url": "https://mcp.tastelabs.com/mcp"
     }
   }
 }
