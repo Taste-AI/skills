@@ -76,9 +76,15 @@ To try a local clone without installing, run `claude --plugin-dir .` from its ro
 
 Extraction runs through `extract_website`, `poll_brand_extraction` and `get_website_result`. A brand guidelines PDF, the image of one finished marketing piece, or 1 to 12 of a brand's photos go through `extract_brand_kit`, `extract_brand_asset` or `extract_photography` instead, each read with its own result tool. An extraction of any kind costs 2 credits, a fast search 1, a deep search 2, a similar-brands search 1, a fast adherence check 1 and a full one 3. Reading back a result you already paid for is free.
 
-The adherence verifier extracts both pages from their URLs, so each page must be reachable by Taste Engine. Use a deployed URL or the Taste Labs SSH tunnel for a localhost page.
+## Data sharing and local previews
 
-The tunnel connects to `tunnel.tasting.dev` and forwards requests to the configured localhost port (3000 in the provided command), making the page content and assets served there available to Taste Labs for crawling. The printed `http://crawl-<uuid>` address is a private tunnel alias. Keep SSH running during extraction and adherence checks: the tunnel closes when SSH exits or its deadline expires (one hour in the provided command).
+MCP calls send source URLs, task-specific search queries and job parameters to [Taste Engine](https://mcp.tastelabs.com/mcp). Taste Engine fetches the referenced websites, PDFs or images and processes their content and visual assets for extraction, search or brand-adherence analysis. Use public references relevant to the task; share private sources only with the user's approval.
+
+The adherence verifier fetches both pages from their URLs. Prefer an already deployed or approved preview URL. A localhost preview can be shared through the Taste Labs SSH tunnel, but this is optional: before starting a local server or tunnel for sharing, the agent must explain the preview folder, port, destination and content exposed, and obtain the user's approval for that scope. If the user declines, continue the local work and report that the remote check was skipped.
+
+The SSH connection to `tunnel.tasting.dev` lets Taste Engine request the page content and assets served on the approved localhost port, not just the single URL submitted for a check. Serve only the intended preview output, with no repository root, secrets, private application routes or symlinks to files outside the approved folder. The [brand-adherence instructions](skills/brand-adherence/SKILL.md) use an explicit preview directory and bind the static server to loopback.
+
+The printed `http://crawl-<uuid>` address is a private tunnel alias used by Taste Engine. Keep the tunnel open only during the approved analysis. On completion, failure or cancellation, stop SSH and any preview server started for this task; leave pre-existing user services running. The one-hour deadline is a fallback, not the cleanup step. Renewing the same tunnel for the same approved task is allowed; get fresh approval if the folder, port, destination or data being shared changes.
 
 ## Teams
 

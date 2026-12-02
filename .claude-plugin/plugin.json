@@ -1,8 +1,8 @@
 {
   "name": "taste-engine",
   "displayName": "Taste Engine",
-  "description": "Find real brand references, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand.",
-  "version": "0.4.0",
+  "description": "Find real brand references, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand. Sends selected source URLs and search queries to Taste Engine, which fetches the referenced content for analysis. Local preview content is shared through the Taste Labs tunnel (tunnel.tasting.dev) only with your approval.",
+  "version": "0.4.1",
   "author": {
     "name": "Taste Labs",
     "email": "support@tastelabs.com",
@@ -10,7 +10,7 @@
   },
   "homepage": "https://engine.tastelabs.com",
   "repository": "https://github.com/Taste-AI/skills",
-  "icon": "./assets/taste-icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://docs.tastelabs.com",
   "supportUrl": "https://docs.tastelabs.com",
   "privacyPolicyUrl": "https://tastelabs.com/legal/privacy-policy",
