@@ -2,7 +2,7 @@
 
 Agent skills for the [Taste Engine](https://engine.tastelabs.com): search for design references, build a new page inside a brand that already exists, then grade the result against the reference.
 
-Skills use the open [`SKILL.md`](https://github.com/vercel-labs/skills) standard, so the same folders work across Claude Code, Codex, Cursor, OpenCode, Gemini CLI, and other agents that support it. This validation candidate bundles the skills only. It does not include an MCP connection; connect Taste Engine separately to use its tools.
+Skills use the open [`SKILL.md`](https://github.com/vercel-labs/skills) standard, so the same folders work across Claude Code, Codex, Cursor, OpenCode, Gemini CLI, and other agents that support it. The Claude and Codex plugins bundle these same skills with the Taste Engine MCP connection.
 
 ## Skills
 
@@ -55,7 +55,7 @@ The server uses streamable HTTP. Add its URL and complete the browser sign-in to
 
 ## Install as a Plugin
 
-This validation candidate uses separate Claude and Codex manifests with one shared skills directory. It intentionally bundles no MCP server. Use the separate connection instructions above before running skills that call Taste Engine tools.
+The Claude and Codex plugins use separate manifests with one shared skills directory. Each manifest declares the remote Taste Engine MCP server inline at `https://mcp.tastelabs.com/mcp`; complete the browser OAuth sign-in when prompted. Claude keeps the server key `taste-engine`, and Codex keeps `brand-api` to preserve the existing identifiers. The standalone `npx skills add` installation still needs the separate MCP setup above.
 
 In Claude Code:
 

@@ -92,5 +92,10 @@
         "release_notes": "Rename the public listing to Taste Engine while preserving the existing OpenAI package and MCP identifiers so this release updates the installed plugin. Includes the latest brand-search, brand-adherence and taste-director skills, which carry session_id into every later call of the same task."
       }
     }
+  },
+  "mcpServers": {
+    "brand-api": {
+      "url": "https://mcp.tastelabs.com/mcp"
+    }
   }
 }
