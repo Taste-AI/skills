@@ -2,7 +2,7 @@
   "name": "taste-engine",
   "displayName": "Taste Engine",
   "description": "Search expert-curated design references (websites and graphic assets), find designs with a similar look, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand. Sends selected source URLs and search queries to Taste Engine, which fetches the referenced content for analysis. Local preview content is shared through the Taste Labs tunnel (tunnel.tasting.dev) only with your approval.",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "author": {
     "name": "Taste Labs",
     "email": "support@tastelabs.com",

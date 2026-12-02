@@ -2,7 +2,7 @@
 
 Agent skills for the [Taste Engine](https://engine.tastelabs.com): search for design references, build a new page inside a brand that already exists, then grade the result against the reference.
 
-Skills use the open [`SKILL.md`](https://github.com/vercel-labs/skills) standard, so the same folders work across Claude Code, Codex, Cursor, OpenCode, Gemini CLI, and other agents that support it. They are also available together as the Taste Engine plugin, which bundles the skills with their MCP connection configuration.
+Skills use the open [`SKILL.md`](https://github.com/vercel-labs/skills) standard, so the same folders work across Claude Code, Codex, Cursor, OpenCode, Gemini CLI, and other agents that support it. This validation candidate bundles the skills only. It does not include an MCP connection; connect Taste Engine separately to use its tools.
 
 ## Skills
 
@@ -55,7 +55,7 @@ The server uses streamable HTTP. Add its URL and complete the browser sign-in to
 
 ## Install as a Plugin
 
-The Taste Engine plugin bundles these skills and the MCP connection configuration for Claude (Claude Code, claude.ai, Cowork) and OpenAI (ChatGPT, Codex).
+This validation candidate uses separate Claude and Codex manifests with one shared skills directory. It intentionally bundles no MCP server. Use the separate connection instructions above before running skills that call Taste Engine tools.
 
 In Claude Code:
 
@@ -107,9 +107,9 @@ Maintain the skills and their supporting resources in this repository, together 
 | path | for |
 |---|---|
 | `skills/` | skill instructions and supporting resources |
-| `.claude-plugin/plugin.json`, `.mcp.json` | Claude plugin and MCP configuration |
+| `.claude-plugin/plugin.json` | Claude plugin configuration |
 | `.claude-plugin/marketplace.json` | `/plugin install` from this repo |
-| `plugin.json`, `mcp.json` | OpenAI plugin and MCP configuration |
+| `.codex-plugin/plugin.json` | Codex plugin configuration |
 | [assets/taste-icon.png](assets/taste-icon.png) | the directory listings |
 
 ## Development Checks
