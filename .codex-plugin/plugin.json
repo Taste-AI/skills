@@ -93,5 +93,5 @@
       }
     }
   },
-  "mcpServers": "./codex-mcp.json"
+  "mcpServers": "./mcp.json"
 }
