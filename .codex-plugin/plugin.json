@@ -93,9 +93,5 @@
       }
     }
   },
-  "mcpServers": {
-    "brand-api": {
-      "url": "https://mcp.tastelabs.com/mcp"
-    }
-  }
+  "mcpServers": "./codex-mcp.json"
 }
