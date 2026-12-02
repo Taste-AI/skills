@@ -1,7 +1,6 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "brand-api",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Find real brand references, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand.",
   "author": {
     "name": "Taste Labs",
@@ -10,31 +9,32 @@
   },
   "homepage": "https://engine.tastelabs.com",
   "repository": "https://github.com/Taste-AI/skills",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Taste Engine",
+    "shortDescription": "Find, extract and check brands",
+    "longDescription": "Taste Engine turns a website URL into a structured brand system: colors, typography, layout and components, plus the captured HTML, CSS and screenshots. It also reads a brand guidelines PDF into a brand kit, one finished marketing piece into its design system, and a set of the brand's photos into a photography profile. Search a curated corpus of brand sites by aesthetic, build new pages inside an existing brand, and score how closely a page follows it. Ships with three skills: brand-search, taste-director and brand-adherence.",
+    "developerName": "Taste Labs",
+    "category": "Creativity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://engine.tastelabs.com",
+    "supportURL": "https://docs.tastelabs.com",
+    "privacyPolicyURL": "https://tastelabs.com/legal/privacy-policy",
+    "termsOfServiceURL": "https://tastelabs.com/legal/terms-of-service",
+    "defaultPrompt": [
+      "Find brands with a warm pastel skincare look",
+      "Extract the brand system of stripe.com"
+    ],
+    "brandColor": "#000000",
+    "brandColorDark": "#FFFFFF",
+    "composerIcon": "./assets/taste-icon.png",
+    "logo": "./assets/taste-icon.png"
+  },
   "extensions": {
     "com.openai": {
-      "interface": {
-        "displayName": "Taste Engine",
-        "shortDescription": "Find, extract and check brands",
-        "longDescription": "Taste Engine turns a website URL into a structured brand system: colors, typography, layout and components, plus the captured HTML, CSS and screenshots. It also reads a brand guidelines PDF into a brand kit, one finished marketing piece into its design system, and a set of the brand's photos into a photography profile. Search a curated corpus of brand sites by aesthetic, build new pages inside an existing brand, and score how closely a page follows it. Ships with three skills: brand-search, taste-director and brand-adherence.",
-        "developerName": "Taste Labs",
-        "category": "Creativity",
-        "capabilities": [
-          "Read",
-          "Write"
-        ],
-        "websiteURL": "https://engine.tastelabs.com",
-        "supportURL": "https://docs.tastelabs.com",
-        "privacyPolicyURL": "https://tastelabs.com/legal/privacy-policy",
-        "termsOfServiceURL": "https://tastelabs.com/legal/terms-of-service",
-        "defaultPrompt": [
-          "Find brands with a warm pastel skincare look",
-          "Extract the brand system of stripe.com"
-        ],
-        "brandColor": "#000000",
-        "brandColorDark": "#FFFFFF",
-        "composerIcon": "./assets/taste-icon.png",
-        "logo": "./assets/taste-icon.png"
-      },
       "review": {
         "test_cases": {
           "positive": [
@@ -92,5 +92,6 @@
         "release_notes": "Rename the public listing to Taste Engine while preserving the existing OpenAI package and MCP identifiers so this release updates the installed plugin. Includes the latest brand-search, brand-adherence and taste-director skills, which carry session_id into every later call of the same task."
       }
     }
-  }
+  },
+  "mcpServers": "./mcp.json"
 }

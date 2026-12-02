@@ -2,7 +2,7 @@
 
 Agent skills for the [Taste Engine](https://engine.tastelabs.com): search for design references, build a new page inside a brand that already exists, then grade the result against the reference.
 
-Skills use the open [`SKILL.md`](https://github.com/vercel-labs/skills) standard, so the same folders work across Claude Code, Codex, Cursor, OpenCode, Gemini CLI, and other agents that support it. They are also available together as the Taste Engine plugin, which bundles the skills with their MCP connection configuration.
+Skills use the open [`SKILL.md`](https://github.com/vercel-labs/skills) standard, so the same folders work across Claude Code, Codex, Cursor, OpenCode, Gemini CLI, and other agents that support it. The Claude and Codex plugins bundle these same skills with the Taste Engine MCP connection.
 
 ## Skills
 
@@ -55,7 +55,7 @@ The server uses streamable HTTP. Add its URL and complete the browser sign-in to
 
 ## Install as a Plugin
 
-The Taste Engine plugin bundles these skills and the MCP connection configuration for Claude (Claude Code, claude.ai, Cowork) and OpenAI (ChatGPT, Codex).
+The Taste Engine plugin bundles these skills with the MCP connection for Claude and OpenAI.
 
 In Claude Code:
 
@@ -107,9 +107,10 @@ Maintain the skills and their supporting resources in this repository, together 
 | path | for |
 |---|---|
 | `skills/` | skill instructions and supporting resources |
-| `.claude-plugin/plugin.json`, `.mcp.json` | Claude plugin and MCP configuration |
+| `.claude-plugin/plugin.json` | Claude plugin configuration |
 | `.claude-plugin/marketplace.json` | `/plugin install` from this repo |
-| `plugin.json`, `mcp.json` | OpenAI plugin and MCP configuration |
+| `.codex-plugin/plugin.json` | Codex plugin configuration |
+| `mcp.json` | Codex MCP configuration referenced by its manifest |
 | [assets/taste-icon.png](assets/taste-icon.png) | the directory listings |
 
 ## Development Checks
