@@ -1,7 +1,19 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "brand-api": {
-      "url": "https://mcp.tastelabs.com/mcp"
+      "type": "streamable-http",
+      "url": "https://mcp.tastelabs.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
     }
   }
 }
