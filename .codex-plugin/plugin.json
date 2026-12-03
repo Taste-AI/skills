@@ -1,6 +1,6 @@
 {
   "name": "brand-api",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Find real brand references, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand.",
   "author": {
     "name": "Taste Labs",
@@ -30,8 +30,8 @@
     ],
     "brandColor": "#000000",
     "brandColorDark": "#FFFFFF",
-    "composerIcon": "./assets/taste-icon.png",
-    "logo": "./assets/taste-icon.png"
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png"
   },
   "extensions": {
     "com.openai": {
