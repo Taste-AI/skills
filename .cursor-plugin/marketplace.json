@@ -1,0 +1,17 @@
+{
+  "name": "tastelabs",
+  "owner": {
+    "name": "Taste Labs",
+    "email": "support@tastelabs.com"
+  },
+  "metadata": {
+    "description": "Taste Engine skills and MCP tools for brand-aware design."
+  },
+  "plugins": [
+    {
+      "name": "taste-engine",
+      "source": "./",
+      "description": "Find brand references, extract brand systems, and check brand adherence."
+    }
+  ]
+}
