@@ -29,9 +29,7 @@
       "Extract the brand system of stripe.com"
     ],
     "brandColor": "#000000",
-    "brandColorDark": "#FFFFFF",
-    "composerIcon": "./.claude-plugin/icon.png",
-    "logo": "./.claude-plugin/icon.png"
+    "brandColorDark": "#FFFFFF"
   },
   "extensions": {
     "com.openai": {
