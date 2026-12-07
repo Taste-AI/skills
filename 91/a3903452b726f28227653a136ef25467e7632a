@@ -1,0 +1,19 @@
+.codex-plugin/plugin.json
+  s_760ea4f2134b51::t_2b14ee9e7efc72 32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "91a3903452b726f28227653a136ef25467e7632a",
+  "prompts": {},
+  "sessions": {
+    "s_760ea4f2134b51": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "39132060-f0d2-4788-a16e-2f2ed6a0528b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Tadeo Donegana Braunschweig <tadeo@thetaste.ai>"
+    }
+  }
+}
