@@ -10,7 +10,7 @@ Do every step, in order. Every step is required: a page built without the moodbo
 
 Work in the project folder: every file path below is relative to it.
 
-**What you need.** The Taste Engine MCP (`search`, `extract_website`, `extract_brand_asset`, `poll_brand_extraction`, `get_website_result`, `get_brand_asset_result`), a shell with Python and Pillow, and a browser or screenshot tool. Where one is missing, use the fallback the step gives, or skip only that part and say so when you deliver. If a Taste Engine call returns a `session_id`, pass it into every later call of the task that accepts one.
+**What you need.** The Taste Engine MCP (`search`, `get_search_result`, `extract_website`, `extract_brand_asset`, `get_extraction`), a shell with Python and Pillow, and a browser or screenshot tool. Where one is missing, use the fallback the step gives, or skip only that part and say so when you deliver. Run your first Taste Engine call alone so it returns a `session_id`, then pass that `session_id` into every later call of the task that accepts one — do not fire two initial searches in parallel before you have a `session_id`, or the run splits into two sessions.
 
 ## 1. Read the request
 
@@ -21,13 +21,18 @@ Work in the project folder: every file path below is relative to it.
 
 ## 2. Find the references
 
-Read the `taste-search` skill and follow it: at least three website queries in sequence and at least two graphic queries, with its search options. If the user supplied the references, skip this step, or search only for the source they left open.
+Read the `taste-search` skill and follow it, carrying the `session_id` from the first call into every later call:
+
+- **Websites:** `top_k: 3`, at least three queries in sequence — start with the first website query alone (`depth: "deep"`), then run follow-ups each with a different `filters.layout` (unless the user required a specific layout). Open and inspect every screenshot before the next query.
+- **Graphic pieces:** `top_k: 6`, at least two queries after the first website search. Anchor at least one to a kept website result via `result_id` with `media_type="graphic_asset"` (optionally steered with a flat piece kind such as `"poster"`), and keep the other broader or anchored to a different direction so the moodboard keeps distinct palettes and typefaces. Inspect the previews.
+
+If the user supplied the references, skip this step, or search only for the source they left open.
 
 ## 3. Moodboard and three directions
 
 Before any code, create `moodboard.html`. At the top, put all kept references side by side in a compact grid, uncropped, with source labels and links. Save every kept screenshot and graphic at a stable path in `research/refs/`.
 
-Under the grid, form three visually distinct directions from the references. Compare their composition, typography, palette and imagery side by side. If the directions look alike, regroup the references along a different visible feature before choosing (or, if you searched, make another short query about it).
+Under the grid, form three visually distinct directions from the references (skip the three directions if the user already assigned which reference is for layout, colour and type). Compare their composition, typography, palette and imagery side by side. If the directions look alike, regroup the references along a different visible feature before choosing (or, if you searched, make another short query about it).
 
 ## 4. Three sources: layout, colour, type
 
@@ -35,7 +40,7 @@ The design comes from three decisions: layout, colour and type. **Each comes fro
 
 Choose all three sources first, and start the colour and type extractions at once so they run while you study the layout. Then do the parts below in order, using each source exactly as its part describes. What they tell you to write down goes in `research/decisions.json`.
 
-**How an extraction runs.** Call `extract_website(url, sections=[...])` for a site, or `extract_brand_asset(url)` for a graphic piece, with the search result's `image_url` (if that is refused, its `source_url`). Poll with `poll_brand_extraction`, only the ids that are not finished yet, between other work and not in a loop, until the status is `completed`. Then read `get_website_result` or `get_brand_asset_result`. An extraction has failed if it errors, is refused, is still running when the rest of step 4 is done, or returns something that is not the reference you chose (an error page, a cookie wall). Then use the fallback its part gives.
+**How an extraction runs.** Call `extract_website(url, sections=[...])` with the website's page URL, or `extract_brand_asset(url)` with the graphic search result's `image_url` (it must be a direct HTTPS image file, not a webpage). Both return an extraction `id`. Poll and read with `get_extraction(extraction_id)` — check only the ids that are not finished yet, between other work and not in a loop, until `status` is `"completed"`. Once `"completed"`, the same response returns `result` and `artifacts`. An extraction has failed if it errors, is refused, has `status: "failed"`, is still running when the rest of step 4 is done, or returns something that is not the reference you chose (an error page, a cookie wall). Then use the fallback its part gives.
 
 ### Layout: one source, kept close
 
@@ -46,7 +51,7 @@ Open its image at full size and work from what you see, not from an extraction o
 **If the layout source is a website, get its whole page.** A search result shows only the opening screen.
 
 - Take a full-page screenshot at 1440 px wide with your browser or screenshot tool, for example `npx playwright screenshot --full-page --viewport-size=1440,900 URL research/refs/layout-full.png`.
-- With no such tool, or if the image shows an error page, a cookie wall, or blank or missing sections, take the engine's capture instead: `extract_website(url, sections=["colors"])`, then the image at `artifacts.full_page_screenshot.url` in its result.
+- With no such tool, or if the image shows an error page, a cookie wall, or blank or missing sections, take the engine's capture instead: `extract_website(url, sections=["colors"])`, then read `get_extraction(extraction_id)` and use `artifacts.full_page_screenshot.url` (or `artifacts.screenshot.url` when that is null).
 - Cut the tall image into screen-height pieces and look at each one, for example with Pillow: `im.crop((0, y, im.width, y + 900))`.
 - If neither gives a usable page, choose another layout website. If none works, go on with the opening screen alone and say so in `decisions.json`.
 
@@ -79,20 +84,20 @@ Open its image at full size and work from what you see, not from an extraction o
 
 ### Colour: a different source, with extracted values
 
-Take the palette from a different direction and a different source: a website or a graphic piece. It must be visibly different from the layout source's own colours. Extract its colours with the Taste Engine. Do not pick colours by eye and do not invent any.
+Take the palette from a different source (often from another direction): a website or a graphic piece. It must be visibly different from the layout source's own colours. Extract its colours with the Taste Engine. Do not pick colours by eye and do not invent any.
 
-- **A website:** `extract_website(url, sections=["colors"])`.
-- **A graphic piece:** `extract_brand_asset(url)`. Its `colors` are measured from the pixels.
-- **If the extraction failed,** sample the reference image instead: solid areas at exact pixel coordinates, with Pillow: `python3 -c "from PIL import Image; im=Image.open('IMAGE').convert('RGB'); print(['#%02X%02X%02X' % im.getpixel(p) for p in [(X,Y),(X,Y)]])"`. Sample straight away, without calling the engine, a board of several pieces or a mockup (it refuses those) and any image you have only as a file.
+- **A website:** `extract_website(url, sections=["colors"])`, read with `get_extraction(extraction_id)`.
+- **A graphic piece:** `extract_brand_asset(url)` with its `image_url`, read with `get_extraction(extraction_id)`. Its `colors` are measured from the pixels.
+- **If the extraction failed,** sample the reference image instead: solid areas at exact pixel coordinates, with Pillow: `python3 -c "from PIL import Image; im=Image.open('IMAGE').convert('RGB'); print(['#%02X%02X%02X' % im.getpixel(p) for p in [(X,Y),(X,Y)]])"`. Sample straight away, without calling the engine, a board of several pieces (it refuses those) and any image you have only as a file.
 
-Use the extracted hex values unchanged. Give each one the role it has in the source (background, text, accent, large colour areas) and keep the source's proportions, judged from its image: a colour that covers a third of a poster covers about a third of the page. The palette needs a text colour and a background with a contrast of at least 4.5:1; without such a pair, choose another colour source. Show the swatches with their roles and shares on the moodboard.
+Use the extracted hex values unchanged. Where a subtle tint, muted label, hover state, focus ring or scrim behind text on a photo is needed, derive it from a palette colour with `rgba()` or `color-mix()` rather than inventing a new hex. Give each one the role it has in the source (background, text, accent, large colour areas) and keep the source's proportions, judged from its image: a colour that covers a third of a poster covers about a third of the page. The palette needs a text colour and a background with a contrast of at least 4.5:1; without such a pair, choose another colour source. Show the swatches with their roles and shares on the moodboard.
 
 ### Type: a third source
 
 Take the typography from a website or a graphic piece that is neither the layout source nor the colour source, and not from your defaults. Choose the reference whose type is most distinctive.
 
-- **A website:** `extract_website(url, sections=["typography"])` returns its fonts with sizes, weights and line heights.
-- **A graphic piece:** `extract_brand_asset(url)`. Its `typography` names an open stand-in font for the lettering.
+- **A website:** `extract_website(url, sections=["typography"])`; `get_extraction(extraction_id)` returns the fonts with sizes, weights and line heights.
+- **A graphic piece:** `extract_brand_asset(url)` with its `image_url`; `get_extraction(extraction_id)` names an open stand-in font for the lettering.
 
 Use those fonts. If a font cannot be loaded, or the extraction fails, use the closest freely available font, chosen by looking at the reference, and record both names. From the reference's image, take how the letters are set: the case, weight and width, the tracking, and how tightly the lines are stacked. The sizes come from the layout source, and the line breaks from the client's words.
 
@@ -113,12 +118,12 @@ Write the client's headline first. Then choose three transformations from this l
 
 - **Mirror:** flip an arrangement left to right. The image column moves to the other side, and the text moves with it. The navigation is not mirrored.
 - **Stretch:** change one proportion by one step. A split of half and half becomes 60 to 40, an image of 3:2 becomes 2:1 or 4:5, a column six twelfths wide becomes eight. The order of sizes stays the same.
-- **Round:** give one kind of element (images, cards, buttons or fields) rounded corners, between 6 and 24 px, or make the buttons pills, everywhere that kind appears. Only where the source's corners are square.
+- **Round** *(or **Square off**)*: where the source's corners are square, give one kind of element (images, cards, buttons or fields) rounded corners between 6 and 24 px, or make the buttons pills, everywhere that kind appears. Where the source's corners are rounded, make one kind of element square instead.
 - **Smooth:** soften the source's hard divisions. A rule between sections or columns becomes space or a change of background; a bordered box becomes an area without a border on a palette colour. Only where the source has rules or borders.
 - **Translate:** move one element to another place on the same grid, by at least a quarter of the screen. The headline goes from the top of the opening screen to the bottom, the call to action from under the headline to beside it, the image from the side to across the top.
-- **Space out:** give the page more room by one step. The space between sections and between items becomes about one and a half times larger, or each row holds one item fewer (four cards become three).
+- **Space out** *(or **Tighten**)*: change the page's room by one step. Make the space between sections and between items about one and a half times larger (or put one item fewer in each row: four cards become three); or, on an already open page, tighten spacing by about a third (or put one item more in each row) without crowding.
 
-At least two of the three change the opening screen. Apply each one consistently: a kind of element you rounded is rounded everywhere, and an arrangement you mirrored or stretched is mirrored or stretched wherever it comes back. Write each one down: which element, from what to what, and by how much.
+At least two of the three change the opening screen. If fewer than three moves fit the source (for example, a centred, borderless, single-column page), you may apply `Stretch` or `Translate` to a second, different element. Apply each one consistently: a kind of element you rounded or squared off changes everywhere, and an arrangement you mirrored or stretched is mirrored or stretched wherever it comes back. Write each one down: which element, from what to what, and by how much.
 
 **Nothing else changes.** Everything you did not transform stays as the layout source has it. Your page adds nothing the source does not have: no rules, borders, boxes or frames where it has none, no numbered labels such as "No. 01 —", no oversized numerals as decoration, no badges or stamps. These are habits, and they make every page look alike.
 
@@ -140,7 +145,7 @@ Build what the request asks for. For a web page that is `index.html` and `style.
 
 - **Opening screen first.** Build the opening screen you planned: the layout source's composition and look with your three transformations, in the colours and type of the other two sources. Keep the layout source's proportions, its spacing and its scale of type against space.
 - **Then the sections below and the footer,** from your list of sections. Follow the layout source's sections in its order, with its spacing and its way of telling sections apart, fitted to the client's content: leave out a kind of section the client has nothing for, and use its list or grid kind for a group of like things. Carry your transformations through. The footer follows the layout source's footer.
-- **Only the palette,** in its roles and proportions: the extracted values, or the client's own colours.
+- **Only the palette,** in its roles and proportions: the extracted values (or the client's own colours), plus `rgba()` or `color-mix()` derivations where a tint, state or scrim is needed.
 - **Only the chosen fonts,** set the way the type source sets them.
 - **Any detail from the colour or type source appears on the page,** recognisably.
 - **Grey blocks while you build; the images go in at step 7.** Wherever the page needs a photograph or an illustration, put a plain grey block at the size and crop the layout needs, with a note in the code of what it will show: mid grey `#BDBDBD`, or dark grey `#4D4D4D` where light text sits on it. The blocks are placeholders only: none is left in the finished page. Shapes and patterns that the layout source itself uses are not images: draw them in CSS or inline SVG, in palette colours. If the user supplied their own images, use those.
@@ -150,26 +155,24 @@ The common layouts are a centred headline with a button under it, text on one si
 
 ## 7. Images, last
 
-Add the images only now, when the layout, palette and type are set. Where they come from, in this order:
+Add images only once the layout, palette and type are set, in this order:
 
-1. **The user's own images.** If the user supplied photos or illustrations, use those and nothing else.
-2. **The user's instructions.** If the user or the project says how to find or make images (a stock library, an image generator, a folder, a tool), do it their way.
-3. **Otherwise, find openly licensed photos with this skill's script,** `scripts/find_images.py` (it needs Python with Pillow). If the skill is installed, the script is in the skill's folder next to this file. If you read the skill through the Taste Engine MCP, fetch it with `get_skill(name="taste-director", path="scripts/find_images.py")` and save it in the project as `scripts/find_images.py`. Do not search for images in a browser or on stock sites, and do not check licences: the script records the source and licence of every pick.
-   - **List the slots** in `research/images/slots.json`: `[{"slot": "hero", "query": "potter hands clay wheel", "orientation": "wide", "kind": "photo"}, …]`. Each query is 2 to 4 concrete words naming the subject from the client's world (people, place, object, activity), never style words such as "moody", "minimal" or "aesthetic". `orientation` is `wide`, `tall`, `square` or `any`; `kind` is `photo` or `illustration`.
-   - **Search once for every slot:** `python3 scripts/find_images.py search research/images/slots.json`. It searches Wikimedia Commons and Openverse, downloads up to 8 candidates per slot and writes numbered contact sheets (`research/images/sheet-1.png`, …).
-   - **Open every sheet and pick by number:** the right subject for the brief, a crop that works in the slot, and picks that look like one set. For slots with nothing usable, rewrite only those queries (other words for the subject, or a nearby subject) and search once more with just those slots. Two searches at most. If a slot still has nothing, redesign it without a photo (type, or a field of a palette colour).
-   - **Apply:** `python3 scripts/find_images.py pick hero=3 studio=1 …`. It writes `assets/<slot>.jpg` and `research/images/credits.json`. Replace each grey block with its file.
+1. **The user's own images:** use them as given.
+2. **The user's or project's instructions:** follow them if they specify a source or tool.
+3. **Otherwise, use `scripts/find_images.py`** (needs Python with Pillow; fetch it via `get_skill(name="taste-director", path="scripts/find_images.py")` and save it to `scripts/find_images.py` when reading through the MCP). Do not search in a browser or on stock sites.
+   - Write `research/images/slots.json`: `[{"slot": "hero", "query": "potter hands clay wheel", "orientation": "wide", "kind": "photo"}, …]`. Use 2 to 4 concrete subject words (never style words like "moody" or "minimal"); `orientation` is `wide`, `tall`, `square` or `any`, `kind` is `photo` or `illustration`.
+   - Run `python3 scripts/find_images.py search research/images/slots.json` to search Wikimedia Commons and Openverse and generate numbered contact sheets (`research/images/sheet-*.png`).
+   - Open every sheet and pick cohesive, well-cropped candidates. For misses, re-run once with revised queries for only those slots (two searches at most); redesign any slot that still has nothing without a photo.
+   - Apply with `python3 scripts/find_images.py pick hero=3 studio=1 …` to write `assets/<slot>.jpg` and `research/images/credits.json`, then replace each grey block.
 
-**Treat an image only where it is part of the page's style.** Two kinds of image, two rules:
+**Treat an image only where it is part of the page's style.**
 
-- **Images that show what the client offers stay as they are:** products, garments, buildings and projects, dishes, rooms, people, anything in a listing, a gallery or a card. Crop and resize only: no duotone, tint, colour overlay, black-and-white conversion, grain or blend mode. A visitor has to see the real thing in its real colours.
-- **Images that are part of the page's design may be treated** when the direction calls for it: a full-width hero background, a footer image, a texture or backdrop behind type. The treatment comes from the references or the palette (the script's `--duotone "#DARK,#LIGHT"` and `--grain 0.05`, or CSS), and it is never the default.
-
-If you are not sure which kind an image is, leave it as it is. The user's own images are never treated unless they ask.
+- **Keep client-subject images untreated:** products, garments, buildings, dishes, rooms, people, listings, galleries and cards are cropped and resized only (no duotone, tint, overlay, B&W, grain or blend mode). User-supplied images stay untreated unless asked.
+- **Design backdrops may be treated** when the direction calls for it (hero/footer backdrops, textures behind type), using palette-derived CSS or `--duotone "#DARK,#LIGHT"` / `--grain 0.05` with `--treat hero,footer` (or a separate `pick` call so untreated slots stay untouched). When in doubt, leave it untreated.
 
 ## 8. Check once, with the images in
 
-Take full-page screenshots of the built page at 1440 and 390 px wide (with your browser or screenshot tool; if you have none, `npx playwright screenshot --full-page --viewport-size=1440,900 file://$PWD/index.html shot-1440.png`, and again with `390,844`). Cut both into screen-height pieces, as you did with the layout source's page, and look at every piece: a tall screenshot seen whole is too small to read.
+Take full-page screenshots of the built page at 1440 and 390 px wide (with your browser or screenshot tool; if you have none, `npx playwright screenshot --full-page --viewport-size=1440,900 file://$PWD/index.html shot-1440.png`, and again with `390,844`). Cut both into screen-height pieces, as you did with the layout source's page, and look at every piece: a tall screenshot seen whole is too small to read. Also measure what eyes miss (in the browser or a short Playwright/Python check): `document.documentElement.scrollWidth <= window.innerWidth` at both widths, the chosen fonts loaded in `document.fonts` rather than fallen back, body text at least 16 px and no label under 12 px, and exact WCAG contrast ratios for every colour pair in `decisions.json`.
 
 - **Layout:** put your full page next to the layout source's, at the same width, and ask two questions. Both must pass.
   - **Is it built from the source?** The composition, proportions, spacing, way of telling sections apart, corners and components should be the source's, apart from your three transformations. Where the page drifted towards a standard layout, or has rules, borders, boxes, frames, numbered labels or decorative numerals the source does not have, change it back.
@@ -182,13 +185,13 @@ Take full-page screenshots of the built page at 1440 and 390 px wide (with your 
 - **Reading:** read every piece of text in the screenshots as a visitor would, and fix all of these:
   - text that is cut off, clipped by its container, or covered by an image or another element;
   - a word broken across two lines in the middle;
-  - text that is hard to tell from what is behind it, on a colour or on an image. Body text needs a contrast of at least 4.5:1 with its background, and large headings 3:1. Fix it by giving the text another colour from the palette, never by changing a value;
+  - text that is hard to tell from what is behind it, on a colour or on an image. Body text needs a contrast of at least 4.5:1 with its background, and large headings 3:1. Fix it by giving the text another colour from the palette (or a subtle palette-derived scrim over an image), never by changing a palette hex;
   - text too small to read: body text under 16 px, or any label under 12 px.
 
 Record the checks in `decisions.json`. Fix what fails, check once more, then stop.
 
 ## 9. Deliver
 
-Give the user the finished design, `moodboard.html`, `research/decisions.json` and `research/images/credits.json`, with a short note: the three sources and their links, your assumptions about the client, any font you replaced, any step that fell back or was skipped, and anything that still fails the check.
+Give the user the finished design, `moodboard.html`, `research/decisions.json` and, when the image script was used, `research/images/credits.json`, with a short note: the three sources and their links, your assumptions about the client, any font you replaced, any step that fell back or was skipped, and anything that still fails the check.
 
 For a later change, work from the saved decisions and redo only the steps the request changes.

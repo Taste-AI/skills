@@ -13,39 +13,81 @@ Search (one call for all slots):
   Open the sheets, then pick.
 
 Pick:
-  python3 find_images.py pick hero=3 studio=1 [--duotone "#2B3625,#DED1C0"] [--grain 0.06]
+  python3 find_images.py pick hero=3 studio=1 [--duotone "#2B3625,#DED1C0"] [--grain 0.06] [--treat hero]
   Copies each chosen candidate to assets/<slot>.jpg (max 2000 px), optionally
   with a duotone (dark,light) or grain treatment, and writes
   research/images/credits.json (source page, creator, licence).
+  Without --treat, --duotone/--grain apply to every slot in the call, so run
+  pick separately for untreated slots or list only the backdrop slots in --treat.
 
 A second search with new queries for some slots replaces only those slots' candidates.
 """
-import json, os, sys, shutil, subprocess, urllib.parse, urllib.request
+import html, json, os, re, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageOps
 except ImportError:
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--user", "pillow"], check=False)
-    from PIL import Image, ImageDraw, ImageFont, ImageOps
+    sys.exit("Pillow is required. Install it (e.g. `pip install pillow`) or run with `uv run --with pillow ...`.")
 
 ROOT = os.environ.get("IMG_ROOT", "research/images")
 ASSETS = os.environ.get("IMG_ASSETS", "assets")
-UA = "taste-creative-director/0.1 (design research; contact via tastelabs.com)"
+UA = "taste-director/0.1 (design research; contact via tastelabs.com)"
 PER_SLOT = 8
 MIN_SIDE = 700
+MAX_BYTES = 15 * 1024 * 1024
+MAX_PIXELS = 50_000_000
+SLOT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 
-def get(url, timeout=20):
+def _validate_slot(slot):
+    if not isinstance(slot, str) or not SLOT_RE.match(slot) or ".." in slot:
+        raise ValueError(f"invalid slot name: {slot!r} (use letters, digits, ., _, -)")
+    return slot
+
+
+def _clean_text(s):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+
+
+def _format_openverse_license(lic, ver):
+    code = (lic or "").strip().lower()
+    ver = (ver or "").strip()
+    if not code:
+        return ""
+    if code == "cc0":
+        return f"CC0 {ver}".strip()
+    if code == "pdm":
+        return "Public Domain Mark"
+    if code == "by" or code.startswith("by-"):
+        return f"CC {code.upper()} {ver}".strip()
+    return f"{code.upper()} {ver}".strip()
+
+
+def get(url, timeout=20, max_bytes=None):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as r:
+        if max_bytes is not None:
+            cl = r.headers.get("Content-Length")
+            if cl and cl.isdigit() and int(cl) > max_bytes:
+                raise ValueError(f"response too large ({cl} bytes)")
+            chunks, total = [], 0
+            while True:
+                chunk = r.read(65536)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > max_bytes:
+                    raise ValueError(f"response exceeded {max_bytes} bytes")
+                chunks.append(chunk)
+            return b"".join(chunks)
         return r.read()
 
 
 def commons(q, n):
     p = {"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6,
          "gsrsearch": f"{q} filetype:bitmap", "gsrlimit": n, "prop": "imageinfo",
-         "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1280}
+         "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 2000}
     d = json.loads(get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p)))
     out = []
     pages = sorted(d.get("query", {}).get("pages", {}).values(), key=lambda x: x.get("index", 99))
@@ -57,8 +99,9 @@ def commons(q, n):
         val = lambda k: (md.get(k) or {}).get("value", "")
         out.append({"src": "commons", "url": ii.get("thumburl") or ii.get("url"),
                     "w": ii.get("width"), "h": ii.get("height"), "title": pg["title"],
-                    "page": ii.get("descriptionurl"), "creator": val("Artist")[:200],
-                    "license": val("LicenseShortName")})
+                    "page": ii.get("descriptionurl"), "creator": _clean_text(val("Artist"))[:200],
+                    "license": _clean_text(val("LicenseShortName")),
+                    "license_url": _clean_text(val("LicenseUrl"))})
     return out
 
 
@@ -66,10 +109,14 @@ def openverse(q, n, kind, orientation):
     p = {"q": q, "page_size": n, "mature": "false"}
     if kind in ("photo", "illustration"):
         p["category"] = "photograph" if kind == "photo" else "illustration,digitized_artwork"
+    if orientation in ("wide", "tall", "square"):
+        p["aspect_ratio"] = orientation
     d = json.loads(get("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(p)))
     return [{"src": "openverse", "url": r.get("url"), "w": r.get("width"), "h": r.get("height"),
              "title": r.get("title"), "page": r.get("foreign_landing_url"),
-             "creator": r.get("creator"), "license": f"CC {r.get('license','').upper()} {r.get('license_version') or ''}".strip()}
+             "creator": r.get("creator"),
+             "license": _format_openverse_license(r.get("license"), r.get("license_version")),
+             "license_url": r.get("license_url") or ""}
             for r in d.get("results", [])]
 
 
@@ -83,18 +130,21 @@ def fits(w, h, orientation):
 def fetch(job):
     path, c = job
     try:
-        data = get(c["url"], timeout=25)
+        data = get(c["url"], timeout=25, max_bytes=MAX_BYTES)
         with open(path, "wb") as f:
             f.write(data)
-        im = Image.open(path)
-        im.load()
-        im = ImageOps.exif_transpose(im).convert("RGB")
-        if min(im.size) < MIN_SIDE:
-            raise ValueError(f"too small {im.size}")
-        if max(im.size) > 1600:
-            im.thumbnail((1600, 1600))
-        im.save(path, "JPEG", quality=88)
-        c["w"], c["h"] = im.size
+        with Image.open(path) as im:
+            w, h = im.size
+            if min(w, h) < MIN_SIDE:
+                raise ValueError(f"too small {(w, h)}")
+            if w * h > MAX_PIXELS:
+                raise ValueError(f"too many pixels {(w, h)}")
+            im.load()
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            if max(im.size) > 1600:
+                im.thumbnail((1600, 1600))
+            im.save(path, "JPEG", quality=88)
+            c["w"], c["h"] = im.size
         return c
     except Exception as e:
         if os.path.exists(path):
@@ -148,15 +198,26 @@ def sheets(index):
 
 
 def search(slots_file):
-    slots = json.load(open(slots_file))
+    with open(slots_file) as f:
+        slots = json.load(f)
+    for s in slots:
+        _validate_slot(s.get("slot"))
     os.makedirs(os.path.join(ROOT, "cand"), exist_ok=True)
     idx_path = os.path.join(ROOT, "index.json")
-    index = json.load(open(idx_path)) if os.path.exists(idx_path) else {}
+    if os.path.exists(idx_path):
+        with open(idx_path) as f:
+            index = json.load(f)
+    else:
+        index = {}
 
     def find(s):
         q, o, k = s["query"], s.get("orientation", "any"), s.get("kind", "photo")
         found, errors = [], []
-        for fn in (lambda: openverse(q, 20, k, o), lambda: commons(q, 20)):
+        # Commons bitmap search cannot filter out photographs, so use Openverse only for illustrations.
+        sources = [lambda: openverse(q, 20, k, o)]
+        if k != "illustration":
+            sources.append(lambda: commons(q, 20))
+        for fn in sources:
             try:
                 found += fn()
             except Exception as e:
@@ -176,11 +237,13 @@ def search(slots_file):
         results = list(ex.map(find, slots))
     report = []
     for s, cands, errors in results:
-        slot = s["slot"]
-        for f in os.listdir(os.path.join(ROOT, "cand")):
-            if f.startswith(slot + "-"):
-                os.remove(os.path.join(ROOT, "cand", f))
-        jobs = [(os.path.join(ROOT, "cand", f"{slot}-{i}.jpg"), c) for i, c in enumerate(cands)]
+        slot = _validate_slot(s["slot"])
+        cand_dir = os.path.join(ROOT, "cand")
+        pat = re.compile(rf"^{re.escape(slot)}-\d+\.jpg$")
+        for f in os.listdir(cand_dir):
+            if pat.match(f):
+                os.remove(os.path.join(cand_dir, f))
+        jobs = [(os.path.join(cand_dir, f"{slot}-{i}.jpg"), c) for i, c in enumerate(cands)]
         with ThreadPoolExecutor(8) as ex:
             got = list(ex.map(fetch, jobs))
         ok = [dict(c, file=p) for (p, _), c in zip(jobs, got) if "error" not in c][:PER_SLOT]
@@ -189,7 +252,8 @@ def search(slots_file):
         index[slot] = {"query": s["query"], "orientation": s.get("orientation", "any"),
                        "kind": s.get("kind", "photo"), "candidates": ok}
         report.append(f"{slot}: {len(ok)} candidates" + (f" (search errors: {'; '.join(errors)})" if errors else ""))
-    json.dump(index, open(idx_path, "w"), indent=1)
+    with open(idx_path, "w") as f:
+        json.dump(index, f, indent=1)
     names = sheets(index)
     print("\n".join(report))
     print("Contact sheets (open each, then pick by number):")
@@ -202,7 +266,7 @@ def hexrgb(h):
 
 
 def pick(args):
-    duo = grain = None
+    duo = grain = treat = None
     picks = []
     it = iter(args)
     for a in it:
@@ -210,28 +274,37 @@ def pick(args):
             duo = [hexrgb(x) for x in next(it).split(",")]
         elif a == "--grain":
             grain = float(next(it))
+        elif a == "--treat":
+            treat = {s.strip() for s in next(it).split(",") if s.strip()}
         else:
             picks.append(a)
-    index = json.load(open(os.path.join(ROOT, "index.json")))
+    with open(os.path.join(ROOT, "index.json")) as f:
+        index = json.load(f)
     os.makedirs(ASSETS, exist_ok=True)
     cred_path = os.path.join(ROOT, "credits.json")
-    credits = json.load(open(cred_path)) if os.path.exists(cred_path) else {}
+    if os.path.exists(cred_path):
+        with open(cred_path) as f:
+            credits = json.load(f)
+    else:
+        credits = {}
     for p in picks:
-        slot, n = p.split("=")
+        slot, n = p.split("=", 1)
+        slot = _validate_slot(slot)
         c = next(c for c in index[slot]["candidates"] if c["n"] == int(n))
         im = Image.open(c["file"]).convert("RGB")
         im.thumbnail((2000, 2000))
-        if duo:
+        apply_fx = treat is None or slot in treat
+        if apply_fx and duo:
             im = ImageOps.colorize(ImageOps.autocontrast(ImageOps.grayscale(im), cutoff=1), duo[0], duo[1])
-        if grain:
-            import random
+        if apply_fx and grain:
             noise = Image.effect_noise(im.size, 64).convert("RGB")
             im = Image.blend(im, noise, grain)
         out = os.path.join(ASSETS, f"{slot}.jpg")
         im.save(out, "JPEG", quality=86)
-        credits[slot] = {k: c.get(k) for k in ("title", "page", "creator", "license", "src")} | {"file": out}
+        credits[slot] = {k: c.get(k) for k in ("title", "page", "creator", "license", "license_url", "src")} | {"file": out}
         print(f"{slot} <- #{n} {c['src']} {c.get('title','')[:60]} -> {out}")
-    json.dump(credits, open(cred_path, "w"), indent=1)
+    with open(cred_path, "w") as f:
+        json.dump(credits, f, indent=1)
 
 
 if __name__ == "__main__":
