@@ -9,7 +9,8 @@ Skills use the open [`SKILL.md`](https://github.com/vercel-labs/skills) standard
 | skill | use it to |
 |---|---|
 | [`brand-search`](skills/brand-search/SKILL.md) | find real design references by described aesthetic (`search_brands`) or by visual similarity to an extracted site (`search_similar_brands`) |
-| [`taste-director`](skills/taste-director/SKILL.md) | direct a whole page from ranked references: lock the evidence, extract it, record every value with its source in `BRAND.json`, build from that file, then check the page beside its sources. Needs `brand-search` and a browser it can drive |
+| [`taste-search`](skills/taste-search/SKILL.md) | find design references with the `search` tool: websites and graphic design. It covers what can be searched, how to write a query, the website search options (depth, discovery, page type and layout filters) and how much to search. When only references are wanted it delivers a reference board and stops. |
+| [`taste-director`](skills/taste-director/SKILL.md) | design and build something new from references found with `taste-search` (or supplied by the user). It compares three directions on a moodboard, builds close to one layout reference, its composition and its look, with three small, named transformations (mirror, stretch, round, smooth, translate, space out) so the page is not a copy, extracts exact colours and typography from two other, separate references and makes them work together for reading and looks, builds from those decisions with grey placeholders, then adds openly licensed photos with its script (Wikimedia Commons and Openverse), and checks the result against them. |
 | [`brand-adherence`](skills/brand-adherence/SKILL.md) | build a new page inside an existing brand from its extraction, then grade it with `verify_brand_adherence`. Needs a shell and a working directory |
 
 ## Install Skills
@@ -30,6 +31,7 @@ Or install one skill at a time:
 
 ```bash
 npx skills add github.com/Taste-AI/skills/tree/main/skills/brand-search
+npx skills add github.com/Taste-AI/skills/tree/main/skills/taste-search
 npx skills add github.com/Taste-AI/skills/tree/main/skills/taste-director
 npx skills add github.com/Taste-AI/skills/tree/main/skills/brand-adherence
 ```
