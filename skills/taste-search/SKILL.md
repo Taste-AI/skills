@@ -10,12 +10,18 @@ Work in the project folder: every file path below is relative to it.
 
 Use the Taste Engine `search` tool. It searches a hand-picked library of great design and tasteful references, and it returns different things for different media.
 
-## What you can search and what comes back
+## Media types and what comes back
 
-Pass `media_type` when you know which shelf you want (`"website"` or `"graphic_asset"`): that skips routing and keeps every result in that medium. Omit `media_type` to let the engine choose from your words, or to search across both shelves at once when starting from a reference or image. Each card carries its `media_type`.
+Pass `media_type` when you know which shelf you want (`"website"` or `"graphic_asset"`): that skips routing and keeps every result in that medium. Omit `media_type` to let the engine choose from your words, or to retrieve across both shelves at once when starting from a reference or image. Each returned card carries its `media_type`.
 
-- **`website`:** pages of well-designed sites. One result is one page, so a site's homepage and its inner pages come back as separate results. Each card carries its `id` (the page URL), `url`, `brand_name`, `identity_paragraph`, `tags`, `palette`, `typography`, and `screenshot_url` (a preview of the first screen). Use websites for layout, navigation and how a page is paced. To inspect the whole page or extract exact colours and typography, run `extract_website(url)` and read it with `get_extraction`.
-- **`graphic_asset`:** graphic design as images — posters, book and album covers, flyers, lettering, patterns, illustrations, editorial layouts, labels and logos (no photos, sites or app screens). Each card carries its `id` (`sha256:…`), `image_url` (736 px copy), `width`, `height`, and `source_url` (where the original lives — credit it). The response also attaches inline 384 px previews (up to 12 per call); if more results came back, call `get_search_result(search_id, previews_from=<n>)` for free to see the next batch. Use graphic pieces for colour, typography and lettering, texture and motif — and for layout too when designing a poster, flyer, slide, cover or social graphic.
+- **`website`:** pages of well-designed sites. One result is one page, so a site's homepage and its inner pages come back as separate results.
+  - **What you get back:** `id` (the page URL), `url`, `brand_name`, `identity_paragraph`, `tags`, `palette`, `typography`, and `screenshot_url` (a preview of the first screen only).
+  - **Going deeper:** a search card shows only the opening screen. To see the full page or extract exact colours, typography and structure, run `extract_website(url)` and read it with `get_extraction(extraction_id)`.
+  - **Best for:** layout, navigation, responsive structure and how a page is paced.
+- **`graphic_asset`:** graphic design as images — posters, book and album covers, flyers, lettering, patterns, illustrations, editorial layouts, labels and logos (no photos, sites or app screens).
+  - **What you get back:** `id` (`sha256:…`), `image_url` (736 px copy), `width`, `height`, and `source_url` (where the original lives — credit it). The response also attaches inline 384 px previews (up to 12 per call); if more results came back, call `get_search_result(search_id, previews_from=<n>)` for free to view the next batch.
+  - **Going deeper:** to extract exact pixel-measured colours and an open stand-in font for the lettering, run `extract_brand_asset(image_url)` and read it with `get_extraction(extraction_id)`.
+  - **Best for:** colour, typography and lettering, texture and motif — and composition too when designing a poster, flyer, slide, cover or social graphic.
 
 A design taken from only one reference looks like something that already exists. Match your media type to what you are making — websites and graphic pieces for web pages, graphic pieces for posters, flyers, covers and slides — and cross-search the other medium when you want fresh palette, typography or compositional contrast (unless the user already supplied all the references).
 
@@ -46,17 +52,23 @@ The response's `query_tags` show how the engine read your words (industry, page 
 
 Graphic searches take no medium-specific options (`website` options do not apply; general search options such as `top_k`, `result_id` and `image_b64` still apply).
 
-- **Don't decide the look in the query.** Name a kind of piece, a subject or a form (such as `"exhibition poster"`, `"book cover"`, `"editorial lettering"`), and leave out colours, paper and print technique unless the user asked for them: take the colours and type that come back.
-- **Inspect the previews** before running another query, and use follow-ups to explore a motif, type treatment or visual feel you saw. If your client does not display inline preview images, download each result's `image_url` to `research/refs/` and open it.
+- **Don't decide the look in the query.** Name a kind of piece, a subject or a form (such as `"exhibition poster"`, `"book cover"`, `"editorial lettering"`), and leave out colours, paper and print technique unless the user asked for them: let the returned pieces propose the palette and type.
+- **Inspect every preview before querying again.** Follow-ups can explore a specific motif, print/texture language, or type treatment you saw in the first set — or anchor directly to a strong piece with `result_id` (below).
+- **If your client does not display inline preview images,** download each result's `image_url` to `research/refs/` and open it. Use `get_search_result(search_id, previews_from=<n>)` to inspect additional previews beyond the first 12 without paying again.
 
-## Search from a reference and across media
+Example graphic query: `search(query="exhibition poster", media_type="graphic_asset", top_k=6)`.
 
-You can search from the look of a previous search result or your own image, within the same medium or across media:
+## Search from a previous result and across media
 
-- **From a previous result:** pass any card's `id` (a website's page URL or a graphic asset's `sha256:…`) as `result_id`. It keeps the visual look and drops the subject — a coffee roaster's site can bring back an architectural site or a poster with the same type and palette.
-- **From your own image:** pass a base64-encoded image as `image_b64` (not combined with `result_id`).
-- **Steer with words:** add an optional `query` alongside `result_id` or `image_b64` to pull that look toward a subject or piece kind (for example, `result_id=<website_url>, media_type="graphic_asset", query="poster"`).
-- **Cross-media retrieval:** you can move in any direction — start from a website `result_id` with `media_type="graphic_asset"` to find graphic pieces that pair with its look, start from a graphic `result_id` with `media_type="website"` to find sites that share a poster's feel, or omit `media_type` with a `result_id` or `image_b64` to get both websites and graphic assets back together, best fit first.
+Any search result you already found — or an image of your own — can seed the next search, within the same medium or across media:
+
+- **Use a previous result as the reference:** pass any returned card's `id` (a website's page URL or a graphic asset's `sha256:…`) as `result_id`. It preserves the visual look (palette, typography, graphic energy) while dropping the business subject — a coffee roaster's site can surface an architectural site or a poster with the same visual sensibility.
+- **Use your own image as the reference:** pass a base64-encoded image as `image_b64` (not combined with `result_id`).
+- **Steer with words:** pair `result_id` or `image_b64` with an optional `query` to pull that look toward a specific subject or piece kind.
+- **Cross-media retrieval (any direction):**
+  - **Website → graphic assets:** `search(result_id="<website_url>", media_type="graphic_asset", query="poster")` finds graphic pieces that pair visually with a site.
+  - **Graphic asset → websites:** `search(result_id="sha256:…", media_type="website")` finds sites that carry a poster or cover's look.
+  - **Website (or graphic) → both websites and graphic assets:** omit `media_type` (`search(result_id="<website_url>")`) to retrieve both media types together, ranked best fit first.
 
 ## Session and pacing
 
