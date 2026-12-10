@@ -43,12 +43,12 @@ Pick one reference whose frame proportion fits the requested canvas (portrait fo
 
 - **Mirror:** flip the composition left to right.
 - **Stretch:** shift one major zone's proportion by one step (for example 50:50 → 60:40, or widening a headline block by one column).
-- **Round** *(or **Square off**)*: round one family of shapes/blocks (6–24 px or pill) where the source is square, or square them off where the source is rounded.
-- **Smooth:** replace hard borders or rules with open space or a colour-block edge, where the source has rules.
+- **Round** *(or **Square off**)*: shift the piece's corner language consistently across all matching shapes, frames and blocks (6–24 px or pill where the source is square; squared off where the source is rounded) so sibling elements never clash.
+- **Smooth:** replace hard borders or rules with open space or a colour-block edge everywhere that division kind appears, where the source has rules.
 - **Translate:** move one major element along the grid by at least 20% of the canvas or to an opposite anchor edge.
-- **Space out** *(or **Tighten**)*: open up margins and gaps by ~1.5×, or tighten an airy layout by ~⅓ without crowding.
+- **Space out** *(or **Tighten**)*: shift margins and gaps consistently by ~1.5×, or tighten an airy layout by ~⅓ without crowding.
 
-Write down each move (which element, from what to what, by how much) and the exact pixel placement of every element inside the `width × height` frame. Never invent web chrome — no navigation bar, CTA button, card grid, footer or scroll.
+Apply every system-wide move (`Round`/`Square off`, `Smooth`, `Space out`/`Tighten`, and any repeating `Mirror`/`Stretch` geometry) through shared `:root` CSS tokens so every matching element on the canvas follows one coherent rule. Write down each move (its scope, from what to what, and by how much) and the exact pixel placement of every element inside the `width × height` frame. Never invent web chrome — no navigation bar, CTA button, card grid, footer or scroll.
 
 ### Colour & visual language: a second source
 
@@ -103,7 +103,7 @@ Also verify programmatically:
 Ask four design checks while looking at the rendered PNG next to your three references:
 1. **Does it read instantly as a real poster / flyer / slide?** Zero website-hero vibes, zero stray web UI, strong presence at viewing distance.
 2. **Is the client-specific visual idea clear and unmistakable?** Does it carry the colour source's graphic/surface language rather than looking flat?
-3. **Is it visibly grounded in the composition source yet clearly transformed?** All three moves visible; none of the composition source's own colours present.
+3. **Is it visibly grounded in the composition source yet clearly transformed?** All three moves visible and applied consistently across every matching element on the canvas (no stray mixed corners, borders or uneven spacing); none of the composition source's own colours present.
 4. **Is every word crisp, unbroken and easy to read?** No clipped letters, no awkward mid-word wraps, no tiny unreadable details.
 
 Record the checks in `decisions.json`. Fix what fails, re-screenshot once, then stop.
