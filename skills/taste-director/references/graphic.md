@@ -1,0 +1,115 @@
+# Taste Director — Graphic & Slide Playbook
+
+Use this playbook for fixed-canvas visual pieces: posters, flyers, presentation slides, covers, invitations, social graphics and cards. These are single-frame graphic works at exact pixel dimensions — never scrolling web pages. Start here right after step 1 in `SKILL.md`.
+
+## 2. Find the references (graphic-first)
+
+Read the `taste-search` skill and follow it, carrying the `session_id` from the first call into every later call:
+
+- **Search `graphic_asset` only by default (`top_k: 6`, at least three queries in sequence):**
+  1. Start with the first graphic query alone, naming the piece kind and subject in the user's words (for example `"wine bar opening night flyer"`, `"design week talk poster"`, `"album cover"`), without adding colour or style words unless the user asked for them.
+  2. Inspect every returned preview before the next query (if your client strips inline preview images, download each `image_url` into `research/refs/` and open it).
+  3. Run at least two follow-up graphic queries that explore distinct graphic territories: one focused on a compositional structure or piece kind (for example `"swiss typographic event poster"`, `"illustrated exhibition flyer"`, `"horizontal print banner"`), and one focused on lettering, texture or motif — or anchored to a promising piece via `result_id` (note that `result_id` pulls palette along with style, so keep at least one query word-based for fresh colour range).
+- **Do not search websites** for a poster, flyer or slide unless the user asked for website references or you specifically need a clean typography stand-in after your graphic searches come back dry. Never use a website's navigation bar, hero split or footer as the skeleton of a poster or slide.
+
+If the user supplied the references, skip this step, or search only for the source they left open.
+
+## 3. Moodboard and three visual directions
+
+Before any code, create `moodboard.html` (you will append the extracted swatches and type-on-colour test block to it in step 4). Put all kept references side by side in a compact grid, uncropped, with source labels and `source_url` links. Save every kept image at a stable path in `research/refs/`.
+
+Under the grid, form three visually distinct directions from the references (skip the three directions if the user already assigned which reference is for what). Compare each direction's **visual concept, composition, lettering/type, palette, and graphic language** (texture, print marks, illustration, framing). If the directions look alike, regroup them along a different visible quality or run one more short graphic query.
+
+## 4. Three graphic sources: composition, visual world, typography
+
+The design comes from three separate graphic references — **composition**, **colour & visual language**, and **typography** — so the result is never a one-poster clone.
+
+**How to choose among your references:** do not pick the cleanest, safest or most minimalist reference. Pick the ones that look **hardest for a human designer to have crafted** — the most inventive composition, the richest colour and texture world, and the most expressive typography. Safe Swiss boxes come out flat; ambitious, high-craft graphic references produce posters and slides people actually stop to look at.
+
+Choose all three sources first, and start the colour and typography extractions at once (`extract_brand_asset(image_url)` → `get_extraction(extraction_id)`, using the flow in `SKILL.md`) while you study the composition. Record every decision in `research/decisions.json`.
+
+### Composition: one source of matching orientation
+
+Pick one reference whose frame proportion fits the requested canvas (portrait for a 1080×1350 flyer or poster; landscape for a 1920×1080 slide or banner). Open its image at full size and study what you see:
+
+- **Focal hierarchy:** what hits the eye from across a room, what sits second, and what anchors the margins or corners.
+- **Grid, division and negative space:** how the canvas is partitioned, where the breathing room sits, and whether elements sit inside clear margins or bleed past the edge.
+- **Graphic structure:** any framing, rules, colour blocks, paper bands, ledger lines or typographic stacking the composition actually uses.
+- **Forbidden source colours:** note the composition source's own colours — none of them may appear on your piece.
+
+**Give the piece one original visual idea.** Unlike a multi-section website, a great poster, flyer or title slide lives on one unmistakable visual concept rooted in the client's world (for example, falling curved letters and climbing-hold shapes for a bouldering talk called *"Falling is the point"*, or red-pen proof marks and hand-circled copy on a flyer for a natural wine bar in a former print shop). Do not copy the composition source's gimmick verbatim — replace it with **one client-specific graphic idea** that earns its place inside the frame.
+
+**Transform the composition with three named moves** so it is visibly new while keeping the source's balance:
+
+- **Mirror:** flip the composition left to right.
+- **Stretch:** shift one major zone's proportion by one step (for example 50:50 → 60:40, or widening a headline block by one column).
+- **Round** *(or **Square off**)*: round one family of shapes/blocks (6–24 px or pill) where the source is square, or square them off where the source is rounded.
+- **Smooth:** replace hard borders or rules with open space or a colour-block edge, where the source has rules.
+- **Translate:** move one major element along the grid by at least 20% of the canvas or to an opposite anchor edge.
+- **Space out** *(or **Tighten**)*: open up margins and gaps by ~1.5×, or tighten an airy layout by ~⅓ without crowding.
+
+Write down each move (which element, from what to what, by how much) and the exact pixel placement of every element inside the `width × height` frame. Never invent web chrome — no navigation bar, CTA button, card grid, footer or scroll.
+
+### Colour & visual language: a second source
+
+Take both the **palette** and the **surface/graphic language** from a second reference whose colours are visibly different from the composition source. Extract its colours with `extract_brand_asset(image_url)` → `get_extraction(extraction_id)`. If extraction fails (or the reference is a multi-piece board or local file), sample solid areas at exact pixel coordinates with Pillow:
+`python3 -c "from PIL import Image; im=Image.open('IMAGE').convert('RGB'); print(['#%02X%02X%02X' % im.getpixel(p) for p in [(X,Y),(X,Y)]])"`.
+
+- Use the extracted hex values unchanged (derive subtle tints, shadows or paper noise with `rgba()` or `color-mix()` rather than inventing new hexes).
+- Let the **composition source** govern figure-ground density / empty space, and let the **colour source** govern hue roles and relative balance among active surfaces and ink. Ensure at least one text-on-ground pair reaches 4.5:1 contrast for details (3:1 for giant display type).
+- **Carry the source's visual language, not just flat hex codes:** if the colour source has tactile paper grain, risograph/overprint feel, cut-out shapes, geometric wedges, hand-drawn editorial marks, bold ink illustrations or print-ledger textures, translate 1–2 of those graphic qualities into CSS/SVG on your canvas (using palette colours only). This is what keeps a poster or slide feeling designed rather than flat.
+
+Append the extracted swatches, roles and carried visual-language notes to `moodboard.html`.
+
+### Typography: a third source
+
+Take the typography from a third graphic reference (neither the composition source nor the colour source). Extract it with `extract_brand_asset(image_url)` → `get_extraction(extraction_id)` — its `typography` names an open stand-in font for the lettering. If a font cannot be loaded or extraction fails, choose the closest freely available Google Font by inspecting the reference's letterforms (matching stroke weight, width and character — condensed heavy display vs hairline serif vs grotesque), and record both names.
+
+From the reference's image, take how the lettering is set: case, weight, width, tracking, line-height tightness, and the contrast between giant display type and crisp small details. If the display face is very expressive, pair it with one plain, legible face for dates, times, venue and small metadata.
+
+### Pair colour and type on the moodboard
+
+Append sample text to `moodboard.html` for the actual roles your piece uses (display title, secondary details, small meta text — no web buttons) in the chosen fonts, sizes and palette colours. Verify reading contrast (≥4.5:1 small text, ≥3:1 display) and visual cohesion next to both references. Record every colour/type pair in `decisions.json`.
+
+## 5. Check `research/decisions.json`
+
+Before coding, confirm `research/decisions.json` records: exact pixel dimensions (`width × height`), queries and kept references, the three directions, the three separate sources (composition, colour & visual language, typography) with extraction ids and local image paths, the client-specific visual idea, the three named transformations, the carried visual-language details, the colour/type pairs with contrast ratios, and the exact canvas layout plan. A reference's words never transfer.
+
+## 6. Build one exact fixed-canvas HTML file
+
+Build a single self-contained HTML file (`index.html`, with inline CSS/SVG or a linked `style.css`) that renders **one exact `width × height` pixel frame (`overflow: hidden`) and nothing else** (unless the request asks for framing or controls):
+
+- **Zero web chrome:** no navigation bar, no CTA button, no footer, no scrollbars, no responsive mobile layout.
+- **Exact palette & fonts:** only the extracted palette hexes (plus `rgba()`/`color-mix()` derivations) and the chosen fonts, loaded cleanly.
+- **Commit to graphic craft:** draw bold vector illustrations, geometric compositions, hand-drawn pen marks, paper grain (`feTurbulence` with `x="0" y="0" width="100%" height="100%"` so filters never bleed past edges) and custom typographic treatments (curved paths, tight display lockups, cropped edge type) in CSS and inline SVG when the direction calls for them.
+- **Copy:** carry every required fact from the brief (title, date, time, offer, speaker, venue) accurately and unmistakably, with crisp visual hierarchy.
+
+## 7. Photography (only if the direction calls for it)
+
+Most posters, flyers and title slides are stronger as pure typography, vector illustration and print texture — **skip this step unless your chosen direction genuinely calls for a photograph.**
+
+If the piece does need photography: use the user's own images first, or follow their instructions, or otherwise use `scripts/find_images.py` (fetch via `get_skill(name="taste-director", path="scripts/find_images.py")` when reading through the MCP). Write `research/images/slots.json` (2–3 concrete subject words, `orientation: "any"` when cropped with `object-fit: cover`), run `search`, inspect `research/images/sheet-*.png`, and run `pick` (with `--duotone` / `--grain` + `--treat` only on graphic backdrops, never on client products or people unless the poster direction explicitly treats them as editorial print art).
+
+## 8. Check once at exact canvas dimensions
+
+Render a screenshot at the **exact requested pixel dimensions** — without `--full-page` (for example `npx playwright screenshot --viewport-size=1080,1350 file://$PWD/index.html shot.png`, or via Python Playwright) — and inspect the rendered PNG at full view.
+
+Also verify programmatically:
+- Exact canvas fit with zero overflow (`scrollWidth <= width`, `scrollHeight <= height`, rendered PNG is `width × height`).
+- Every chosen font is `loaded` in `document.fonts` (no silent fallback).
+- Zero accidental element overlaps and zero text clipped at the canvas edges.
+- Exact WCAG contrast ratios match `decisions.json` (≥4.5:1 small details, ≥3:1 display).
+
+Ask four design checks while looking at the rendered PNG next to your three references:
+1. **Does it read instantly as a real poster / flyer / slide?** Zero website-hero vibes, zero stray web UI, strong presence at print or presentation viewing distance.
+2. **Is the client-specific visual idea clear and unmistakable?** Does it carry the colour source's graphic/surface language rather than looking flat?
+3. **Is it visibly grounded in the composition source yet clearly transformed?** All three moves visible; none of the composition source's own colours present.
+4. **Is every word crisp, unbroken and easy to read?** No clipped letters, no awkward mid-word wraps, no tiny unreadable details.
+
+Record the checks in `decisions.json`. Fix what fails, re-screenshot once, then stop.
+
+## 9. Deliver
+
+Give the user `index.html`, `moodboard.html`, `research/decisions.json` (and `research/images/credits.json` only if the image script was used), with a short note: the three sources and their links, the visual concept and three transformations, any font stand-in, any step that fell back or was skipped, and anything that still fails the check.
+
+For a later change, work from the saved decisions and redo only the steps the request changes.

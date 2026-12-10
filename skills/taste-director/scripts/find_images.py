@@ -106,18 +106,29 @@ def commons(q, n):
 
 
 def openverse(q, n, kind, orientation):
-    p = {"q": q, "page_size": n, "mature": "false"}
+    p = {
+        "q": q,
+        "page_size": n,
+        "mature": "false",
+        "extension": "jpg,png,webp",
+        "license_type": "commercial,modification",
+    }
     if kind in ("photo", "illustration"):
         p["category"] = "photograph" if kind == "photo" else "illustration,digitized_artwork"
     if orientation in ("wide", "tall", "square"):
         p["aspect_ratio"] = orientation
     d = json.loads(get("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(p)))
-    return [{"src": "openverse", "url": r.get("url"), "w": r.get("width"), "h": r.get("height"),
-             "title": r.get("title"), "page": r.get("foreign_landing_url"),
-             "creator": r.get("creator"),
-             "license": _format_openverse_license(r.get("license"), r.get("license_version")),
-             "license_url": r.get("license_url") or ""}
-            for r in d.get("results", [])]
+    out = []
+    for r in d.get("results", []):
+        url = r.get("url") or ""
+        if (r.get("filetype") or "").lower() == "svg" or urllib.parse.urlparse(url).path.lower().endswith(".svg"):
+            continue
+        out.append({"src": "openverse", "url": url, "w": r.get("width"), "h": r.get("height"),
+                    "title": r.get("title"), "page": r.get("foreign_landing_url"),
+                    "creator": r.get("creator"),
+                    "license": _format_openverse_license(r.get("license"), r.get("license_version")),
+                    "license_url": r.get("license_url") or ""})
+    return out
 
 
 def fits(w, h, orientation):

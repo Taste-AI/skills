@@ -1,7 +1,7 @@
 ---
 name: taste-search
 description: >-
-  Find great design references in the Taste Engine: tasteful websites and graphic design for inspiration or building. Read it before the first `search` call, whenever the user wants references or inspiration, or wants something designed or built with the Taste Engine connected. It covers what each media type returns, how to write website and graphic queries, searching from an existing reference across media, and the website search options. It only finds references: designing and building from them is the taste-director skill.
+  Find great design references in the Taste Engine: tasteful websites and graphic design for inspiration or building websites, posters, flyers, slides, covers or other visual pieces. Read it before the first `search` call, whenever the user wants references or inspiration, or wants something designed or built with the Taste Engine connected. It covers what each media type returns, how to write website and graphic queries, searching from an existing reference across media, and the website search options. It only finds references: designing and building from them is the taste-director skill.
 ---
 
 # Taste Search
@@ -15,9 +15,9 @@ Use the Taste Engine `search` tool. It searches a hand-picked library of great d
 Pass `media_type` when you know which shelf you want (`"website"` or `"graphic_asset"`): that skips routing and keeps every result in that medium. Omit `media_type` to let the engine choose from your words, or to search across both shelves at once when starting from a reference or image. Each card carries its `media_type`.
 
 - **`website`:** pages of well-designed sites. One result is one page, so a site's homepage and its inner pages come back as separate results. Each card carries its `id` (the page URL), `url`, `brand_name`, `identity_paragraph`, `tags`, `palette`, `typography`, and `screenshot_url` (a preview of the first screen). Use websites for layout, navigation and how a page is paced. To inspect the whole page or extract exact colours and typography, run `extract_website(url)` and read it with `get_extraction`.
-- **`graphic_asset`:** graphic design as images — posters, book and album covers, flyers, lettering, patterns, illustrations, editorial layouts, labels and logos (no photos, sites or app screens). Each card carries its `id` (`sha256:…`), `image_url` (736 px copy), `width`, `height`, and `source_url` (where the original lives — credit it). The response also attaches inline 384 px previews (up to 12 per call); if more results came back, call `get_search_result(search_id, previews_from=<n>)` for free to see the next batch. Use graphic pieces for colour, typography and lettering, texture and motif.
+- **`graphic_asset`:** graphic design as images — posters, book and album covers, flyers, lettering, patterns, illustrations, editorial layouts, labels and logos (no photos, sites or app screens). Each card carries its `id` (`sha256:…`), `image_url` (736 px copy), `width`, `height`, and `source_url` (where the original lives — credit it). The response also attaches inline 384 px previews (up to 12 per call); if more results came back, call `get_search_result(search_id, previews_from=<n>)` for free to see the next batch. Use graphic pieces for colour, typography and lettering, texture and motif — and for layout too when designing a poster, flyer, slide, cover or social graphic.
 
-A design taken only from websites looks like a website that already exists. When finding references for something that will be built (unless the user already supplied all the references), search both websites and graphic pieces.
+A design taken from only one reference looks like something that already exists. Match your media type to what you are making — websites and graphic pieces for web pages, graphic pieces for posters, flyers, covers and slides — and cross-search the other medium when you want fresh palette, typography or compositional contrast (unless the user already supplied all the references).
 
 ## How to write a query
 
@@ -31,9 +31,9 @@ A design taken only from websites looks like a website that already exists. When
 
 Website searches take options under `website`. Use them like this:
 
-- **`depth: "deep"` on your first website query, once.** A model looks at every screenshot before ranking, and each card comes back with a `match` and a `reason`. It takes up to a minute. Later queries stay on the default depth.
+- **`depth: "deep"` on your first word-based website query, once.** A model looks at every screenshot before ranking, and each card comes back with a `match` and a `reason`. It takes up to a minute. Later queries stay on the default depth (`depth: "deep"` requires words and does not apply to `result_id`-only queries).
 - **`discovery: true` on every website query.** The response then has one more site in a separate `discovery` field, outside the ranking. Inspect it like any other result.
-- **`filters.page_type` on every website query when you are building a page:** the type of page you are building (`homepage` for a home page; the others are `landing_page`, `about`, `pricing`, `product`, `portfolio`, `services`, `team`, `blog`, `case_study`, `features`, `collections`, `solutions`, `customer_stories`, `careers`). A result that turns out to be another kind of page is not a layout source.
+- **`filters.page_type` on every website query when you are building a web page:** the type of page you are building (`homepage` for a home page; the others are `landing_page`, `about`, `pricing`, `product`, `portfolio`, `services`, `team`, `blog`, `case_study`, `features`, `collections`, `solutions`, `customer_stories`, `careers`). For a business or brand "landing page" brief, `homepage` (or mixing `homepage` and `landing_page`) often surfaces stronger full-page references than locking strictly to `landing_page`. A result that turns out to be another kind of page is not a layout source. Skip `page_type` when building a poster, flyer, slide or other non-web graphic.
 - **`filters.layout` on follow-up queries:** `grid_based_strict`, `asymmetric_broken_grid`, `generous_whitespace`, `dense_packed`, `centered_symmetric`, `left_aligned_flush`, `card_based` or `overlapping_layered`. Unless the user specified a layout, pick a different value on each follow-up so the directions do not start from the same skeleton. If the user asked for a specific layout, keep that `filters.layout` on every query.
 - **What the user stated as a requirement goes in a filter.** If they asked to stay in a sector, pass `filters.industry`; if they named a colour, `filters.hue`; if they named a kind of page, `filters.page_type`; if they asked for a layout, `filters.layout`. Don't pass an `industry` or `hue` filter for something you only assume.
 - **If a filtered search returns fewer than three results,** drop a `layout` filter that you chose and search again. Never drop a filter — including `layout` — that carries the user's own requirement.
@@ -44,10 +44,10 @@ The response's `query_tags` show how the engine read your words (industry, page 
 
 ## Graphic asset search
 
-Graphic searches take no extra options (`website` options do not apply).
+Graphic searches take no medium-specific options (`website` options do not apply; general search options such as `top_k`, `result_id` and `image_b64` still apply).
 
 - **Don't decide the look in the query.** Name a kind of piece, a subject or a form (such as `"exhibition poster"`, `"book cover"`, `"editorial lettering"`), and leave out colours, paper and print technique unless the user asked for them: take the colours and type that come back.
-- **Inspect the previews** before running another query, and use follow-ups to explore a motif, type treatment or visual feel you saw.
+- **Inspect the previews** before running another query, and use follow-ups to explore a motif, type treatment or visual feel you saw. If your client does not display inline preview images, download each result's `image_url` to `research/refs/` and open it.
 
 ## Search from a reference and across media
 
