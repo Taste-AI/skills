@@ -19,7 +19,7 @@ Under the grid, form three visually distinct directions from the references (ski
 
 ## 4. Three sources: layout, colour, type
 
-The design comes from three decisions: layout, colour and type. **Each comes from a different reference: no reference gives more than one of the three.** Don't fall back on your own habits for any of them.
+The design comes from three decisions: layout, colour and type. **For every role the client's own material leaves open, take it from a different reference: no reference gives more than one of the three.** If the client supplied their own brand colours or fonts (see step 1 in `SKILL.md`), use those as given and apply the separate-reference rule only to the remaining open roles. Don't fall back on your own habits for any of them.
 
 **How to choose among your references:** do not pick the cleanest, safest or most minimalist reference. Pick the ones that look **hardest for a human designer to have crafted** — the most ambitious, inventive layout, the boldest colour world, and the most distinctive typography. Safe, restrained grids are easy to imitate and come out boring; high-craft, surprising references produce pages people remember.
 
@@ -82,7 +82,7 @@ Use the extracted hex values unchanged. Where a subtle tint, muted label, hover 
 Take the typography from a website or a graphic piece that is neither the layout source nor the colour source, and not from your defaults. Choose the reference whose type is most distinctive.
 
 - **A website:** `extract_website(url, sections=["typography"])`; `get_extraction(extraction_id)` returns the fonts with sizes, weights, line heights and `licensing`. Use an extracted font directly only when it is freely licensed and loadable (for example, on Google Fonts). **Never hotlink or copy a reference site's proprietary or self-hosted commercial font files** (`licensing.is_proprietary` or self-hosted commercial fonts) — substitute the closest freely available **Google Font** (or other verified open font), chosen by inspecting the reference's letterforms (matching classification, stroke weight, width, contrast and character), and record both names in `decisions.json`.
-- **A graphic piece:** `extract_brand_asset(url)` with its `image_url`; `get_extraction(extraction_id)` names an open Google Fonts `stand_in` (plus `alternatives`) for the lettering. Check `stand_in` against the reference image — if its stroke weight or width is off, try `stand_in.alternatives` first; if `stand_in` is null, extraction fails, or none matches, choose the closest Google Font by inspecting the reference and record both names.
+- **A graphic piece:** `extract_brand_asset(url)` with its `image_url`; `get_extraction(extraction_id)` names an open Google Fonts `stand_in` (plus `alternatives`) for the lettering. Check `stand_in` against the reference image — if its stroke weight or width is off, try `stand_in.alternatives` first; if `stand_in` is missing or null, extraction fails, or none matches, choose the closest Google Font by inspecting the reference and record both names.
 
 From the reference's image, take how the letters are set: the case, weight and width, the tracking, and how tightly the lines are stacked. The sizes come from the layout source, and the line breaks from the client's words.
 
@@ -122,7 +122,7 @@ The layout source gives the page its look; the colour and type sources give its 
 
 A reference's words never transfer: the copy is the client's.
 
-Before coding, check that `research/decisions.json` holds all of this: the references (supplied, or the queries and the results), the three directions, the layout source with its link, local image, trick, own colours, its composition, its look and the content fitted to its sections, the colour source with its extraction id, hex values, roles and shares, the type source with its fonts and settings, the colour and type pairs, the headline, the three transformations (which element, from what to what, by how much), the planned opening screen and list of sections, and any detail from the colour or type source with where it is in the reference.
+Before coding, check that `research/decisions.json` holds all of this: the references (supplied, or the queries and the results), the three directions (when not skipped), the layout source with its link, local image, trick, own colours, its composition, its look and the content fitted to its sections, the colour source with its extraction id (or pixel sampling coordinates / client-brand note when extraction fell back or was skipped), hex values, roles and shares, the type source with its extraction id (or fallback / client-brand note), fonts and settings, the colour and type pairs, the headline, the three transformations (which element, from what to what, by how much), the planned opening screen and list of sections, and any detail from the colour or type source with where it is in the reference.
 
 ## 6. Build
 

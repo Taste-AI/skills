@@ -22,7 +22,7 @@ Under the grid, form three visually distinct directions from the references (ski
 
 ## 4. Three graphic sources: composition, visual world, typography
 
-The design comes from three separate graphic references — **composition**, **colour & visual language**, and **typography** — so the result is never a one-poster clone.
+The design comes from three separate graphic references — **composition**, **colour & visual language**, and **typography** — so the result is never a one-poster clone. If the client's own brand material fixes their colours or fonts (see step 1 in `SKILL.md`), use those as given and require separate references only for the roles left open.
 
 **How to choose among your references:** do not pick the cleanest, safest or most minimalist reference. Pick the ones that look **hardest for a human designer to have crafted** — the most inventive composition, the richest colour and texture world, and the most expressive typography. Safe Swiss boxes come out flat; ambitious, high-craft graphic references produce posters and slides people actually stop to look at.
 
@@ -63,7 +63,7 @@ Append the extracted swatches, roles and carried visual-language notes to `moodb
 
 ### Typography: a third source
 
-Take the typography from a third graphic reference (neither the composition source nor the colour source). Extract it with `extract_brand_asset(image_url)` → `get_extraction(extraction_id)` — its `typography` names an open Google Fonts `stand_in` (plus `alternatives`) for the lettering. Check the `stand_in` against the reference image: if its stroke weight or width is off, try `stand_in.alternatives` first. If `stand_in` is null, extraction fails, or no suggested font matches, never hotlink a commercial font — load the closest freely available **Google Font** (or other verified open font) by inspecting the reference's letterforms (matching classification, stroke weight, width, contrast and character), and record both names in `decisions.json`.
+Take the typography from a third graphic reference (neither the composition source nor the colour source). Extract it with `extract_brand_asset(image_url)` → `get_extraction(extraction_id)` — its `typography` names an open Google Fonts `stand_in` (plus `alternatives`) for the lettering. Check the `stand_in` against the reference image: if its stroke weight or width is off, try `stand_in.alternatives` first. If `stand_in` is missing or null, extraction fails, or no suggested font matches, never hotlink a commercial font — load the closest freely available **Google Font** (or other verified open font) by inspecting the reference's letterforms (matching classification, stroke weight, width, contrast and character), and record both names in `decisions.json`.
 
 From the reference's image, take how the lettering is set: case, weight, width, tracking, line-height tightness, and the contrast between giant display type and crisp small details. If the display face is very expressive, pair it with one plain, legible face for dates, times, venue and small metadata.
 
@@ -73,7 +73,7 @@ Append sample text to `moodboard.html` for the actual roles your piece uses (dis
 
 ## 5. Check `research/decisions.json`
 
-Before coding, confirm `research/decisions.json` records: exact pixel dimensions (`width × height`), queries and kept references, the three directions, the three separate sources (composition, colour & visual language, typography) with extraction ids and local image paths, the client-specific visual idea, the three named transformations, the carried visual-language details, the colour/type pairs with contrast ratios, and the exact canvas layout plan. A reference's words never transfer.
+Before coding, confirm `research/decisions.json` records: exact pixel dimensions (`width × height`), queries and kept references, the three directions (when not skipped), the composition source with its link and local image path, the colour & visual-language source and typography source with their local image paths and extraction ids when extracted (or pixel sampling coordinates, font fallback details, or client-brand notes when extraction fell back or was skipped), the client-specific visual idea, the three named transformations, the carried visual-language details, the colour/type pairs with contrast ratios, and the exact canvas layout plan. A reference's words never transfer.
 
 ## 6. Build one exact fixed-canvas HTML file
 
@@ -88,7 +88,7 @@ Build a single self-contained HTML file (`index.html`, with inline CSS/SVG or a 
 
 Most posters, flyers and title slides are stronger as pure typography, vector illustration and print texture — **skip this step unless your chosen direction genuinely calls for a photograph.**
 
-If the piece does need photography: use the user's own images first, or follow their instructions, or otherwise use `scripts/find_images.py` (fetch via `get_skill(name="taste-director", path="scripts/find_images.py")` when reading through the MCP). Write `research/images/slots.json` (2–3 concrete subject words, `orientation: "any"` when cropped with `object-fit: cover`), run `search`, inspect `research/images/sheet-*.png`, and run `pick` (with `--duotone` / `--grain` + `--treat` only on graphic backdrops, never on client products or people unless the poster direction explicitly treats them as editorial print art).
+If the piece does need photography: use the user's own images first, or follow their instructions, or otherwise use `scripts/find_images.py` (fetch via `get_skill(name="taste-director", path="scripts/find_images.py")` and save to `scripts/find_images.py` when reading through the MCP). Write `research/images/slots.json` (`[{"slot": "hero", "query": "2 to 3 concrete subject words", "orientation": "any", "kind": "photo"}]` — prefer `orientation: "any"` when cropped with `object-fit: cover`), run `python3 scripts/find_images.py search research/images/slots.json`, open `research/images/sheet-*.png`, and apply picks with `python3 scripts/find_images.py pick hero=3 …` (adding `--duotone "#DARK,#LIGHT"` / `--grain 0.05` with `--treat hero` only on graphic backdrops, never on client products or people unless the poster direction explicitly treats them as editorial print art).
 
 ## 8. Check once at exact canvas dimensions
 
@@ -110,6 +110,6 @@ Record the checks in `decisions.json`. Fix what fails, re-screenshot once, then 
 
 ## 9. Deliver
 
-Give the user `index.html`, `moodboard.html`, `research/decisions.json` (and `research/images/credits.json` only if the image script was used), with a short note: the three sources and their links, the visual concept and three transformations, any font stand-in, any step that fell back or was skipped, and anything that still fails the check.
+Give the user `index.html` (plus any linked `style.css` and referenced `assets/` files), `moodboard.html`, `research/decisions.json` (and `research/images/credits.json` only if the image script was used), with a short note: the three sources and their links, the visual concept and three transformations, any font stand-in, any step that fell back or was skipped, and anything that still fails the check.
 
 For a later change, work from the saved decisions and redo only the steps the request changes.
