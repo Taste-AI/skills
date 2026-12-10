@@ -1,7 +1,7 @@
 ---
 name: taste-director
 description: >-
-  Design and build something new from Taste Engine references. Use whenever the user wants a website, homepage, landing page, poster, flyer, slide, deck, social post, cover, invitation, card or any other visual design made with the Taste Engine connected, even if they don't ask for references or a moodboard. It routes to a format-specific playbook (web pages in references/website.md, single-frame graphics and slides in references/graphic.md), finds references with taste-search (or uses the user's own), builds a moodboard, extracts real colours and typography from separate references, designs and builds the piece, and checks the rendered result. Not for recreating or matching an existing site (use brand-adherence for that); when the user only wants references, taste-search alone is enough.
+  Design and build something new from Taste Engine references. Use whenever the user wants a website, homepage, landing page, poster, flyer, slide, social post, cover, invitation, card or any other visual design made with the Taste Engine connected, even if they don't ask for references or a moodboard. It routes to a format-specific playbook (web pages in references/website.md, single-frame graphics and slides in references/graphic.md), finds references with taste-search (or uses the user's own), builds a moodboard, extracts real colours and typography from separate references, designs and builds the piece, and checks the rendered result. Not for recreating or matching an existing site (use brand-adherence for that); when the user only wants references, taste-search alone is enough.
 ---
 
 # Taste Director
@@ -26,7 +26,7 @@ The Taste Engine MCP (`search`, `get_search_result`, `extract_website`, `extract
 Now read **one** playbook below and follow it completely. If the skill is installed locally, the file is next to this `SKILL.md`; if you read the skill through the Taste Engine MCP, fetch it with `get_skill(name="taste-director", path="<path>")`:
 
 - **Web page** (website, homepage, landing page, shop, portfolio, marketing page): read **`references/website.md`**.
-- **Single-frame graphic or slide** (poster, flyer, presentation slide, cover, social post, invitation, card — any fixed-size canvas with no scroll): read **`references/graphic.md`**.
+- **Single-frame graphic or slide** (poster, flyer, slide, cover, social post, invitation, card — any fixed-size canvas with no scroll): read **`references/graphic.md`**.
 
 ## How extractions run (shared)
 

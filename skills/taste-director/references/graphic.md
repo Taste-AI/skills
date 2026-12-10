@@ -1,6 +1,6 @@
 # Taste Director — Graphic & Slide Playbook
 
-Use this playbook for fixed-canvas visual pieces: posters, flyers, presentation slides, covers, invitations, social graphics and cards. These are single-frame graphic works at exact pixel dimensions — never scrolling web pages. Start here right after step 1 in `SKILL.md`.
+Use this playbook for fixed-canvas visual pieces: posters, flyers, slides, covers, invitations, social graphics and cards. These are single-frame graphic works at exact pixel dimensions — never scrolling web pages. Start here right after step 1 in `SKILL.md`.
 
 ## 2. Find the references (graphic-first)
 
@@ -63,7 +63,7 @@ Append the extracted swatches, roles and carried visual-language notes to `moodb
 
 ### Typography: a third source
 
-Take the typography from a third graphic reference (neither the composition source nor the colour source). Extract it with `extract_brand_asset(image_url)` → `get_extraction(extraction_id)` — its `typography` names an open stand-in font for the lettering. If a font cannot be loaded or extraction fails, choose the closest freely available Google Font by inspecting the reference's letterforms (matching stroke weight, width and character — condensed heavy display vs hairline serif vs grotesque), and record both names.
+Take the typography from a third graphic reference (neither the composition source nor the colour source). Extract it with `extract_brand_asset(image_url)` → `get_extraction(extraction_id)` — its `typography` names an open Google Fonts `stand_in` (plus `alternatives`) for the lettering. Check the `stand_in` against the reference image: if its stroke weight or width is off, try `stand_in.alternatives` first. If `stand_in` is null, extraction fails, or no suggested font matches, never hotlink a commercial font — load the closest freely available **Google Font** (or other verified open font) by inspecting the reference's letterforms (matching classification, stroke weight, width, contrast and character), and record both names in `decisions.json`.
 
 From the reference's image, take how the lettering is set: case, weight, width, tracking, line-height tightness, and the contrast between giant display type and crisp small details. If the display face is very expressive, pair it with one plain, legible face for dates, times, venue and small metadata.
 
@@ -101,7 +101,7 @@ Also verify programmatically:
 - Exact WCAG contrast ratios match `decisions.json` (≥4.5:1 small details, ≥3:1 display).
 
 Ask four design checks while looking at the rendered PNG next to your three references:
-1. **Does it read instantly as a real poster / flyer / slide?** Zero website-hero vibes, zero stray web UI, strong presence at print or presentation viewing distance.
+1. **Does it read instantly as a real poster / flyer / slide?** Zero website-hero vibes, zero stray web UI, strong presence at viewing distance.
 2. **Is the client-specific visual idea clear and unmistakable?** Does it carry the colour source's graphic/surface language rather than looking flat?
 3. **Is it visibly grounded in the composition source yet clearly transformed?** All three moves visible; none of the composition source's own colours present.
 4. **Is every word crisp, unbroken and easy to read?** No clipped letters, no awkward mid-word wraps, no tiny unreadable details.

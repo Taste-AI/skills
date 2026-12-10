@@ -81,10 +81,10 @@ Use the extracted hex values unchanged. Where a subtle tint, muted label, hover 
 
 Take the typography from a website or a graphic piece that is neither the layout source nor the colour source, and not from your defaults. Choose the reference whose type is most distinctive.
 
-- **A website:** `extract_website(url, sections=["typography"])`; `get_extraction(extraction_id)` returns the fonts with sizes, weights and line heights.
-- **A graphic piece:** `extract_brand_asset(url)` with its `image_url`; `get_extraction(extraction_id)` names an open stand-in font for the lettering.
+- **A website:** `extract_website(url, sections=["typography"])`; `get_extraction(extraction_id)` returns the fonts with sizes, weights, line heights and `licensing`. Use an extracted font directly only when it is freely licensed and loadable (for example, on Google Fonts). **Never hotlink or copy a reference site's proprietary or self-hosted commercial font files** (`licensing.is_proprietary` or self-hosted commercial fonts) — substitute the closest freely available **Google Font** (or other verified open font), chosen by inspecting the reference's letterforms (matching classification, stroke weight, width, contrast and character), and record both names in `decisions.json`.
+- **A graphic piece:** `extract_brand_asset(url)` with its `image_url`; `get_extraction(extraction_id)` names an open Google Fonts `stand_in` (plus `alternatives`) for the lettering. Check `stand_in` against the reference image — if its stroke weight or width is off, try `stand_in.alternatives` first; if `stand_in` is null, extraction fails, or none matches, choose the closest Google Font by inspecting the reference and record both names.
 
-Use those fonts. If a font cannot be loaded (including self-hosted commercial fonts), or the extraction fails, use the closest freely available font, chosen by looking at the reference, and record both names. From the reference's image, take how the letters are set: the case, weight and width, the tracking, and how tightly the lines are stacked. The sizes come from the layout source, and the line breaks from the client's words.
+From the reference's image, take how the letters are set: the case, weight and width, the tracking, and how tightly the lines are stacked. The sizes come from the layout source, and the line breaks from the client's words.
 
 **Body text must stay easy to read.** If the source gives only a display face, as most posters do, keep it for headlines, and set paragraphs and labels in one plain text face: the one the source uses for its own small text, or the closest free font to it. Record the fonts and their settings.
 
