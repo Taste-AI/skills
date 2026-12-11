@@ -27,7 +27,7 @@ From Material Design's responsive layout grid (m2.material.io/design/layout/resp
 
 How it moves as the screen widens: the margin is 16 while the body grows; at 600 the margin becomes 32; when the body reaches 840 it stops growing and the margins grow instead, up to 200; then the body grows again; at 1440 the body holds a maximum width and the margins grow.
 
-Reference gutters from the same guidance: 16 at a 360 wide phone, 24 at a 600 wide tablet.
+Reference gutters from the same guidance: 16 throughout the 0–599 phone range, 24 throughout the 600+ ranges.
 
 ## How to use it on this page
 

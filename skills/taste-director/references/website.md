@@ -172,7 +172,7 @@ Run automated grid verification on the built page (with all layout transformatio
    `node scripts/grid.js check index.html --widths 390,768,1024,1280,1440 --json --overlay layout/overlay.png`
    This checks every viewport against `layout/grid.json` (falling back to the Material Design breakpoint defaults for any width not overridden) and writes a structured violation report to `layout/violations.json` (and stdout) covering:
    - `overflow` (horizontal overflow past the viewport width),
-   - `warnings.off_grid` (left/right edges of text blocks and pictures >4 px off column lines),
+   - `warnings.off_grid` (left edges of text blocks and left/right edges of pictures >4 px off column lines),
    - `text_clipping` (non-display text cut by an overflowing container),
    - `text_collisions` (overlapping text-on-text),
    - `empty_bands` (blank vertical stretches >=420 px),
@@ -182,7 +182,7 @@ Run automated grid verification on the built page (with all layout transformatio
 2. **Visual & craft inspection:** take full-page screenshots at 1440 and 390 px wide (and check 768, 1024, and 1280 px from the five `responsive-layout-grid` ranges), cut 1440 and 390 into 900 px screen-height pieces, inspect `layout/overlay-1440.png` and every slice, and verify WCAG contrast ratios (4.5:1 body/labels, 3:1 large headings), minimum sizes (body >=16 px, labels >=12 px), and computed-style consistency for every system-wide transformation across the full page:
    - **Layout:** put your full page next to the layout source's, at the same width, and ask two questions. Both must pass.
      - **Is it built from the source?** The composition, proportions, spacing, way of telling sections apart, corners and components should be the source's, apart from your three transformations. Where the page drifted towards a standard layout, or has rules, borders, boxes, frames, numbered labels or decorative numerals the source does not have, change it back.
-     - **Would a designer who knows the source say "this is that site with new words"?** Each transformation must be visible where you wrote it down, applied consistently across every screen-height slice (no header or navigation, lower section, card, input, button or footer reverting to the source's untransformed corners, borders, spacing or ratios), and the trick must be gone. If they would still say copied, take one transformation to the far end of its step, or add a fourth from the list.
+     - **Would a designer who knows the source say "this is that site with new words"?** Each transformation must be visible where you wrote it down; every system-wide move and recorded repeating pattern must apply consistently across every screen-height slice (no header or navigation, lower section, card, input, button or footer reverting to the source's untransformed corners, borders, spacing or ratios), while local moves stay within their recorded scope, and the trick must be gone. If they would still say copied, take one transformation to the far end of its step, or add a fourth from the list.
    - **Colour:** are the rendered colours the palette's values, in their roles and shares? Remove any of the layout source's own colours that survived and any colour you added.
    - **Type:** are the fonts the chosen ones, set the way the type source sets them, in the colour pairs you chose for them?
    - **Details from the colour or type source:** for each one, find it in the reference and on the page. Remove any that does not fit the layout source's look.

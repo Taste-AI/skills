@@ -168,16 +168,20 @@ function rowsOf(n, depth = 0) {
 function fitGrid(cells) {
   const mode = xs => { const c = {}; xs.forEach(x => c[x] = (c[x] || 0) + 1); return xs.length ? +Object.entries(c).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0] : null; };
   const inner = cells.filter(c => c.x > 4 && c.x + c.w < DEFAULT_W - 4);
+  if (!inner.length) throw new Error('Cannot fit grid: no measurable inner boxes in reference');
   const margin = mode(inner.map(c => c.x).filter(x => x < DEFAULT_W / 4)) ?? 48, right = mode(inner.map(c => c.x + c.w).filter(x => x > 0.75 * DEFAULT_W)) ?? DEFAULT_W - margin;
-  const cw = right - margin; let best = null;
+  const cw = right - margin;
+  if (cw <= 0) throw new Error(`Cannot fit grid: invalid content width (${cw}px)`);
+  let best = null;
   for (const cols of [12, 16, 10, 8, 6]) for (let g = 0; g <= 64; g++) {
     const col = (cw - g * (cols - 1)) / cols; if (col < 20) continue;
     const L = [...Array(cols)].map((_, i) => margin + i * (col + g)), R = L.map(x => x + col);
     const near = (v, a) => Math.min(...a.map(e => Math.abs(e - v)));
-    const err = inner.reduce((s, c) => s + near(c.x, L) + near(c.x + c.w, R), 0) / (2 * inner.length || 1);
+    const err = inner.reduce((s, c) => s + near(c.x, L) + near(c.x + c.w, R), 0) / (2 * inner.length);
     const score = err * (cols === 12 ? 1 : 1.3) + (g === 0 ? 2 : 0);
     if (!best || score < best.score - 1e-9) best = { cols, gutter: g, margin, content: cw, err: +err.toFixed(1), score };
   }
+  if (!best) throw new Error(`Cannot fit grid: no valid column candidate for content width ${cw}px`);
   delete best.score; return best;
 }
 const lines = g => { const col = (g.content - g.gutter * (g.cols - 1)) / g.cols; const L = [...Array(g.cols)].map((_, i) => g.margin + i * (col + g.gutter)); return { L, R: L.map(x => x + col) }; };
