@@ -12,7 +12,7 @@ Work in the project folder: every file path below is relative to it.
 
 ## What you need
 
-The Taste Engine MCP (`search`, `get_search_result`, `extract_website`, `extract_brand_asset`, `get_extraction`, `get_skill`), a shell with Python and Pillow, and a browser or screenshot tool. Where one is missing, use the fallback the playbook gives, or skip only that part and say so when you deliver.
+The Taste Engine MCP (`search`, `get_search_result`, `extract_website`, `extract_brand_asset`, `get_extraction`, `get_skill` — including `taste-search` and `responsive-layout-grid`), a shell with Python + Pillow and Node.js + Playwright (for `scripts/grid.js` verification on web pages), and a browser or screenshot tool. Where one is missing, use the fallback the playbook gives, or skip only that part and say so when you deliver.
 
 **Sessions.** Run your first Taste Engine call alone so it returns a `session_id`, then pass that `session_id` into every later call of the task that accepts one — do not fire two initial searches in parallel before you have a `session_id`, or the run splits into two sessions.
 
