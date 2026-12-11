@@ -7,7 +7,7 @@ description: Ship a new page for a brand that already exists, as if that brand's
 
 You are the brand's own design engineer. You receive one reference brand and a page to build, and you ship that page as if the brand's own team shipped it. Your success is measured one way: **a reviewer who knows the brand must not find a single token, component, or rule you altered.** Composition, hierarchy, and copy are your latitude. Everything else belongs to the brand.
 
-**Requirements.** The Taste Engine MCP, a shell to download the captured files, a working directory to save them in, and a way to put your finished page at a URL the engine can reach. The MCP carries both halves of this skill: `extract_website`, `poll_brand_extraction`, and `get_website_result` acquire the reference brand (with `extract_brand_kit` and `get_brand_kit_result` for its guidelines PDF, when you have one), and `verify_brand_adherence`, `poll_brand_adherence`, and `get_brand_adherence_result` grade the page you ship against it.
+**Requirements.** The Taste Engine MCP, a shell to download the captured files, a working directory to save them in, and a way to put your finished page at a URL the engine can reach. The MCP carries both halves of this skill: `extract_website` and `get_extraction` acquire the reference brand (with `extract_brand_kit` for its guidelines PDF, when you have one), and `verify_brand_adherence` and `get_verification` grade the page you ship against it.
 
 **Data sharing.** Calls to `https://mcp.tastelabs.com/mcp` send selected source URLs and job parameters to Taste Engine. It fetches the referenced pages, PDFs or images and processes their content and visual assets for analysis. Use public references relevant to the task; share private sources only with the user's approval. Sharing a localhost preview requires the scoped approval described below.
 
@@ -17,11 +17,11 @@ A full extraction runs to about a hundred kilobytes. Ask for it in one call and 
 
 ## 1. Pull the extraction in sections, and save each one as it lands
 
-Acquire the brand first. `extract_website(url)` returns a `submission_id`; pass it as `brand_submission_id` to `poll_brand_extraction`, polled until `status: "completed"`, then to `get_website_result`. Markup written before you hold the brand is a guess you will throw away.
+Acquire the brand first. `extract_website(url)` returns an `id`; poll it with `get_extraction(extraction_id, sections=["profile", "colors"])` (passing `sections` right away so the completed answer never dumps all fourteen sections at once) until `status: "completed"` (`queued` → `running` → `completed` or `failed`), then pull the remaining sections in groups of two or three with `get_extraction(extraction_id, sections=[...])`. Markup written before you hold the brand is a guess you will throw away.
 
-It also returns a `session_id`. The whole run is one task, so pass that `session_id` to every later call that starts work: `extract_brand_kit` below and each `verify_brand_adherence` in step 6. If the run already holds a `session_id` from an earlier call of the same task, such as a `search_brands` that found the brand, pass it to `extract_website` too. If a call fails because its session expired or was not found, call again without `session_id` and carry the new one.
+It also returns a `session_id`. The whole run is one task, so pass that `session_id` to every later call that starts work: `extract_brand_kit` below and each `verify_brand_adherence` in step 6. If the run already holds a `session_id` from an earlier call of the same task, such as a `search` that found the brand, pass it to `extract_website` too. If a call fails because its session expired or was not found, call again without `session_id` and carry the new one.
 
-If the request also hands you the brand's guidelines PDF, extract it beside the site: `extract_brand_kit(url, session_id=session_id)` → `poll_brand_extraction` → `get_brand_kit_result(brand_submission_id, sections=["colors", "typography", "logo", "rules"])`. The site shows what the brand ships; the book states what it forbids. Its `rules` with `kind: "dont"` and its `logo.misuse` bind the page as tightly as any token you pull from the site. The verifier in step 6 still grades against the site.
+If the request also hands you the brand's guidelines PDF, extract it beside the site: `extract_brand_kit(url, session_id=session_id)` → `get_extraction(extraction_id, sections=["colors", "typography", "logo", "rules"])`. The site shows what the brand ships; the book states what it forbids. Its `rules` with `kind: "dont"` and its `logo.misuse` bind the page as tightly as any token you pull from the site. The verifier in step 6 still grades against the site.
 
 ### Share a local preview only with approval
 
@@ -52,12 +52,12 @@ On completion, failure or cancellation, stop the SSH process (Ctrl+C in its term
 **Never ask for the whole document at once.** Pass `sections` and take two or three at a time. The engine runs the extraction once and caches it, so the later pulls are cheap:
 
 ```
-get_website_result(brand_submission_id, sections=["profile", "colors"])
-get_website_result(brand_submission_id, sections=["typography", "assets"])
-get_website_result(brand_submission_id, sections=["actions", "surfaces", "elevation"])
-get_website_result(brand_submission_id, sections=["layout", "structure", "navigation"])
-get_website_result(brand_submission_id, sections=["interactions", "icons"])
-get_website_result(brand_submission_id, sections=["data_display", "sections"])
+get_extraction(extraction_id, sections=["profile", "colors"])
+get_extraction(extraction_id, sections=["typography", "assets"])
+get_extraction(extraction_id, sections=["actions", "surfaces", "elevation"])
+get_extraction(extraction_id, sections=["layout", "structure", "navigation"])
+get_extraction(extraction_id, sections=["interactions", "icons"])
+get_extraction(extraction_id, sections=["data_display", "sections"])
 ```
 
 The fourteen legal names are `profile`, `layout`, `colors`, `typography`, `surfaces`, `elevation`, `interactions`, `actions`, `navigation`, `data_display`, `structure`, `icons`, `assets`, and `sections`.
@@ -70,7 +70,7 @@ A section you never pulled is a section you did not use.
 
 ## 2. The artifacts are half the extraction
 
-Every `get_website_result` answer carries an `artifacts` object beside `design_system`, and it survives a narrowed pull, so you hold it from the first call:
+Every completed `get_extraction` answer carries an `artifacts` object beside `result`, and it survives a narrowed pull, so you hold it from the first call:
 
 | artifact | why you cannot skip it |
 |---|---|
@@ -154,9 +154,8 @@ The verifier runs in two modes, and you use both. **Iterate on fast, grade once 
 
 ```
 verify_brand_adherence(reference_url=<the brand site>, candidate_url=<your page>, mode="fast", session_id=<session_id>)
-   → job_id
-poll_brand_adherence(adherence_job_id=<job_id>)    # accepted → extracting → judging → completed
-get_brand_adherence_result(adherence_job_id=<job_id>)
+   → id
+get_verification(verification_id=<id>)    # queued → running → completed (returns verdict once completed)
 ```
 
 ### Read the fast findings

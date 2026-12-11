@@ -313,9 +313,9 @@ def pick(args):
         out = os.path.join(ASSETS, f"{slot}.jpg")
         im.save(out, "JPEG", quality=86)
         credits[slot] = {k: c.get(k) for k in ("title", "page", "creator", "license", "license_url", "src")} | {"file": out}
-        print(f"{slot} <- #{n} {c['src']} {c.get('title','')[:60]} -> {out}")
-    with open(cred_path, "w") as f:
-        json.dump(credits, f, indent=1)
+        with open(cred_path, "w") as f:
+            json.dump(credits, f, indent=1)
+        print(f"{slot} <- #{n} {c['src']} {(c.get('title') or '')[:60]} -> {out}")
 
 
 if __name__ == "__main__":

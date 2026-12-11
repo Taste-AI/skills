@@ -82,7 +82,7 @@ To try a local clone without installing, run `claude --plugin-dir .` from its ro
 
 ## Using the Skills
 
-Extraction runs through `extract_website`, `poll_brand_extraction` and `get_website_result`. A brand guidelines PDF, the image of one finished marketing piece, or 1 to 12 of a brand's photos go through `extract_brand_kit`, `extract_brand_asset` or `extract_photography` instead, each read with its own result tool. An extraction of any kind costs 2 credits, a fast search 1, a deep search 2, a similar-brands search 1, a fast adherence check 1 and a full one 3. Reading back a result you already paid for is free.
+Extraction runs through `extract_website` and `get_extraction` (which polls and returns `result` and `artifacts` once completed). A brand guidelines PDF, the image of one finished marketing piece, or 1 to 12 of a brand's photos go through `extract_brand_kit`, `extract_brand_asset` or `extract_photography` instead, all polled and read with `get_extraction`. An extraction of any kind costs 2 credits, a fast search 1, a deep search 2, a fast adherence check 1 and a full one 3. Reading back a result you already paid for is free.
 
 ## Data sharing and local previews
 
