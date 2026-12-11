@@ -36,7 +36,7 @@ Open its image at full size and work from what you see, not from an extraction o
 **If the layout source is a website, inspect its whole page** (not just the opening-screen preview).
 
 - **Use the search card's `full_page_screenshot_url` first:** download it straight to `research/refs/layout-full.png` (for example `curl -fsSL "<full_page_screenshot_url>" -o research/refs/layout-full.png`) without opening the live site.
-- **Fallbacks** (when the site was user-supplied, `full_page_screenshot_url` is `null`, or the downloaded capture shows an error page, a cookie wall, or blank or missing sections): take a full-page screenshot at 1440 px wide with Playwright or your browser (`npx playwright screenshot --full-page --viewport-size=1440,900 URL research/refs/layout-full.png`), or — with no browser tool or if the live site also fails — run `extract_website(url, sections=["colors"])` solely for its screenshot artifact (`artifacts.full_page_screenshot.url`, or `artifacts.screenshot.url` when null) from `get_extraction(extraction_id)`, ignoring the extraction data.
+- **Fallbacks** (when the site was user-supplied, `full_page_screenshot_url` is `null`, or the downloaded capture shows an error page, a cookie wall, or blank or missing sections): take a full-page screenshot at 1440 px wide with whatever browser or screenshot tool your environment already has, or — with no browser tool or if the live site also fails — run `extract_website(url, sections=["colors"])` solely for its screenshot artifact (`artifacts.full_page_screenshot.url`, or `artifacts.screenshot.url` when null) from `get_extraction(extraction_id)`, ignoring the extraction data.
 - Cut the tall image into screen-height pieces and look at each one, for example with Pillow: `im.crop((0, y, im.width, y + 900))`.
 - If none gives a usable full page, choose another layout website. If none works, go on with the opening screen alone and say so in `decisions.json`.
 
@@ -161,13 +161,13 @@ The common layouts are a centred headline with a button under it, text on one si
 Add images only once the layout, palette and type are set, in this order:
 
 1. **The user's own images:** use them as given.
-2. **The user's or project's instructions:** follow them if they specify a source or tool.
-3. **Otherwise, use `scripts/find_images.py`** (needs Python with Pillow; fetch it via `get_skill(name="taste-director", path="scripts/find_images.py")` and save it to `scripts/find_images.py` when reading through the MCP). Do not search in a browser or on stock sites.
+2. **The user's/project's instructions or connected image tools:** if the user or project specifies an image source or tool, or your environment already provides an image-search or image-generation tool, use that first.
+3. **Otherwise, use `scripts/find_images.py`** (only when you have no other image source or tool; needs Python with Pillow — fetch it via `get_skill(name="taste-director", path="scripts/find_images.py")` and save it to `scripts/find_images.py` when reading through the MCP). Do not search in a browser or on stock sites.
    - Write `research/images/slots.json`: `[{"slot": "hero", "query": "potter hands clay", "orientation": "any", "kind": "photo"}, …]`. Use 2 to 3 concrete subject words (never style words like "moody" or "minimal"); `orientation` is `wide`, `tall`, `square` or `any` (prefer `any` when `object-fit: cover` handles cropping so narrow queries don't come back empty), `kind` is `photo` or `illustration`.
    - Run `python3 scripts/find_images.py search research/images/slots.json` to search Wikimedia Commons and Openverse and generate numbered contact sheets (`research/images/sheet-*.png`).
    - Open every sheet and pick cohesive, well-cropped candidates. For misses, re-run once with revised queries for only those slots (two searches at most); redesign any slot that still has nothing without a photo.
    - Apply with `python3 scripts/find_images.py pick hero=3 studio=1 …` to write `assets/<slot>.jpg` and `research/images/credits.json`, then replace each grey block.
-   - **If you cannot run Python scripts (or Pillow is unavailable):** never guess or invent unverified image URLs. Use any image tool the environment already provides, or redesign the slot cleanly with typography and colour; only fall back to drawing custom SVGs if there is no other alternative, and note any missing photo slots when you deliver.
+   - **If you cannot run Python scripts (or Pillow is unavailable):** never guess or invent unverified image URLs. Redesign the slot cleanly with typography and colour; only fall back to drawing custom SVGs if there is no other alternative, and note any missing photo slots when you deliver.
 
 **Treat an image only where it is part of the page's style.**
 
