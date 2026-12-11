@@ -33,12 +33,12 @@ Commit to one direction and one reference for the layout: a website, or a graphi
 
 Open its image at full size and work from what you see, not from an extraction or a written description of it. If it shows text half hidden or elements overlapping, that is probably one frame of an animation: read the settled state.
 
-**If the layout source is a website, get its whole page.** A search result shows only the opening screen.
+**If the layout source is a website, inspect its whole page** (not just the opening-screen preview).
 
-- Take a full-page screenshot at 1440 px wide with your browser or screenshot tool (for example `npx playwright screenshot --full-page --viewport-size=1440,900 URL research/refs/layout-full.png`, or a Python Playwright script).
-- With no such tool, or if the image shows an error page, a cookie wall, or blank or missing sections, take the engine's capture instead: `extract_website(url, sections=["colors"])`, then read `get_extraction(extraction_id)` and use `artifacts.full_page_screenshot.url` (or `artifacts.screenshot.url` when that is null).
+- **Use the search card's `full_page_screenshot_url` first:** download it straight to `research/refs/layout-full.png` (for example `curl -fsSL "<full_page_screenshot_url>" -o research/refs/layout-full.png`) without opening the live site.
+- **Fallbacks** (when the site was user-supplied, `full_page_screenshot_url` is `null`, or the downloaded capture shows an error page, a cookie wall, or blank or missing sections): take a full-page screenshot at 1440 px wide with Playwright or your browser (`npx playwright screenshot --full-page --viewport-size=1440,900 URL research/refs/layout-full.png`), or — with no browser tool or if the live site also fails — run `extract_website(url, sections=["colors"])` solely for its screenshot artifact (`artifacts.full_page_screenshot.url`, or `artifacts.screenshot.url` when null) from `get_extraction(extraction_id)`, ignoring the extraction data.
 - Cut the tall image into screen-height pieces and look at each one, for example with Pillow: `im.crop((0, y, im.width, y + 900))`.
-- If neither gives a usable page, choose another layout website. If none works, go on with the opening screen alone and say so in `decisions.json`.
+- If none gives a usable full page, choose another layout website. If none works, go on with the opening screen alone and say so in `decisions.json`.
 
 **Stay close to it.** The layout source is what you build: its composition and its look, in the colours and type of the other two sources, with three small, named transformations (see "Transform it" below). A page that moves far from its layout source falls back on your own habits and loses the source's taste. For now, write down the source and fit the client's content to it, and note the source's own background, text and accent colours: none of them may appear on your page.
 
