@@ -2,15 +2,16 @@
 
 Use this playbook for fixed-canvas visual pieces: posters, flyers, slides, covers, invitations, social graphics and cards. These are single-frame graphic works at exact pixel dimensions — never scrolling web pages. Start here right after step 1 in `SKILL.md`.
 
-## 2. Find the references (graphic-first)
+## 2. Find the references (graphic- and slide-first)
 
 Read the `taste-search` skill and follow it, carrying the `session_id` from the first call into every later call:
 
-- **Search `graphic_asset` only by default (`top_k: 6`, at least three queries in sequence):**
+- **For slides and presentation decks:** start with `media_type="slides"` (`top_k: 4`, so every returned deck's cover, best slide and numbered overview sheet fit inside the 12-image preview budget). Run at least two queries in sequence, inspecting each deck's previews before querying again, and call `get_deck_slides(deck_id, slides)` (free, up to 20 slides at 768 px) on the strongest decks to inspect specific slide layouts. Add at least one `graphic_asset` query (word-based or anchored to a deck via `result_id`) when you want bolder colour, typography or surface language than the decks alone offer.
+- **For posters, flyers, covers, invitations, social graphics and cards (`graphic_asset`, `top_k: 6`, at least three queries in sequence):**
   1. Start with the first graphic query alone, naming the piece kind and subject in the user's words (for example `"wine bar opening night flyer"`, `"design week talk poster"`, `"album cover"`), without adding colour or style words unless the user asked for them.
   2. Inspect every returned preview before the next query (if your client strips inline preview images, download each `image_url` into `research/refs/` and open it).
   3. Run at least two follow-up graphic queries that explore distinct graphic territories: one focused on a compositional structure or piece kind (for example `"swiss typographic event poster"`, `"illustrated exhibition flyer"`, `"horizontal print banner"`), and one focused on lettering, texture or motif — or anchored to a promising piece via `result_id` (note that `result_id` pulls palette along with style, so keep at least one query word-based for fresh colour range).
-- **Do not search websites** for a poster, flyer or slide unless the user asked for website references or you specifically need a clean typography stand-in after your graphic searches come back dry. Never use a website's navigation bar, hero split or footer as the skeleton of a poster or slide.
+- **Do not search websites** for a poster, flyer or slide unless the user asked for website references or you specifically need a clean typography stand-in after your graphic or slide searches come back dry. Never use a website's navigation bar, hero split or footer as the skeleton of a poster or slide.
 
 If the user supplied the references, skip this step, or search only for the source they left open.
 
@@ -52,7 +53,7 @@ Apply every system-wide move (`Round`/`Square off`, `Smooth`, `Space out`/`Tight
 
 ### Colour & visual language: a second source
 
-Take both the **palette** and the **surface/graphic language** from a second reference whose colours are visibly different from the composition source. Extract its colours with `extract_brand_asset(image_url)` → `get_extraction(extraction_id)`. If extraction fails (or the reference is a multi-piece board or local file), sample solid areas at exact pixel coordinates with Pillow:
+Take both the **palette** and the **surface/graphic language** from a second reference whose colours are visibly different from the composition source. Extract its colours with `extract_brand_asset(image_url)` → `get_extraction(extraction_id)` (when the reference is a slide deck, pass an individual slide's `image_url`, `cover_url` or `best_slide_url` — never `overview_url`). If extraction fails (or the reference is a multi-piece board or local file), sample solid areas at exact pixel coordinates with Pillow:
 `python3 -c "from PIL import Image; im=Image.open('IMAGE').convert('RGB'); print(['#%02X%02X%02X' % im.getpixel(p) for p in [(X,Y),(X,Y)]])"`.
 
 - Use the extracted hex values unchanged (derive subtle tints, shadows or paper noise with `rgba()` or `color-mix()` rather than inventing new hexes).

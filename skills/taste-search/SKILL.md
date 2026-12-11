@@ -1,7 +1,7 @@
 ---
 name: taste-search
 description: >-
-  Find great design references in the Taste Engine: tasteful websites and graphic design for inspiration or building websites, posters, flyers, slides, covers or other visual pieces. Read it before the first `search` call, whenever the user wants references or inspiration, or wants something designed or built with the Taste Engine connected. It covers what each media type returns, how to write website and graphic queries, searching from an existing reference across media, and the website search options. It only finds references: designing and building from them is the taste-director skill.
+  Find great design references in the Taste Engine: tasteful websites, graphic design and presentation decks (slides) for inspiration or building websites, posters, flyers, slides, covers or other visual pieces. Read it before the first `search` call, whenever the user wants references or inspiration, or wants something designed or built with the Taste Engine connected. It covers what each media type returns, how to write website, graphic and slides queries, reading individual slides from a deck, searching from an existing reference across media, and the website search options. It only finds references: designing and building from them is the taste-director skill.
 ---
 
 # Taste Search
@@ -12,20 +12,25 @@ Use the Taste Engine `search` tool. It searches a hand-picked library of great d
 
 ## Media types and what comes back
 
-Pass `media_type` when you know which shelf you want (`"website"` or `"graphic_asset"`): that skips routing and keeps every result in that medium. Omit `media_type` to let the engine choose from your words, or to retrieve across both shelves at once when starting from a reference or image. Each returned card carries its `media_type`.
+Pass `media_type` when you know which shelf you want (`"website"`, `"graphic_asset"` or `"slides"`): that skips routing and keeps every result in that medium. Omit `media_type` to let the engine choose from your words, or to retrieve across every enabled shelf at once when starting from a reference or image. Each returned card carries its `media_type`.
 
 - **`website`:** pages of well-designed sites. One result is one page, so a site's homepage and its inner pages come back as separate results.
   - **What you get back:** `id` (the page URL), `url`, `brand_name`, `identity_paragraph`, `tags`, `palette`, `typography`, and `screenshot_url` (a preview of the first screen only).
   - **Going deeper:** a search card shows only the opening screen. To see the full page or extract exact colours, typography and structure, run `extract_website(url)` and read it with `get_extraction(extraction_id)`.
   - **Best for:** layout, navigation, responsive structure and how a page is paced.
 - **`graphic_asset`:** graphic design as images — posters, book and album covers, flyers, lettering, patterns, illustrations, editorial layouts, labels and logos (no photos, sites or app screens).
-  - **What you get back:** `id` (`sha256:…`), `image_url` (736 px copy), `width`, `height`, and `source_url` (where the original lives — credit it). The response also attaches inline 384 px previews (up to 12 per call); if more results came back, call `get_search_result(search_id, previews_from=<n>)` for free to view the next batch.
+  - **What you get back:** `id` (`sha256:…`), `image_url` (736 px copy), `width`, `height`, and `source_url` (where the original lives — credit it). The response also attaches inline 384 px previews (up to 12 images per call); if more results came back, call `get_search_result(search_id, previews_from=<n>)` for free to view the next batch.
   - **Going deeper:** to extract exact pixel-measured colours and an open stand-in font for the lettering, run `extract_brand_asset(image_url)` and read it with `get_extraction(extraction_id)`.
-  - **Best for:** colour, typography and lettering, texture and motif — and composition too when designing a poster, flyer, slide, cover or social graphic.
+  - **Best for:** colour, typography and lettering, texture and motif — and composition too when designing a poster, flyer, cover or social graphic.
+- **`slides`:** presentation decks, each returned whole — pitch decks, reports, case studies and brand guidelines.
+  - **What you get back:** `id` (`deck:…`), `slide_count`, `matched_slides` (the best-matching slide numbers, best first), `cover_url`, `best_slide_url`, `overview_url` (contact sheet of up to 16 evenly spaced, numbered slides), `title`, `summary`, `deck_type`, `industry`, `topics`, and `source_url` (where the original lives — credit it). The response attaches up to 3 inline previews per deck — cover (384 px), best matching slide (384 px, omitted when slide 1 matched best) and overview sheet (1,024 px). Because one response holds at most 12 images (not 12 cards), a 3-image deck takes 3 slots so 4 decks fit cleanly per response; call `get_search_result(search_id, previews_from=<n>)` for free to view the rest.
+  - **Going deeper:** call `get_deck_slides(deck_id, slides)` (free, up to 20 slides per call) to inspect specific slides at 768 px using numbers or ranges from `matched_slides` and the numbered overview sheet (such as `"12-18"` or `"1,5,9-11"`). To extract exact pixel-measured colours and typography from one slide, pass an individual slide's `image_url` (or `cover_url` / `best_slide_url`) to `extract_brand_asset(url)` — never `overview_url`, which is a multi-slide sheet.
+  - **Best for:** slide layout systems, deck pacing, information hierarchy, cover-to-interior consistency and data/editorial slide templates.
 
 A design taken from only one reference looks like something that already exists. Match your media type to what you are making (unless the user already supplied all the references):
 - **For web pages:** search both websites and graphic pieces, and cross-search across media when you want fresh palette, typography or compositional contrast.
-- **For fixed-canvas graphics** (posters, flyers, slides, covers): stay in `graphic_asset` by default so website chrome and scrolling layouts do not leak in; only cross-search websites if the user asks for website references or you need a typography stand-in after graphic searches come back dry.
+- **For presentation decks and slides:** start in `slides` for real slide composition and deck systems, pull specific pages with `get_deck_slides`, and pair with `graphic_asset` when you want bolder colour, lettering or visual motif contrast.
+- **For fixed-canvas graphics** (posters, flyers, covers, invitations, social graphics): stay in `graphic_asset` by default so website chrome and scrolling layouts do not leak in; only cross-search websites if the user asks for website references or you need a typography stand-in after graphic searches come back dry.
 
 ## How to write a query
 
@@ -60,17 +65,29 @@ Graphic searches take no medium-specific options (`website` options do not apply
 
 Example graphic query: `search(query="exhibition poster", media_type="graphic_asset", top_k=6)`.
 
+## Slides search
+
+Slides searches take no medium-specific options (`website` options do not apply; general search options such as `top_k`, `result_id` and `image_b64` still apply).
+
+- **Start with `top_k: 4`** so every returned deck's cover, best slide and numbered overview sheet fit inside one 12-image preview response (if you ask for more, read the rest for free with `get_search_result(search_id, previews_from=<n>)`).
+- **Name the deck kind or slide content, not a pre-decided palette.** Words search both the deck's summary (title, deck type, industry, topics) and its individual slides (`"Series A fintech pitch deck"`, `"annual sustainability report"`, `"brand guidelines typography system"`). Leave out colours and styles unless the user asked for them.
+- **Inspect the overview sheet, then pull specific slides for free.** Each card names `matched_slides` and shows a 1,024 px numbered overview of up to 16 evenly spaced slides. Call `get_deck_slides(deck_id, slides="1,5,9-11")` (up to 20 slides per call, ascending ranges; `deck_id` accepts `deck:…` in any case) to inspect the exact slides you want at 768 px without spending extra credits.
+- **If your client does not display inline preview images,** download `cover_url`, `best_slide_url`, `overview_url` (or each returned slide's `image_url` from `get_deck_slides`) into `research/refs/` and open them.
+
+Example slides flow: `search(query="Series A pitch deck", media_type="slides", top_k=4)` → inspect the numbered overview → `get_deck_slides(deck_id="deck:…", slides="1,4-8")`.
+
 ## Search from a previous result and across media
 
 Any search result you already found — or an image of your own — can seed the next search, within the same medium or across media:
 
-- **Use a previous result as the reference:** pass any returned card's `id` (a website's page URL or a graphic asset's `sha256:…`) as `result_id`. It preserves the visual look (palette, typography, graphic energy) while dropping the business subject — a coffee roaster's site can surface an architectural site or a poster with the same visual sensibility.
+- **Use a previous result as the reference:** pass any returned card's `id` (a website's page URL, a graphic asset's `sha256:…`, or a deck's `deck:…`) as `result_id`. It preserves the visual look (palette, typography, graphic energy) while dropping the business subject — a coffee roaster's site can surface an architectural site, a poster or a deck with the same visual sensibility.
 - **Use your own image as the reference:** pass a base64-encoded image as `image_b64` (not combined with `result_id`).
 - **Steer with words:** pair `result_id` or `image_b64` with an optional `query` to pull that look toward a specific subject or piece kind.
 - **Cross-media retrieval (any direction):**
   - **Website → graphic assets:** `search(result_id="<website_url>", media_type="graphic_asset", query="poster")` finds graphic pieces that pair visually with a site.
   - **Graphic asset → websites:** `search(result_id="sha256:…", media_type="website")` finds sites that carry a poster or cover's look.
-  - **Website (or graphic) → both websites and graphic assets:** omit `media_type` (`search(result_id="<website_url>")`) to retrieve both media types together, ranked best fit first.
+  - **Slides → graphic assets or websites (and vice versa):** `search(result_id="deck:…", media_type="graphic_asset")` pulls graphic references that match a deck's visual language; `search(result_id="<website_url>", media_type="slides")` finds decks with a site's look.
+  - **Any result → all enabled media types:** omit `media_type` (`search(result_id="<id>")`) to retrieve across every enabled media type together, ranked best fit first.
 
 ## Session and pacing
 
@@ -79,6 +96,6 @@ Any search result you already found — or an image of your own — can seed the
 
 ## What to do with the references
 
-**If the user only wanted references,** make `references.html`: every kept reference uncropped, with its link (for graphic pieces the `source_url`), grouped by what it is useful for, and under each one a sentence naming the specific, visible thing worth taking from it. List the queries you ran. Save the images in `research/refs/`. Deliver that and stop.
+**If the user only wanted references,** make `references.html`: every kept reference uncropped, with its link (for graphic pieces and decks, the `source_url`), grouped by what it is useful for, and under each one a sentence naming the specific, visible thing worth taking from it. List the queries you ran. Save the images in `research/refs/`. Deliver that and stop.
 
 **If something is to be designed or built from them,** save the kept images in `research/refs/`.
