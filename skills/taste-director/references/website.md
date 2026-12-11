@@ -1,6 +1,6 @@
 # Taste Director — Web Page Playbook
 
-Use this playbook for websites, homepages, landing pages, shops, portfolios and other scrolling, responsive web pages. Start here right after step 1 in `SKILL.md`.
+Use this playbook for websites, homepages, landing pages, shops, portfolios and other scrolling, responsive web pages. Start here right after step 1 in `taste-director`'s `SKILL.md`.
 
 ## 2. Find the references
 
@@ -97,13 +97,21 @@ The palette and the fonts come from two different references, so check that they
 
 Record each pair (kind of text, font and weight, text colour, background, contrast) in `decisions.json`.
 
-### Responsive grid: load before transforming
+### Responsive grid: plan before transforming
 
-Before deciding your layout transformations, **load the `responsive-layout-grid` skill** (`get_skill(name="responsive-layout-grid")` when using the MCP, or `skills/responsive-layout-grid/SKILL.md` locally) and follow its Material Design breakpoint system:
+Before deciding your layout transformations, plan the page on Material Design's responsive layout grid (measures in CSS px):
 
-- Write down for each of the five screen-width ranges (`0–599`, `600–904`, `905–1239`, `1240–1439`, `1440+`) the column count (`4 / 8 / 12 / 12 / 12`), fixed gutter, margin, and whether the body or margin scales.
-- For every block of the page, record which columns it spans in each range in `research/decisions.json` — keep each block's visual idea on phone and tablet instead of blindly stacking everything into one column.
-- The table is the default, not a ceiling: if the layout source bleeds edge-to-edge or uses a different desktop body width/margin/gutter at `1440+`, keep that departure, note why in `decisions.json`, and write those breakpoint numbers to `layout/grid.json` (e.g. `{"breakpoints": {"1440": {"cols": 12, "gutter": 24, "margin": 48, "content": 1344}}}`) so `scripts/grid.js` checks against your intended grid.
+| Screen width | Margin | Body | Columns | Default gutter |
+|---|---|---|---|---|
+| 0–599 (phone) | 16 | scales | 4 | 16 |
+| 600–904 (tablet) | 32 | scales | 8 | 24 |
+| 905–1239 (tablet) | scales | 840, fixed | 12 | 24 |
+| 1240–1439 (laptop) | 200 | scales | 12 | 24 |
+| 1440+ (desktop) | scales | 1040, fixed | 12 | 24 |
+
+- **Columns, gutters, margins:** column widths are percentages (or `fr` units) so content adapts smoothly; gutters stay fixed inside a breakpoint range (never as wide as a column — tighter gutters group items, wider gutters separate them); column count changes only at the breakpoints above.
+- **Per-block spans:** for every block of the page, record in `research/decisions.json` which columns it spans in each of the five ranges — keep each block's visual idea on phone and tablet instead of blindly stacking everything into one column.
+- **Default, not a ceiling:** if the layout source bleeds edge-to-edge or uses a different desktop body width, margin or gutter at `1440+`, keep that departure and note why in `research/decisions.json`. The phone and tablet ranges are where the table matters most.
 
 ### Transform it: three small, named changes
 
@@ -118,7 +126,7 @@ Write the client's headline first. Then choose three transformations from this l
 
 At least two of the three change the opening screen. If fewer than three moves fit the source (for example, a centred, borderless, single-column page), you may apply `Stretch` or `Translate` to a second, different element. **Apply every system-wide move (`Round`/`Square off`, `Smooth`, `Space out`/`Tighten`, and any repeating `Mirror`/`Stretch` pattern) as one unified rule across the entire page** — from header through lower sections, forms, cards, images and footer — never just on the opening screen or one band. Write each move down with its scope: which elements or repeating patterns it governs, from what to what, and by how much.
 
-**Nothing else changes.** Everything you did not transform stays as the layout source has it. Your page adds nothing the source does not have: no rules, borders, boxes or frames where it has none, no numbered labels such as "No. 01 —", no oversized numerals as decoration, no badges or stamps. These are habits, and they make every page look alike.
+**Nothing else in the layout or chrome changes.** Everything you did not transform stays as the layout source has it: no rules, borders, boxes or frames where it has none, no numbered labels such as "No. 01 —", no oversized numerals as decoration, no badges or stamps. These are habits, and they make every page look alike. (That constraint is about layout structure and visual chrome — not interactivity or motion; the reference screenshot is only one frozen frame of a live site.)
 
 A transformation never breaks these: the navigation stays where a visitor expects it, the most important thing still has the most space, the way to act (reserve, buy, contact) is on the opening screen, and no text is cut off.
 
@@ -134,16 +142,17 @@ Before coding, check that `research/decisions.json` holds all of this: the refer
 
 ## 6. Build
 
-Build what the request asks for: `index.html` and `style.css`, with `script.js` only if the page needs behaviour. Build with the layout source's image and the moodboard open, and follow these without exception:
+Build what the request asks for (`index.html`, `style.css` and `script.js`) as a real, live website — not a static screenshot. Build with the layout source's image and the moodboard open, and follow these without exception:
 
-- **Encode the responsive grid and system-wide transformations as shared `:root` CSS tokens first.** Implement column widths as percentages or `fr` units with fixed gutters per range and column-count changes only at the five `responsive-layout-grid` breakpoints, and define variables for every page-wide move (`--radius-surface`, `--radius-control`, `--section-gap`, `--split-ratio`, etc.) at the top of `style.css` so every matching element from header to footer shares them — never hard-code conflicting one-off values in lower sections.
+- **Encode the responsive grid and system-wide transformations as shared `:root` CSS tokens first.** Implement column widths as percentages or `fr` units with fixed gutters per range and column-count changes only at the five responsive grid breakpoints above, and define variables for every page-wide move (`--radius-surface`, `--radius-control`, `--section-gap`, `--split-ratio`, etc.) at the top of `style.css` so every matching element from header to footer shares them — never hard-code conflicting one-off values in lower sections.
 - **Opening screen first.** Build the opening screen you planned: the layout source's composition and look with your three transformations, in the colours and type of the other two sources. Keep the layout source's proportions, its spacing and its scale of type against space.
 - **Then the sections below and the footer,** from your list of sections. Follow the layout source's sections in its order, with its spacing and its way of telling sections apart, fitted to the client's content: leave out a kind of section the client has nothing for, and use its list or grid kind for a group of like things. Carry your transformations through. The footer follows the layout source's footer.
 - **Only the palette,** in its roles and proportions: the extracted values (or the client's own colours), plus `rgba()` or `color-mix()` derivations where a tint, state or scrim is needed.
 - **Only the chosen fonts,** set the way the type source sets them.
 - **Any detail from the colour or type source appears on the page,** recognisably.
-- **Grey blocks while you build; the images go in at step 7.** Wherever the page needs a photograph or an illustration, put a plain grey block at the size and crop the layout needs, with a note in the code of what it will show: mid grey `#BDBDBD`, or dark grey `#4D4D4D` where light text sits on it. The blocks are placeholders only: none is left in the finished page. Shapes, patterns and graphic illustrations that the layout source itself uses are not images: draw them in CSS or inline SVG, in palette colours. If the user supplied their own images, use those.
+- **Grey blocks while you build; the images go in at step 7.** Wherever the page needs a photograph or an illustration, put a plain grey block at the size and crop the layout needs, with a note in the code of what it will show: mid grey `#BDBDBD`, or dark grey `#4D4D4D` where light text sits on it. The blocks are placeholders only: none is left in the finished page. Simple geometric shapes or patterns that the layout source uses can be built in CSS in palette colours, but only fall back to drawing custom SVGs if there is no other alternative. If the user supplied their own images, use those.
 - **Realistic copy,** written for this client. Follow the scope of the request: one page if it asks for one page.
+- **Live interactivity and motion.** Make the page feel alive in a way that fits this client and the reference's visual character — working controls and flows (filters, drawers, modals, tabs, booking or pricing interactions, hover states and character-matched motion) rather than a dead poster. Do not apply a generic fade-up animation template, do not hide sections at `opacity: 0` waiting for scroll (content must stay visible on load and in full-page captures), and respect `prefers-reduced-motion`.
 
 The common layouts are a centred headline with a button under it, text on one side and an image on the other, a row of three equal cards, image and text swapping sides down the page, and a main column with a sidebar. Use one only where the layout source's own page uses it. If you catch yourself building one from habit, stop and go back to the layout source.
 
@@ -158,28 +167,25 @@ Add images only once the layout, palette and type are set, in this order:
    - Run `python3 scripts/find_images.py search research/images/slots.json` to search Wikimedia Commons and Openverse and generate numbered contact sheets (`research/images/sheet-*.png`).
    - Open every sheet and pick cohesive, well-cropped candidates. For misses, re-run once with revised queries for only those slots (two searches at most); redesign any slot that still has nothing without a photo.
    - Apply with `python3 scripts/find_images.py pick hero=3 studio=1 …` to write `assets/<slot>.jpg` and `research/images/credits.json`, then replace each grey block.
+   - **If you cannot run Python scripts (or Pillow is unavailable):** never guess or invent unverified image URLs. Use any image tool the environment already provides, or redesign the slot cleanly with typography and colour; only fall back to drawing custom SVGs if there is no other alternative, and note any missing photo slots when you deliver.
 
 **Treat an image only where it is part of the page's style.**
 
 - **Keep client-subject images untreated:** products, garments, buildings, dishes, rooms, people, listings, galleries and cards are cropped and resized only (no duotone, tint, overlay, B&W, grain or blend mode). User-supplied images stay untreated unless asked.
 - **Design backdrops may be treated** when the direction calls for it (hero/footer backdrops, textures behind type), using palette-derived CSS or `--duotone "#DARK,#LIGHT"` / `--grain 0.05` with `--treat hero,footer` (or a separate `pick` call so untreated slots stay untouched). When in doubt, leave it untreated.
 
-## 8. Check with `grid.js` (at most one retry), with the images in
+## 8. Check (at most one retry), with the images in
 
-Run automated grid verification on the built page (with all layout transformations and images in) using `scripts/grid.js` (fetch it via `get_skill(name="taste-director", path="scripts/grid.js")` and save to `scripts/grid.js` when reading through the MCP):
+Inspect the built page (with all layout transformations and images in) using whatever browser or screenshot tool your environment provides (browser MCP, headless browser, or preview). If no browser or screenshot tool is available, run a careful static CSS/HTML audit against the checklist below and say so when you deliver.
 
-1. **Initial check (Pass 1):** run:
-   `node scripts/grid.js check index.html --widths 390,768,1024,1280,1440 --json --overlay layout/overlay.png`
-   This checks every viewport against `layout/grid.json` (falling back to the Material Design breakpoint defaults for any width not overridden) and writes a structured violation report to `layout/violations.json` (and stdout) covering:
-   - `overflow` (horizontal overflow past the viewport width),
-   - `warnings.off_grid` (left edges of text blocks and left/right edges of pictures >4 px off column lines),
-   - `text_clipping` (non-display text cut by an overflowing container),
-   - `text_collisions` (overlapping text-on-text),
-   - `empty_bands` (blank vertical stretches >=420 px),
-   - `broken_images` (`<img>` with `naturalWidth === 0`),
-   - `unloaded_fonts` (declared or used web fonts that fell back to a system face),
-   - `text_outside_window` (text running past `0` or viewport width).
-2. **Visual & craft inspection:** take full-page screenshots at 1440 and 390 px wide (and check 768, 1024, and 1280 px from the five `responsive-layout-grid` ranges), cut 1440 and 390 into 900 px screen-height pieces, inspect `layout/overlay-1440.png` and every slice, and verify WCAG contrast ratios (4.5:1 body/labels, 3:1 large headings), minimum sizes (body >=16 px, labels >=12 px), and computed-style consistency for every system-wide transformation across the full page:
+1. **Automated / DOM & viewport check (Pass 1):** open `index.html` across the five responsive widths (`390, 768, 1024, 1280, 1440` px) and verify:
+   - zero horizontal overflow (`scrollWidth <= clientWidth`) and no text running outside the viewport,
+   - content sits cleanly on the columns, margins and gutters of each breakpoint range,
+   - zero clipped text (`text_clipping`), zero overlapping text (`text_collisions`), and zero unintended empty vertical bands,
+   - zero broken images (`<img>` with `naturalWidth === 0`) and zero grey placeholder blocks left behind,
+   - every chosen web font is `loaded` in `document.fonts` (no silent fallback to system fonts),
+   - WCAG contrast ratios (≥4.5:1 body/labels, ≥3:1 large headings) and minimum sizes (body ≥16 px, labels ≥12 px).
+2. **Visual & craft inspection:** take full-page screenshots at 1440 and 390 px wide (plus spot-check 768, 1024 and 1280 px), slice 1440 and 390 into 900 px screen-height pieces when inspecting tall pages, and check every slice and computed style:
    - **Layout:** put your full page next to the layout source's, at the same width, and ask two questions. Both must pass.
      - **Is it built from the source?** The composition, proportions, spacing, way of telling sections apart, corners and components should be the source's, apart from your three transformations. Where the page drifted towards a standard layout, or has rules, borders, boxes, frames, numbered labels or decorative numerals the source does not have, change it back.
      - **Would a designer who knows the source say "this is that site with new words"?** Each transformation must be visible where you wrote it down; every system-wide move and recorded repeating pattern must apply consistently across every screen-height slice (no header or navigation, lower section, card, input, button or footer reverting to the source's untransformed corners, borders, spacing or ratios), while local moves stay within their recorded scope, and the trick must be gone. If they would still say copied, take one transformation to the far end of its step, or add a fourth from the list.
@@ -190,9 +196,9 @@ Run automated grid verification on the built page (with all layout transformatio
    - **Responsive widths (390, 768, 1024, 1280, 1440):** content sits on the columns of that range, nothing overflows sideways, navigation stays reachable, content order holds, and every block keeps its idea.
    - **Reading:** no clipped/covered text, no broken mid-word wraps, no low-contrast text, no body under 16 px or label under 12 px.
 3. **Single correction pass (exactly one retry — hard cap):**
-   - If Pass 1 returned zero `fail_count` violations and no unintended `off_grid` or visual issues, record the report in `research/decisions.json` and **stop** (0 retries).
-   - If Pass 1 returned violations or visual issues, use the exact structured violation list from `layout/violations.json` (plus any visual failures above) as the fix checklist for **one** targeted correction pass, then re-run `node scripts/grid.js check index.html --widths 390,768,1024,1280,1440 --json --overlay layout/overlay.png` **exactly once more** (Pass 2).
-   - Record Pass 2's structured output in `research/decisions.json` and **stop — do not perform a second correction pass or any further retries beyond this single retry**, even if violations remain (list any remaining violations in step 9).
+   - If Pass 1 found no violations or visual issues, record the check results in `research/decisions.json` and **stop** (0 retries).
+   - If Pass 1 found issues, fix every item in **one** targeted correction pass, then re-verify the affected viewports and screenshots **exactly once more** (Pass 2).
+   - Record Pass 2's results in `research/decisions.json` and **stop — do not perform a second correction pass or any further retries beyond this single retry**, even if issues remain (list any remaining issues in step 9).
 
 ## 9. Deliver
 

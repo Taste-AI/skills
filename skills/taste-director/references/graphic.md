@@ -1,6 +1,6 @@
 # Taste Director — Graphic & Slide Playbook
 
-Use this playbook for fixed-canvas visual pieces: posters, flyers, slides, covers, invitations, social graphics and cards. These are single-frame graphic works at exact pixel dimensions — never scrolling web pages. Start here right after step 1 in `SKILL.md`.
+Use this playbook for fixed-canvas visual pieces: posters, flyers, slides, covers, invitations, social graphics and cards. These are single-frame graphic works at exact pixel dimensions — never scrolling web pages. Start here right after step 1 in `taste-director`'s `SKILL.md`.
 
 ## 2. Find the references (graphic- and slide-first)
 
@@ -58,7 +58,7 @@ Take both the **palette** and the **surface/graphic language** from a second ref
 
 - Use the extracted hex values unchanged (derive subtle tints, shadows or paper noise with `rgba()` or `color-mix()` rather than inventing new hexes).
 - Let the **composition source** govern figure-ground density / empty space, and let the **colour source** govern hue roles and relative balance among active surfaces and ink. Ensure at least one text-on-ground pair reaches 4.5:1 contrast for details (3:1 for giant display type).
-- **Carry the source's visual language, not just flat hex codes:** if the colour source has tactile paper grain, risograph/overprint feel, cut-out shapes, geometric wedges, hand-drawn editorial marks, bold ink illustrations or print-ledger textures, translate 1–2 of those graphic qualities into CSS/SVG on your canvas (using palette colours only). This is what keeps a poster or slide feeling designed rather than flat.
+- **Carry the source's visual language, not just flat hex codes:** if the colour source has tactile paper grain, risograph/overprint feel, cut-out shapes, geometric wedges, or print-ledger textures, translate 1–2 of those surface or framing qualities into CSS on your canvas (using palette colours only; only fall back to drawing custom SVGs if there is no other alternative). This is what keeps a poster or slide feeling designed rather than flat.
 
 Append the extracted swatches, roles and carried visual-language notes to `moodboard.html`.
 
@@ -82,18 +82,18 @@ Build a single self-contained HTML file (`index.html`, with inline CSS/SVG or a 
 
 - **Zero web chrome:** no navigation bar, no CTA button, no footer, no scrollbars, no responsive mobile layout.
 - **Exact palette & fonts:** only the extracted palette hexes (plus `rgba()`/`color-mix()` derivations) and the chosen fonts, loaded cleanly.
-- **Commit to graphic craft:** draw bold vector illustrations, geometric compositions, hand-drawn pen marks, paper grain (`feTurbulence` with `x="0" y="0" width="100%" height="100%"` so filters never bleed past edges) and custom typographic treatments (curved paths, tight display lockups, cropped edge type) in CSS and inline SVG when the direction calls for them.
+- **Commit to graphic craft:** carry geometric framing, typographic treatments (curved paths, tight display lockups, cropped edge type), rules and paper grain (`feTurbulence` with `x="0" y="0" width="100%" height="100%"` so filters never bleed past edges) in CSS when the direction calls for them. Only fall back to drawing custom SVG illustrations if there is no other alternative (no user art, no real photograph or graphic source, and pure typography/colour cannot carry the concept).
 - **Copy:** carry every required fact from the brief (title, date, time, offer, speaker, venue) accurately and unmistakably, with crisp visual hierarchy.
 
 ## 7. Photography (only if the direction calls for it)
 
 Most posters, flyers and title slides are stronger as pure typography, vector illustration and print texture — **skip this step unless your chosen direction genuinely calls for a photograph.**
 
-If the piece does need photography: use the user's own images first, or follow their instructions, or otherwise use `scripts/find_images.py` (fetch via `get_skill(name="taste-director", path="scripts/find_images.py")` and save to `scripts/find_images.py` when reading through the MCP). Write `research/images/slots.json` (`[{"slot": "hero", "query": "2 to 3 concrete subject words", "orientation": "any", "kind": "photo"}]` — prefer `orientation: "any"` when cropped with `object-fit: cover`), run `python3 scripts/find_images.py search research/images/slots.json`, open `research/images/sheet-*.png`, and apply picks with `python3 scripts/find_images.py pick hero=3 …` (adding `--duotone "#DARK,#LIGHT"` / `--grain 0.05` with `--treat hero` only on graphic backdrops, never on client products or people unless the poster direction explicitly treats them as editorial print art).
+If the piece does need photography: use the user's own images first, or follow their instructions, or otherwise use `scripts/find_images.py` (fetch via `get_skill(name="taste-director", path="scripts/find_images.py")` and save to `scripts/find_images.py` when reading through the MCP). Write `research/images/slots.json` (`[{"slot": "hero", "query": "2 to 3 concrete subject words", "orientation": "any", "kind": "photo"}]` — prefer `orientation: "any"` when cropped with `object-fit: cover`), run `python3 scripts/find_images.py search research/images/slots.json`, open `research/images/sheet-*.png`, and apply picks with `python3 scripts/find_images.py pick hero=3 …` (adding `--duotone "#DARK,#LIGHT"` / `--grain 0.05` with `--treat hero` only on graphic backdrops, never on client products or people unless the poster direction explicitly treats them as editorial print art). If you cannot run Python scripts (or Pillow is unavailable), never invent unverified image URLs — use an environment image tool or lean on typography and colour, and only fall back to drawing custom SVGs if there is no other alternative.
 
 ## 8. Check once at exact canvas dimensions
 
-Render a screenshot at the **exact requested pixel dimensions** — without `--full-page` (for example `npx playwright screenshot --viewport-size=1080,1350 file://$PWD/index.html shot.png`, or via Python Playwright) — and inspect the rendered PNG at full view.
+Render a screenshot at the **exact requested pixel dimensions** — without `--full-page` — using whatever browser or screenshot tool your environment provides (for example browser MCP or Playwright if installed), and inspect the rendered PNG at full view. If no browser or screenshot tool is available, run a careful static CSS/HTML audit against the checks below and say so when you deliver.
 
 Also verify programmatically:
 - Exact canvas fit with zero overflow (`scrollWidth <= width`, `scrollHeight <= height`, rendered PNG is `width × height`).
