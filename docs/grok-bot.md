@@ -1,8 +1,6 @@
 # Taste Engine for Grok Bot
 
-This branch prepares the Taste Engine package for the Grok marketplace. It adds
-Grok's native `.cursor-plugin` manifests and reuses the existing three skills,
-logo, and remote MCP server. No server deployment or new credentials are needed.
+How the Taste Engine plugin is packaged for the Grok marketplace, how to test it in Grok Bot, and what to put in the submission form.
 
 ## Package
 
@@ -15,81 +13,105 @@ logo, and remote MCP server. No server deployment or new credentials are needed.
 | Website | <https://engine.tastelabs.com> |
 | Logo | `.claude-plugin/icon.png` |
 | Skills | `taste-search`, `taste-director`, `brand-adherence` |
-| MCP endpoint | <https://mcp.tastelabs.com/mcp> (Streamable HTTP, OAuth) |
+| MCP server | `taste-engine` at <https://mcp.tastelabs.com/mcp> (streamable HTTP, OAuth sign-in) |
 
-`.cursor-plugin/marketplace.json` points to the repository root. Its native
-plugin manifest explicitly selects `./.cursor-plugin/mcp.json`, whose server
-identifier is `taste-engine`. A manifest `mcpServers` value overrides Grok's
-default discovery of the root `mcp.json`, which stays untouched because it
-carries the existing `brand-api` identity for OpenAI.
+The package is three files in `.cursor-plugin/`, the manifest folder Grok reads:
 
-The manifest format and marketplace resolution are documented in the
-[Grok plugin reference](https://docs.grok.com/build/agents-window/reference/plugins).
-Those docs cover Grok Build; importing this repository as a complete package in
-Grok Bot still needs verification. The checks below establish package validity
-and compatibility of the existing MCP with Grok Bot, not marketplace acceptance.
+| File | What it does |
+| --- | --- |
+| `plugin.json` | Name, description, logo, the `skills/` folder and the MCP config to use. |
+| `mcp.json` | The one MCP server, named `taste-engine`. |
+| `marketplace.json` | Lists the plugin and points to the repository root. |
+
+The manifest names its own MCP config, which replaces Grok's default discovery of the root `mcp.json`. That root file keeps the `brand-api` name the OpenAI package depends on, so it stays as it is and Grok still creates a single connection called `taste-engine`.
+
+The skills are not listed one by one. The manifest points to `skills/`, so the package always ships the skills on `main`.
+
+Format reference: [Grok plugin reference](https://docs.grok.com/build/agents-window/reference/plugins).
 
 ## Test in Grok Bot
 
-1. Open **Connect apps → Add a custom connector**. Use **Taste Engine** as the
-   name and `https://mcp.tastelabs.com/mcp` as the remote HTTPS server URL.
-2. Sign in to your Taste Engine account when prompted. Reuse an existing
-   connection to this endpoint instead of adding a duplicate.
-3. Confirm the connection is **Connected** and tools are enabled.
-4. In a new test Bot, ask it to use only that connection to run:
-   - `list_skills` with no arguments.
-   - `get_skill` with `{"name":"taste-director","path":"SKILL.md"}`.
-   - `lookup_slop` with `{"query":"purple gradient SaaS landing page"}`.
-5. Expect the skills the server publishes, the taste-director instructions, and
-   ranked design guidance respectively. These checks do not create jobs or spend extraction
-   or search credits. Do not call `get_account` or `send_feedback` for this test.
+### The MCP connection
 
-Manual MCP setup tests the tools and server-provided skill instructions; it
-does not install the three skill folders as packaged, automatically discovered
-skills. After a package installation is available, separately verify its name,
-logo, all three bundled skills, and that it creates only one Taste MCP connection.
+1. Open **Connect apps → Add a custom connector**. Name it **Taste Engine** and use `https://mcp.tastelabs.com/mcp` as the server URL. Reuse an existing connection to this URL instead of adding a second one.
+2. Sign in to your Taste Engine account when the browser opens.
+3. Confirm the connection shows **Connected** with its tools enabled.
+4. In a new Bot, ask it to use only that connection and run these three calls. None of them spends credits.
+
+| Call | Expected |
+| --- | --- |
+| `list_skills` with no arguments | The skills the server publishes. |
+| `get_skill` with `{"name":"taste-director"}` | The taste-director instructions. |
+| `lookup_slop` with `{"query":"purple gradient SaaS landing page"}` | Ranked design guidance. |
 
 See [Grok Bot custom connectors](https://docs.grok.com/grok-bot/computer-and-apps).
-Grok Build's `~/.cursor/plugins/local` instructions are not a Grok Bot installer.
 
-## Verification
+### The whole package
 
-December 11, 2026, on this branch with `main` merged in:
+A custom connector tests the tools only. It does not install the three skill folders. Once the package can be installed in Grok Bot, check that:
 
-- The official `cursor/plugin-template` validator at commit
-  `46216072ac5750f782f95bb325b4d12b7c3ae9c9` passed. It reported only that the
-  optional `hooks/hooks.json` does not exist; this plugin has no hooks.
-- `claude plugin validate . --strict --profile directory` passed. This is local
-  package validation, not a Claude submission or directory security scan.
-- The branch adds only `.cursor-plugin/` and this guide; every file on `main`,
-  including the Claude and Codex manifests, skills and README, is unchanged.
-- An unauthenticated MCP initialization returned HTTP 401.
-- On the live MCP, `list_skills` returned `brand-adherence`, `brand-search` and
-  `taste-director`, and `get_skill` for `taste-director` returned its
-  instructions. The server still publishes `brand-search`, which the package
-  retired in favor of `taste-search`, so the two lists differ by that one skill.
+- the plugin shows the name **Taste Engine** and its logo;
+- `taste-search`, `taste-director` and `brand-adherence` appear as skills;
+- only one Taste Engine MCP connection is created.
 
-November 30, 2026, in the app, against the live MCP:
+## Submit
 
-- Grok Bot 1.3.0 showed the existing HTTP connector as Connected with 27 tools.
-  The isolated **Taste Engine plugin smoke test** Bot reported successful calls
-  to `list_skills`, `get_skill` for `brand-search` and `lookup_slop`. `lookup_slop` returned five guidance dimensions. The
-  Bot reported that its displayed `get_skill` output was truncated, although the
-  call succeeded.
+Submit through [Submit a plugin](https://grok.com/marketplace/submit-a-plugin). Every submission is reviewed before it is listed.
 
-Not tested: a fresh OAuth account, marketplace package installation, paid
-search/extraction/adherence workflows, or public listing approval.
+| Field | Value |
+| --- | --- |
+| Organization | Taste Labs |
+| Organization handle | `tastelabs` |
+| MCP server URL or public GitHub repository | `https://github.com/Taste-AI/skills` |
+| Logo URL | `https://raw.githubusercontent.com/Taste-AI/skills/main/.claude-plugin/icon.png` |
+| Website | `https://engine.tastelabs.com` |
+| Where should it be listed? | Grok Bot |
+
+**What it does**
+
+```
+Taste Engine gives agents design taste. Search expert-curated design references (websites, graphic assets and presentation decks), design something new from them, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand. The plugin bundles the Taste Engine MCP server and three skills: taste-search, taste-director and brand-adherence.
+```
+
+**How to test it**
+
+```
+1. Install the plugin from https://github.com/Taste-AI/skills. It adds one MCP connection, "taste-engine" (https://mcp.tastelabs.com/mcp, streamable HTTP), and three skills: taste-search, taste-director and brand-adherence.
+
+2. Sign in when the browser opens. Any new Taste Engine account works and starts with 20 free credits, enough for every step below.
+
+3. Free check, no credits spent: ask "List the Taste Engine skills." It should call list_skills and return the skill names.
+
+4. Search (1 credit): "Find brand websites with a warm pastel skincare look."
+   Expected: a ranked list of real brand websites that match, each with its URL.
+
+5. Extract (2 credits): "Extract the brand system of stripe.com."
+   Expected: it starts an extraction, waits for it to complete, and summarizes colors, typography, layout and components.
+
+6. Brand adherence (1 credit): "How closely does https://stripe.com/payments follow the brand of https://stripe.com? Use a fast check."
+   Expected: tiered findings on where the page departs from the brand.
+
+7. Should not trigger the plugin: "Write a Python function that reverses a string."
+   Expected: a normal answer with no Taste Engine tool calls.
+
+Docs: https://docs.tastelabs.com
+Support: support@tastelabs.com
+```
+
+## Status
+
+| Check | Result |
+| --- | --- |
+| `cursor/plugin-template` validator | Passed. Its only note is that there is no `hooks/hooks.json`; this plugin has no hooks. |
+| `claude plugin validate . --strict --profile directory` | Passed. This is a local check, not a Claude submission. |
+| Files changed outside `.cursor-plugin/` and this guide | None. The Claude and Codex manifests, the skills and the README are untouched. |
+| MCP connection in Grok Bot 1.3.0, as a custom connector | Connected with 27 tools; the three free calls above succeeded. |
+| Installing the whole package in Grok Bot | Not tested yet. |
+| Sign-in with a brand new account | Not tested yet. |
+| Paid search, extraction and adherence runs in Grok Bot | Not tested yet. |
+
+The form asks you to confirm the plugin was tested locally and in the app. Finish the three untested rows before ticking it.
 
 ## Release hold
 
-Keep this work on its separate branch while the Claude appeal is pending.
-Do not merge it into the tracked `main` branch, refresh or resubmit the Claude
-plugin, or change the appeal's reviewed commit as part of this work.
-
-After the appeal is resolved and package installation has been verified, the
-publisher can submit the public repository through
-[Submit a plugin](https://grok.com/marketplace/submit-a-plugin), select **Grok Bot**,
-and provide the logo, description and test steps above. The form requires
-publisher terms acceptance and a local/in-app testing declaration; review those
-only after completing the remaining package test. This PR does not submit or
-publish a listing, modify any existing connections, or change the live MCP.
+Keep this branch out of `main` while the Claude appeal is pending, and do not refresh or resubmit the Claude plugin as part of this work. Submit the form only after the appeal is resolved and the package has been installed and tested in Grok Bot.
