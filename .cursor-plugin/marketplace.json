@@ -11,7 +11,7 @@
     {
       "name": "taste-engine",
       "source": "./",
-      "description": "Search design references, design something new from them, extract brand systems, and check brand adherence."
+      "description": "Search design references (taste-search), design something new from them (taste-director), extract brand systems, and build and check pages inside an existing brand (brand-adherence)."
     }
   ]
 }

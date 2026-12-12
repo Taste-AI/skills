@@ -2,7 +2,7 @@
   "name": "taste-engine",
   "displayName": "Taste Engine",
   "version": "0.4.3",
-  "description": "Search expert-curated design references (websites, graphic assets and presentation decks), design something new from them, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand.",
+  "description": "Search expert-curated design references (websites, graphic assets and presentation decks), design something new from them, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand. Ships with three skills: taste-search, taste-director and brand-adherence.",
   "author": {
     "name": "Taste Labs",
     "email": "support@tastelabs.com"
@@ -10,7 +10,7 @@
   "homepage": "https://engine.tastelabs.com",
   "repository": "https://github.com/Taste-AI/skills",
   "license": "MIT",
-  "keywords": ["design", "brand", "search", "brand-adherence", "mcp"],
+  "keywords": ["design", "brand", "taste-search", "taste-director", "brand-adherence", "mcp"],
   "logo": ".claude-plugin/icon.png",
   "skills": "./skills/",
   "mcpServers": "./.cursor-plugin/mcp.json"
