@@ -39,8 +39,8 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Search the design corpus by described aesthetic",
-              "prompt": "Find brands with a warm pastel skincare look",
+              "description": "Search the design corpus for websites by described aesthetic",
+              "prompt": "Find brand websites with a warm pastel skincare look",
               "tools_triggered": "search",
               "expected_behavior": "Returns a ranked list of real brand websites whose look matches warm pastel skincare, each with its URL."
             },

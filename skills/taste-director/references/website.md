@@ -7,11 +7,11 @@ Use this playbook for websites, homepages, landing pages, shops, portfolios and 
 Read the `taste-search` skill and follow it, carrying the `session_id` from the first call into every later call:
 
 - **Websites:** `top_k: 3`, at least three queries in sequence — start with the first website query alone (`depth: "deep"`), then run follow-ups each with a different `filters.layout` (unless the user required a specific layout). Open and inspect every screenshot before the next query.
-- **Graphic pieces:** `top_k: 6`, at least two queries after the first website search. Anchor at least one to a kept website result via `result_id` with `media_type="graphic_asset"` (optionally steered with a flat piece kind such as `"poster"`), and keep the other broader or anchored to a different direction so the moodboard keeps distinct palettes and typefaces. Inspect the previews.
+- **Graphic pieces:** `top_k: 6`, at least two queries after the first website search (unless a resolved client identity already fixes both colours and type — see below). Anchor at least one to a kept website result via `result_id` with `media_type="graphic_asset"` (optionally steered with a flat piece kind such as `"poster"`), and keep the other broader or anchored to a different direction so the moodboard keeps distinct palettes and typefaces. Inspect the previews.
 
 If the user supplied the references, skip this step, or search only for the source they left open.
 
-**With a resolved client identity** (step 1 in `SKILL.md`), **search for layout and visual direction only.** The brand already fixes colours and type, so judge website results by structure and pacing and skip the extra `graphic_asset` queries for distinct palettes and typefaces (run one only if you still need a visual idea or motif).
+**With a resolved client identity** (step 1 in `SKILL.md`), **search only for layout, visual direction, and any roles the identity leaves open.** When the brand fixes both colours and type, skip the two `graphic_asset` queries above (run at most one only if you still need a visual idea or motif) and judge website results by structure and pacing. When a partial identity leaves colour or type open, keep the `graphic_asset` queries for the open role(s).
 
 ## 3. Moodboard and three directions
 
@@ -19,17 +19,17 @@ Before any code, create `moodboard.html` (you will append the extracted swatches
 
 With a resolved client identity, the brand goes first on the moodboard, above the references: its swatches with their roles, its typefaces, its logo, and any brand assets its extraction captured (saved in `research/brand/`).
 
-Under the grid, form three visually distinct directions from the references (skip the three directions if the user already assigned which reference is for layout, colour and type). Compare their composition, typography, palette and imagery side by side. If the directions look alike, regroup the references along a different visible feature before choosing (or, if you searched, make another short query about it). With a resolved client identity, all three directions use the brand's palette and type: they differ in layout and visual direction only.
+Under the grid, form three visually distinct directions from the references (skip the three directions if the user already assigned which reference is for layout, colour and type). Compare their composition, typography, palette and imagery side by side. If the directions look alike, regroup the references along a different visible feature before choosing (or, if you searched, make another short query about it). When a resolved client identity fixes colours and type, all three directions share the brand's palette and type and differ in layout and visual direction only.
 
 ## 4. Three sources: layout, colour, type
 
-The design comes from three decisions: layout, colour and type. **For every role the client's own material leaves open, take it from a different reference: no reference gives more than one of the three.** If the client supplied their own brand colours or fonts (see step 1 in `SKILL.md`), use those as given and apply the separate-reference rule only to the remaining open roles. Don't fall back on your own habits for any of them.
+The design comes from three decisions: layout, colour and type. **For every role the client's own material leaves open, take it from a different reference: no reference gives more than one of the three.** When a resolved client identity (step 1 in `SKILL.md`) fixes colours or type, record the brand as that source, skip the corresponding "Colour" or "Type" extraction section below, and apply the separate-reference rule only to the remaining open roles (still run "Put colour and type together" with the brand's values). Don't fall back on your own habits for any of them.
 
 **How to choose among your references:** do not pick the cleanest, safest or most minimalist reference. Pick the ones that look **hardest for a human designer to have crafted** — the most ambitious, inventive layout, the boldest colour world, and the most distinctive typography. Safe, restrained grids are easy to imitate and come out boring; high-craft, surprising references produce pages people remember.
 
 Three separate sources still have to make one design: colour and type are chosen to work together, for reading and for the look (see "Put colour and type together" below).
 
-Choose all three sources first, and start the colour and type extractions at once (using the extraction flow in `SKILL.md`) so they run while you study the layout. Then do the parts below in order, using each source exactly as its part describes. What they tell you to write down goes in `research/decisions.json`.
+Choose the sources for all open roles first, and start the colour and type extractions at once only for roles the client identity leaves open (using the extraction flow in `SKILL.md`) so they run while you study the layout. Then do the parts below in order, using each source exactly as its part describes. What they tell you to write down goes in `research/decisions.json`.
 
 ### Layout: one source, kept close
 
@@ -146,7 +146,7 @@ Before coding, check that `research/decisions.json` holds all of this: `client_i
 
 ## 6. Build
 
-Build what the request asks for (`index.html`, `style.css` and `script.js`) as a real, live website — not a static screenshot. Build with the layout source's image and the moodboard open, and follow these without exception:
+Build what the request asks for (`index.html` and `style.css`, with `script.js` when the page needs behavior) as a real, live website — not a static screenshot. Build with the layout source's image and the moodboard open, and follow these without exception:
 
 - **Encode the responsive grid and system-wide transformations as shared `:root` CSS tokens first.** Implement column widths as percentages or `fr` units with fixed gutters per range and column-count changes only at the five responsive grid breakpoints above, and define variables for every page-wide move (`--radius-surface`, `--radius-control`, `--section-gap`, `--split-ratio`, etc.) at the top of `style.css` so every matching element from header to footer shares them — never hard-code conflicting one-off values in lower sections.
 - **Opening screen first.** Build the opening screen you planned: the layout source's composition and look with your three transformations, in the colours and type of the other two sources. Keep the layout source's proportions, its spacing and its scale of type against space.
@@ -190,9 +190,9 @@ Add images only once the layout, palette and type are set, in this order:
 
 ## 8. Check (at most one retry), with the images in
 
-Inspect the built page (with all layout transformations and images in) using whatever browser or screenshot tool your environment provides (browser MCP, headless browser, or preview). If no browser or screenshot tool is available, run a careful static CSS/HTML audit against the checklist below and say so when you deliver.
+Inspect the built page (with all layout transformations and images in) using whatever browser or screenshot tool your environment provides (browser MCP, headless browser, or preview). If no browser or screenshot tool is available, run only the static CSS/HTML checks possible from source, mark runtime and rendered checks below as unverified, and say so when you deliver.
 
-1. **Automated / DOM & viewport check (Pass 1):** open `index.html` across the five responsive widths (`390, 768, 1024, 1280, 1440` px) and verify:
+1. **Automated / DOM & viewport check (Pass 1 — when a browser tool is available):** open `index.html` across the five responsive widths (`390, 768, 1024, 1280, 1440` px) and verify:
    - zero horizontal overflow (`scrollWidth <= clientWidth`) and no text running outside the viewport,
    - content sits cleanly on the columns, margins and gutters of each breakpoint range,
    - zero clipped text (`text_clipping`), zero overlapping text (`text_collisions`), and zero unintended empty vertical bands,

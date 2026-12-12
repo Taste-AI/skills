@@ -20,7 +20,7 @@ A full extraction runs to about a hundred kilobytes. Ask for it in one call and 
 
 ## 1. Pull the extraction in sections, and save each one as it lands
 
-Acquire the brand first. `extract_website(url)` returns an `id`; poll it with `get_extraction(extraction_id, sections=["profile", "colors"])` (passing `sections` right away so the completed answer never dumps all fourteen sections at once) until `status: "completed"` (`queued` → `running` → `completed` or `failed`), then pull the remaining sections in groups of two or three with `get_extraction(extraction_id, sections=[...])`. Markup written before you hold the brand is a guess you will throw away.
+Acquire the brand first. `extract_website(url)` returns an `id`; poll it with `get_extraction(extraction_id, sections=["profile", "colors"])` (passing `sections` right away so the completed answer never dumps all fourteen sections at once) until `status: "completed"` (`queued` → `running` → `completed` or `failed`). If it reaches `failed`, stop, record its `error`, and report that the extraction could not run; only after `completed` pull the remaining sections in groups of two or three with `get_extraction(extraction_id, sections=[...])`. Markup written before you hold the brand is a guess you will throw away.
 
 It also returns a `session_id`. The whole run is one task, so pass that `session_id` to every later call that starts work: `extract_brand_kit` below and each `verify_brand_adherence` in step 6. If the run already holds a `session_id` from an earlier call of the same task, such as a `search` that found the brand, pass it to `extract_website` too. If a call fails because its session expired or was not found, call again without `session_id` and carry the new one.
 

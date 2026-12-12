@@ -11,11 +11,10 @@ Read the `taste-search` skill and follow it, carrying the `session_id` from the 
   1. Start with the first graphic query alone, naming the piece kind and subject in the user's words (for example `"wine bar opening night flyer"`, `"design week talk poster"`, `"album cover"`), without adding colour or style words unless the user asked for them.
   2. Inspect every returned preview before the next query (if your client strips inline preview images, download each `image_url` into `research/refs/` and open it).
   3. Run at least two follow-up graphic queries that explore distinct graphic territories: one focused on a compositional structure or piece kind (for example `"swiss typographic event poster"`, `"illustrated exhibition flyer"`, `"horizontal print banner"`), and one focused on lettering, texture or motif — or anchored to a promising piece via `result_id` (note that `result_id` pulls palette along with style, so keep at least one query word-based for fresh colour range).
-- **Do not search websites** for a poster, flyer or slide unless the user asked for website references or you specifically need a clean typography stand-in after your graphic or slide searches come back dry. Never use a website's navigation bar, hero split or footer as the skeleton of a poster or slide.
 
 If the user supplied the references, skip this step, or search only for the source they left open.
 
-**With a resolved client identity** (step 1 in `SKILL.md`), **search for composition only.** The brand already fixes the colours and the type, so judge every result by how its frame is organised and ignore its palette and fonts. Skip the extra `graphic_asset` query for bolder colour or typography; run one only if you still need a composition or a graphic idea.
+**With a resolved client identity** (step 1 in `SKILL.md`), **search for composition and any roles the identity leaves open.** When the brand fixes both colours and type, judge every result by how its frame is organised, ignore its palette and fonts, and skip extra `graphic_asset` queries for colour or typography (run one only if you still need a composition or a graphic idea). When a partial identity leaves colour or type open (for example, only a logo was supplied), keep searching for the open role(s) as usual.
 
 ## 3. Moodboard and three visual directions
 
@@ -31,9 +30,9 @@ The design comes from three separate graphic references — **composition**, **c
 
 **With a resolved client identity** (step 1 in `SKILL.md`: supplied, a saved brand, or extracted from their site), **composition is the only source you take from a reference.** The palette is the brand's colours and the type is the brand's typefaces, used as given: do not extract or borrow colours or fonts from any reference, and skip the "Colour & visual language" and "Typography" sources below except for a role the brand leaves open (for example, it fixes colours but names no typeface). Take the surface and graphic language from the brand's own assets when it has any, and place its logo as its rules say. Still do "Pair colour and type on the moodboard", with the brand's values.
 
-**How to choose among your references** (with a client identity, this applies to the composition source only)**:** do not pick the cleanest, safest or most minimalist reference. Pick the ones that look **hardest for a human designer to have crafted** — the most inventive composition, the richest colour and texture world, and the most expressive typography. Safe Swiss boxes come out flat; ambitious, high-craft graphic references produce posters and slides people actually stop to look at.
+**How to choose among your references** (with a client identity, this applies to composition and any roles the identity leaves open): do not pick the cleanest, safest or most minimalist reference. Pick the ones that look **hardest for a human designer to have crafted** — the most inventive composition, the richest colour and texture world, and the most expressive typography. Safe Swiss boxes come out flat; ambitious, high-craft graphic references produce posters and slides people actually stop to look at.
 
-Choose all three sources first (or only the ones the client identity leaves open), and start the colour and typography extractions at once (`extract_brand_asset(image_url)` → `get_extraction(extraction_id)`, using the flow in `SKILL.md`) while you study the composition. Record every decision in `research/decisions.json`.
+Choose all three sources first (or only the ones the client identity leaves open), and start the colour and typography extractions at once for any open roles (`extract_brand_asset(image_url)` → `get_extraction(extraction_id)`, using the flow in `SKILL.md`) while you study the composition — skip extraction for any role the client identity already fixes. Record every decision in `research/decisions.json`.
 
 ### Composition: one source of matching orientation
 
@@ -89,7 +88,7 @@ Build a single self-contained HTML file (`index.html`, with inline CSS/SVG or a 
 - **Zero web chrome:** no navigation bar, no CTA button, no footer, no scrollbars, no responsive mobile layout.
 - **Exact palette & fonts:** only the extracted palette hexes (plus `rgba()`/`color-mix()` derivations) and the chosen fonts, loaded cleanly. With a resolved client identity, that means the brand's colours in the brand's own proportions and the brand's typefaces, nothing borrowed from a reference.
 - **The client's logo, when the identity has one:** the brand's own file, unaltered, on a background its rules allow, at a size that reads. Never redraw it or set the name in a look-alike font.
-- **Commit to graphic craft:** carry geometric framing, typographic treatments (curved paths, tight display lockups, cropped edge type), rules and paper grain (`feTurbulence` with `x="0" y="0" width="100%" height="100%"` so filters never bleed past edges) in CSS when the direction calls for them. Only fall back to drawing custom SVG illustrations if there is no other alternative (no user art, no real photograph or graphic source, and pure typography/colour cannot carry the concept).
+- **Commit to graphic craft:** carry geometric framing, typographic treatments (curved paths, tight display lockups, cropped edge type), rules and paper grain in CSS when the direction calls for them; implement `feTurbulence` paper grain with an inline SVG filter whose `x="0" y="0" width="100%" height="100%"` prevents filters from bleeding past edges. Only fall back to drawing custom SVG illustrations if there is no other alternative (no user art, no real photograph or graphic source, and pure typography/colour cannot carry the concept).
 - **Copy:** carry every required fact from the brief (title, date, time, offer, speaker, venue) accurately and unmistakably, with crisp visual hierarchy.
 
 ## 7. Photography (only if the direction calls for it)
@@ -100,9 +99,9 @@ If the piece does need photography: use the user's own images first, or follow t
 
 ## 8. Check once at exact canvas dimensions
 
-Render a screenshot at the **exact requested pixel dimensions** (the canvas frame only, not a full-page capture) using whatever browser or screenshot tool your environment already provides, and inspect the rendered PNG at full view. If no browser or screenshot tool is available, run a careful static CSS/HTML audit against the checks below and say so when you deliver.
+Render a screenshot at the **exact requested pixel dimensions** (the canvas frame only, not a full-page capture) using whatever browser or screenshot tool your environment already provides, and inspect the rendered PNG at full view. If no browser or screenshot tool is available, run only the static CSS/HTML checks possible from source, mark browser- and render-dependent checks below as unverified, and say so when you deliver.
 
-Also verify programmatically:
+When a browser or screenshot tool is available, also verify programmatically:
 - Exact canvas fit with zero overflow (`scrollWidth <= width`, `scrollHeight <= height`, rendered PNG is `width × height`).
 - Every chosen font is `loaded` in `document.fonts` (no silent fallback).
 - Zero accidental element overlaps and zero text clipped at the canvas edges.
@@ -111,7 +110,7 @@ Also verify programmatically:
 Ask these design checks while looking at the rendered PNG next to your references (and next to the brand's own assets when there is a client identity):
 1. **Does it read instantly as a real poster / flyer / slide?** Zero website-hero vibes, zero stray web UI, strong presence at viewing distance.
 2. **Is the client-specific visual idea clear and unmistakable?** Does it carry the colour source's graphic/surface language rather than looking flat?
-3. **Is it visibly grounded in the composition source yet clearly transformed?** All three moves visible and applied consistently across every matching element on the canvas (no stray mixed corners, borders or uneven spacing); none of the composition source's own colours present.
+3. **Is it visibly grounded in the composition source yet clearly transformed?** All three moves visible and applied consistently across every matching element on the canvas (no stray mixed corners, borders or uneven spacing); none of the composition source's own colours present (unless shared with the client's own brand colour).
 4. **Is every word crisp, unbroken and easy to read?** No clipped letters, no awkward mid-word wraps, no tiny unreadable details.
 5. **With a client identity: would the client's own team take it for theirs?** Every colour on the canvas is a brand colour (or a tint of one) in roughly the brand's proportions, the type is the brand's (or its recorded stand-in), the logo is the brand's file on an allowed background, and nothing from a reference's palette or fonts slipped in. This check replaces the "colour source" half of check 2.
 
