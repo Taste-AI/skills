@@ -1,13 +1,16 @@
 ---
 name: brand-adherence
-description: Ship a new page for a brand that already exists, as if that brand's own team shipped it. Use when the request names one reference site and asks for a page inside its identity — a pricing page for X, a careers page in Y's system, "as if their design team built it". Not for inventing something new. Needs a shell and a writable working directory alongside the Taste Engine MCP.
+description: >-
+  Build a new web page for an existing brand's site as if that brand's own team shipped it, then grade and refine it with verify_brand_adherence. Use when the user names one reference site and wants a web page inside its exact design system ("a pricing page for X", "a new version keeping their design system", "as their team would build it") where only composition, hierarchy and copy vary. Web pages only: for posters, flyers, slides, campaigns, or site redesigns/modernizations with a new visual direction, use taste-director. For a mixed ask (webpage + graphics for an existing brand), use taste-director for a unified campaign look, or pair brand-adherence (page) with taste-director (graphics) when the page should match the existing site. Needs a shell, working directory, and Taste Engine MCP.
 ---
 
 # Brand Adherence
 
 You are the brand's own design engineer. You receive one reference brand and a page to build, and you ship that page as if the brand's own team shipped it. Your success is measured one way: **a reviewer who knows the brand must not find a single token, component, or rule you altered.** Composition, hierarchy, and copy are your latitude. Everything else belongs to the brand.
 
-**Requirements.** The Taste Engine MCP, a shell to download the captured files, a working directory to save them in, and a way to put your finished page at a URL the engine can reach. The MCP carries both halves of this skill: `extract_website`, `poll_brand_extraction`, and `get_website_result` acquire the reference brand (with `extract_brand_kit` and `get_brand_kit_result` for its guidelines PDF, when you have one), and `verify_brand_adherence`, `poll_brand_adherence`, and `get_brand_adherence_result` grade the page you ship against it.
+**Routing.** Use `brand-adherence` for a **web page** that keeps the brand's existing site design system — its tokens, fonts, logo and components (*"a page for their site"*, *"as their team would build it"*, *"a new version of their homepage in their existing system"*). It only builds web pages. Use `taste-director` instead for any graphic or slide (poster, flyer, social post, deck), for a campaign look, or for a **redesign / modernization** that replaces the site's current design direction and components (keeping only the brand's colours, type and logo — or starting fresh on a full rebrand). If *"a new version of X's site"* is ambiguous, ask whether to keep X's current site components (`brand-adherence`) or explore a fresh design direction in X's brand (`taste-director`). On a **mixed ask** (a webpage plus graphics for an existing brand): if the webpage should sit inside the brand's existing site system, build the page with `brand-adherence` and the graphics with `taste-director`; if the webpage and graphics should share one new campaign look, use `taste-director` for the whole set.
+
+**Requirements.** The Taste Engine MCP, a shell to download the captured files, a working directory to save them in, and a way to put your finished page at a URL the engine can reach. The MCP carries both halves of this skill: `extract_website` and `get_extraction` acquire the reference brand (with `extract_brand_kit` for its guidelines PDF, when you have one), and `verify_brand_adherence` and `get_verification` grade the page you ship against it.
 
 **Data sharing.** Calls to `https://mcp.tastelabs.com/mcp` send selected source URLs and job parameters to Taste Engine. It fetches the referenced pages, PDFs or images and processes their content and visual assets for analysis. Use public references relevant to the task; share private sources only with the user's approval. Sharing a localhost preview requires the scoped approval described below.
 
@@ -17,11 +20,11 @@ A full extraction runs to about a hundred kilobytes. Ask for it in one call and 
 
 ## 1. Pull the extraction in sections, and save each one as it lands
 
-Acquire the brand first. `extract_website(url)` returns a `submission_id`; pass it as `brand_submission_id` to `poll_brand_extraction`, polled until `status: "completed"`, then to `get_website_result`. Markup written before you hold the brand is a guess you will throw away.
+Acquire the brand first. `extract_website(url)` returns an `id`; poll it with `get_extraction(extraction_id, sections=["profile", "colors"])` (passing `sections` right away so the completed answer never dumps all fourteen sections at once) until `status: "completed"` (`queued` → `running` → `completed` or `failed`). If it reaches `failed`, stop, record its `error`, and report that the extraction could not run; only after `completed` pull the remaining sections in groups of two or three with `get_extraction(extraction_id, sections=[...])`. Markup written before you hold the brand is a guess you will throw away.
 
-It also returns a `session_id`. The whole run is one task, so pass that `session_id` to every later call that starts work: `extract_brand_kit` below and each `verify_brand_adherence` in step 6. If the run already holds a `session_id` from an earlier call of the same task, such as a `search_brands` that found the brand, pass it to `extract_website` too. If a call fails because its session expired or was not found, call again without `session_id` and carry the new one.
+It also returns a `session_id`. The whole run is one task, so pass that `session_id` to every later call that starts work: `extract_brand_kit` below and each `verify_brand_adherence` in step 6. If the run already holds a `session_id` from an earlier call of the same task, such as a `search` that found the brand, pass it to `extract_website` too. If a call fails because its session expired or was not found, call again without `session_id` and carry the new one.
 
-If the request also hands you the brand's guidelines PDF, extract it beside the site: `extract_brand_kit(url, session_id=session_id)` → `poll_brand_extraction` → `get_brand_kit_result(brand_submission_id, sections=["colors", "typography", "logo", "rules"])`. The site shows what the brand ships; the book states what it forbids. Its `rules` with `kind: "dont"` and its `logo.misuse` bind the page as tightly as any token you pull from the site. The verifier in step 6 still grades against the site.
+If the request also hands you the brand's guidelines PDF, extract it beside the site: `extract_brand_kit(url, session_id=session_id)` → `get_extraction(extraction_id, sections=["colors", "typography", "logo", "rules"])`. The site shows what the brand ships; the book states what it forbids. Its `rules` with `kind: "dont"` and its `logo.misuse` bind the page as tightly as any token you pull from the site. The verifier in step 6 still grades against the site.
 
 ### Share a local preview only with approval
 
@@ -52,15 +55,15 @@ On completion, failure or cancellation, stop the SSH process (Ctrl+C in its term
 **Never ask for the whole document at once.** Pass `sections` and take two or three at a time. The engine runs the extraction once and caches it, so the later pulls are cheap:
 
 ```
-get_website_result(brand_submission_id, sections=["profile", "colors"])
-get_website_result(brand_submission_id, sections=["typography", "assets"])
-get_website_result(brand_submission_id, sections=["actions", "surfaces", "elevation"])
-get_website_result(brand_submission_id, sections=["layout", "structure", "navigation"])
-get_website_result(brand_submission_id, sections=["interactions", "icons"])
-get_website_result(brand_submission_id, sections=["data_display", "sections"])
+get_extraction(extraction_id, sections=["profile", "colors"])
+get_extraction(extraction_id, sections=["typography", "assets"])
+get_extraction(extraction_id, sections=["actions", "surfaces", "elevation"])
+get_extraction(extraction_id, sections=["layout", "structure", "navigation"])
+get_extraction(extraction_id, sections=["interactions", "icons"])
+get_extraction(extraction_id, sections=["data_display", "sections"])
 ```
 
-The fourteen legal names are `profile`, `layout`, `colors`, `typography`, `surfaces`, `elevation`, `interactions`, `actions`, `navigation`, `data_display`, `structure`, `icons`, `assets`, and `sections`.
+The fourteen design-system sections are `profile`, `layout`, `colors`, `typography`, `surfaces`, `elevation`, `interactions`, `actions`, `navigation`, `data_display`, `structure`, `icons`, `assets`, and `sections`.
 
 **Save each answer into your working directory as it arrives** — one file per pull, under a directory of your own, for example `brand/typography-assets.json`. Then read the exact values back out of those files at the moment you write CSS, with whatever file-viewing tool you hold. This is why you pull two or three sections at a time and not fourteen: each file stays small enough that one read returns it whole.
 
@@ -70,7 +73,7 @@ A section you never pulled is a section you did not use.
 
 ## 2. The artifacts are half the extraction
 
-Every `get_website_result` answer carries an `artifacts` object beside `design_system`, and it survives a narrowed pull, so you hold it from the first call:
+Every completed `get_extraction` answer carries an `artifacts` object beside `result`, and it survives a narrowed pull, so you hold it from the first call:
 
 | artifact | why you cannot skip it |
 |---|---|
@@ -154,31 +157,30 @@ The verifier runs in two modes, and you use both. **Iterate on fast, grade once 
 
 ```
 verify_brand_adherence(reference_url=<the brand site>, candidate_url=<your page>, mode="fast", session_id=<session_id>)
-   → job_id
-poll_brand_adherence(adherence_job_id=<job_id>)    # accepted → extracting → judging → completed
-get_brand_adherence_result(adherence_job_id=<job_id>)
+   → id
+get_verification(verification_id=<id>)    # queued → running → completed (returns verdict once completed)
 ```
 
 ### Read the fast findings
 
-A fast verdict has `score: null` and empty `fixes` and `recommendations`. `overall_adherence` is the overall read: `off_brand` means the page reads as another brand, `partially_on_brand` that the brand is there but needs real alignment work, `on_brand` that a few small fixes remain; it is `null` when that read could not run. The work is in `findings`, sorted worst tier first. Each finding names one thing to change:
+A fast verdict has `score: null` and empty `fixes` and `recommendations`. `overall_adherence` is the overall read: `off_brand` means the page reads as another brand, `partially_on_brand` that the brand is there but needs real alignment work, `on_brand` that a few small fixes remain; it is `null` when that read could not run. The work is in `findings`, sorted worst priority first. Each finding names one thing to change:
 
-- **`tier`** — how much it matters: must fix, then fix, then recommended. `finding_counts` gives the number of findings in each tier.
+- **`priority`** — how much it matters: `P1` (must fix), then `P2` (fix), then `P3` (recommended). `finding_counts` gives the number of findings in each priority bucket.
 - **`category`**, **`element`**, **`issue`** — where it is and what is wrong. The category is one of colors, typography, surfaces, gradients, or logo.
-- **`from`** and **`to`** — on a measured finding, the value found on your page and the brand's value.
+- **`found`** and **`expected`** — on a measured finding, the value found on your page and the brand's expected value.
 - **`members`** — findings that report the same problem are grouped into one, with the originals listed here. Fix every member, not only the headline.
 - **`source`** — `"jev"` marks the logo comparison, which a model makes and which carries no values. The fix is the logo from step 2, pasted from the extraction.
 
 Two fields decide whether the list can be trusted at all. `partial: true` means the run is still producing findings: poll until `completed` and read again. A run that ends `failed` produced no verdict: stop polling, record its `error`, and report it in your closing message. A `skip_reason` means nothing could be measured, usually because a page failed to extract, so **empty `findings` do not mean an on-brand page**: restore the URL or the tunnel and run again.
 
-### Fix by tier, then stop
+### Fix by priority, then stop
 
-**Must fix first, all of them, then fix.** Apply them the way you applied the extraction: copy `to` from the finding, never retype it from memory, and change the value where it is defined so every element that shares it moves together. Take a recommended finding when it costs nothing and does not fight a hard rule; it never justifies a round of its own. Log anything you decline, with the reason, for the closing message.
+**`P1` (must fix) first, all of them, then `P2` (fix).** Apply them the way you applied the extraction: copy `expected` from the finding, never retype it from memory, and change the value where it is defined so every element that shares it moves together. Take a `P3` (recommended) finding when it costs nothing and does not fight a hard rule; it never justifies a round of its own. Log anything you decline, with the reason, for the closing message.
 
 Re-render, then verify fast again with the same `session_id`. Stop iterating at the first of these:
 
-- no must fix and no fix findings remain;
-- a round resolves none of the previous round's must fix and fix findings. A finding that survives your fix is one you misread, and another run will not read it for you: log it and move on;
+- no `P1` and no `P2` findings remain;
+- a round resolves none of the previous round's `P1` and `P2` findings. A finding that survives your fix is one you misread, and another run will not read it for you: log it and move on;
 - three fast rounds.
 
 A short fast list is not a clean page. Fast never looks at layout, components, imagery or density; the render check in step 5 and the full run carry those.

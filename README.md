@@ -1,6 +1,6 @@
 # Taste Labs Skills
 
-Agent skills for the [Taste Engine](https://engine.tastelabs.com): search for design references, build a new page inside a brand that already exists, then grade the result against the reference.
+Agent skills for the [Taste Engine](https://engine.tastelabs.com): search for design references, design something new from references (web pages, graphics, or slides), or build and verify a new web page inside an existing brand's design system.
 
 Skills use the open [`SKILL.md`](https://github.com/vercel-labs/skills) standard, so the same folders work across Claude Code, Codex, Cursor, OpenCode, Gemini CLI, and other agents that support it. The Claude and Codex plugins bundle these same skills with the Taste Engine MCP connection.
 
@@ -8,10 +8,9 @@ Skills use the open [`SKILL.md`](https://github.com/vercel-labs/skills) standard
 
 | skill | use it to |
 |---|---|
-| [`brand-search`](skills/brand-search/SKILL.md) | find real design references by described aesthetic (`search_brands`) or by visual similarity to an extracted site (`search_similar_brands`) |
 | [`taste-search`](skills/taste-search/SKILL.md) | find great design references with the `search` tool: websites, graphic design and presentation decks (slides). Covers what each media type returns, how to write website, graphic and slides queries, reading individual deck slides with `get_deck_slides`, searching from an existing reference across media, and the website search options. When only references are wanted it delivers a reference board and stops. |
-| [`taste-director`](skills/taste-director/SKILL.md) | design and build something new from references found with `taste-search` (or supplied by the user). Routes to a format-specific playbook (`references/website.md` for scrolling web pages, `references/graphic.md` for fixed-canvas posters, flyers, slides and covers), compares three directions on a moodboard, combines three separate references for layout/composition, colour and typography with three named transformations so the result is not a copy, adds openly licensed images with `scripts/find_images.py` when needed, and checks the rendered result. |
-| [`brand-adherence`](skills/brand-adherence/SKILL.md) | build a new page inside an existing brand from its extraction, then grade it with `verify_brand_adherence`. Needs a shell and a working directory |
+| [`taste-director`](skills/taste-director/SKILL.md) | design and build something new from references found with `taste-search` (or supplied by the user) — scrolling web pages (`references/website.md`) or fixed-canvas graphics and slides (`references/graphic.md`). When the client already has a brand, locks colours, type and logo to that brand while taking layout and visual direction from outside references (campaigns, posters, slides, social sets, new microsites). |
+| [`brand-adherence`](skills/brand-adherence/SKILL.md) | build a new web page inside an existing brand's exact site design system (verbatim tokens, `@font-face`, logo and component CSS), then grade and refine it with `verify_brand_adherence`. Web pages only; needs a shell and a working directory. |
 
 ## Install Skills
 
@@ -30,7 +29,6 @@ npx skills add Taste-AI/skills --list
 Or install one skill at a time:
 
 ```bash
-npx skills add github.com/Taste-AI/skills/tree/main/skills/brand-search
 npx skills add github.com/Taste-AI/skills/tree/main/skills/taste-search
 npx skills add github.com/Taste-AI/skills/tree/main/skills/taste-director
 npx skills add github.com/Taste-AI/skills/tree/main/skills/brand-adherence
@@ -82,7 +80,7 @@ To try a local clone without installing, run `claude --plugin-dir .` from its ro
 
 ## Using the Skills
 
-Extraction runs through `extract_website`, `poll_brand_extraction` and `get_website_result`. A brand guidelines PDF, the image of one finished marketing piece, or 1 to 12 of a brand's photos go through `extract_brand_kit`, `extract_brand_asset` or `extract_photography` instead, each read with its own result tool. An extraction of any kind costs 2 credits, a fast search 1, a deep search 2, a similar-brands search 1, a fast adherence check 1 and a full one 3. Reading back a result you already paid for is free.
+Extraction runs through `extract_website` and `get_extraction` (which polls and returns `result` and `artifacts` once completed). A brand guidelines PDF, the image of one finished marketing piece, or 1 to 12 of a brand's photos go through `extract_brand_kit`, `extract_brand_asset` or `extract_photography` instead, all polled and read with `get_extraction`. An extraction of any kind costs 2 credits, a fast search 1, a deep search 2, a fast adherence check 1 and a full one 3. Reading back a result you already paid for is free.
 
 ## Data sharing and local previews
 
