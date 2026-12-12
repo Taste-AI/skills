@@ -15,19 +15,25 @@ Read the `taste-search` skill and follow it, carrying the `session_id` from the 
 
 If the user supplied the references, skip this step, or search only for the source they left open.
 
+**With a resolved client identity** (step 1 in `SKILL.md`), **search for composition only.** The brand already fixes the colours and the type, so judge every result by how its frame is organised and ignore its palette and fonts. Skip the extra `graphic_asset` query for bolder colour or typography; run one only if you still need a composition or a graphic idea.
+
 ## 3. Moodboard and three visual directions
 
 Before any code, create `moodboard.html` (you will append the extracted swatches and type-on-colour test block to it in step 4). Put all kept references side by side in a compact grid, uncropped, with source labels and `source_url` links. Save every kept image at a stable path in `research/refs/`.
 
-Under the grid, form three visually distinct directions from the references (skip the three directions if the user already assigned which reference is for what). Compare each direction's **visual concept, composition, lettering/type, palette, and graphic language** (texture, print marks, illustration, framing). If the directions look alike, regroup them along a different visible quality or run one more short graphic query.
+With a resolved client identity, the brand goes first on the moodboard, above the references: its swatches with their roles, its typefaces, its logo, and any brand assets its extraction captured (saved in `research/brand/`).
+
+Under the grid, form three visually distinct directions from the references (skip the three directions if the user already assigned which reference is for what). Compare each direction's **visual concept, composition, lettering/type, palette, and graphic language** (texture, print marks, illustration, framing). If the directions look alike, regroup them along a different visible quality or run one more short graphic query. With a resolved client identity, all three directions use the brand's palette and type: they differ in composition and graphic idea only.
 
 ## 4. Three graphic sources: composition, visual world, typography
 
-The design comes from three separate graphic references — **composition**, **colour & visual language**, and **typography** — so the result is never a one-poster clone. If the client's own brand material fixes their colours or fonts (see step 1 in `SKILL.md`), use those as given and require separate references only for the roles left open.
+The design comes from three separate graphic references — **composition**, **colour & visual language**, and **typography** — so the result is never a one-poster clone.
 
-**How to choose among your references:** do not pick the cleanest, safest or most minimalist reference. Pick the ones that look **hardest for a human designer to have crafted** — the most inventive composition, the richest colour and texture world, and the most expressive typography. Safe Swiss boxes come out flat; ambitious, high-craft graphic references produce posters and slides people actually stop to look at.
+**With a resolved client identity** (step 1 in `SKILL.md`: supplied, a saved brand, or extracted from their site), **composition is the only source you take from a reference.** The palette is the brand's colours and the type is the brand's typefaces, used as given: do not extract or borrow colours or fonts from any reference, and skip the "Colour & visual language" and "Typography" sources below except for a role the brand leaves open (for example, it fixes colours but names no typeface). Take the surface and graphic language from the brand's own assets when it has any, and place its logo as its rules say. Still do "Pair colour and type on the moodboard", with the brand's values.
 
-Choose all three sources first, and start the colour and typography extractions at once (`extract_brand_asset(image_url)` → `get_extraction(extraction_id)`, using the flow in `SKILL.md`) while you study the composition. Record every decision in `research/decisions.json`.
+**How to choose among your references** (with a client identity, this applies to the composition source only)**:** do not pick the cleanest, safest or most minimalist reference. Pick the ones that look **hardest for a human designer to have crafted** — the most inventive composition, the richest colour and texture world, and the most expressive typography. Safe Swiss boxes come out flat; ambitious, high-craft graphic references produce posters and slides people actually stop to look at.
+
+Choose all three sources first (or only the ones the client identity leaves open), and start the colour and typography extractions at once (`extract_brand_asset(image_url)` → `get_extraction(extraction_id)`, using the flow in `SKILL.md`) while you study the composition. Record every decision in `research/decisions.json`.
 
 ### Composition: one source of matching orientation
 
@@ -36,7 +42,7 @@ Pick one reference whose frame proportion fits the requested canvas (portrait fo
 - **Focal hierarchy:** what hits the eye from across a room, what sits second, and what anchors the margins or corners.
 - **Grid, division and negative space:** how the canvas is partitioned, where the breathing room sits, and whether elements sit inside clear margins or bleed past the edge.
 - **Graphic structure:** any framing, rules, colour blocks, paper bands, ledger lines or typographic stacking the composition actually uses.
-- **Forbidden source colours:** note the composition source's own colours — none of them may appear on your piece.
+- **Forbidden source colours:** note the composition source's own colours — none of them may appear on your piece (unless one is also the client's own brand colour).
 
 **Give the piece one original visual idea.** Unlike a multi-section website, a great poster, flyer or title slide lives on one unmistakable visual concept rooted in the client's world (for example, falling curved letters and climbing-hold shapes for a bouldering talk called *"Falling is the point"*, or red-pen proof marks and hand-circled copy on a flyer for a natural wine bar in a former print shop). Do not copy the composition source's gimmick verbatim — replace it with **one client-specific graphic idea** that earns its place inside the frame.
 
@@ -74,14 +80,15 @@ Append sample text to `moodboard.html` for the actual roles your piece uses (dis
 
 ## 5. Check `research/decisions.json`
 
-Before coding, confirm `research/decisions.json` records: exact pixel dimensions (`width × height`), queries and kept references, the three directions (when not skipped), the composition source with its link and local image path, the colour & visual-language source and typography source with their local image paths and extraction ids when extracted (or pixel sampling coordinates, font fallback details, or client-brand notes when extraction fell back or was skipped), the client-specific visual idea, the three named transformations, the carried visual-language details, the colour/type pairs with contrast ratios, and the exact canvas layout plan. A reference's words never transfer.
+Before coding, confirm `research/decisions.json` records: exact pixel dimensions (`width × height`), `client_identity` (its source, the brand or extraction id, and the brand's colours with roles, typefaces and logo file when resolved; or the reason for `"none"`), queries and kept references, the three directions (when not skipped), the composition source with its link and local image path, the colour & visual-language source and typography source with their local image paths and extraction ids when extracted (or pixel sampling coordinates, font fallback details, or client-brand notes when extraction fell back or was skipped), the client-specific visual idea, the three named transformations, the carried visual-language details, the colour/type pairs with contrast ratios, and the exact canvas layout plan. A reference's words never transfer.
 
 ## 6. Build one exact fixed-canvas HTML file
 
 Build a single self-contained HTML file (`index.html`, with inline CSS/SVG or a linked `style.css`) that renders **one exact `width × height` pixel frame (`overflow: hidden`) and nothing else** (unless the request asks for framing or controls):
 
 - **Zero web chrome:** no navigation bar, no CTA button, no footer, no scrollbars, no responsive mobile layout.
-- **Exact palette & fonts:** only the extracted palette hexes (plus `rgba()`/`color-mix()` derivations) and the chosen fonts, loaded cleanly.
+- **Exact palette & fonts:** only the extracted palette hexes (plus `rgba()`/`color-mix()` derivations) and the chosen fonts, loaded cleanly. With a resolved client identity, that means the brand's colours in the brand's own proportions and the brand's typefaces, nothing borrowed from a reference.
+- **The client's logo, when the identity has one:** the brand's own file, unaltered, on a background its rules allow, at a size that reads. Never redraw it or set the name in a look-alike font.
 - **Commit to graphic craft:** carry geometric framing, typographic treatments (curved paths, tight display lockups, cropped edge type), rules and paper grain (`feTurbulence` with `x="0" y="0" width="100%" height="100%"` so filters never bleed past edges) in CSS when the direction calls for them. Only fall back to drawing custom SVG illustrations if there is no other alternative (no user art, no real photograph or graphic source, and pure typography/colour cannot carry the concept).
 - **Copy:** carry every required fact from the brief (title, date, time, offer, speaker, venue) accurately and unmistakably, with crisp visual hierarchy.
 
@@ -101,16 +108,17 @@ Also verify programmatically:
 - Zero accidental element overlaps and zero text clipped at the canvas edges.
 - Exact WCAG contrast ratios match `decisions.json` (≥4.5:1 small details, ≥3:1 display).
 
-Ask four design checks while looking at the rendered PNG next to your three references:
+Ask these design checks while looking at the rendered PNG next to your references (and next to the brand's own assets when there is a client identity):
 1. **Does it read instantly as a real poster / flyer / slide?** Zero website-hero vibes, zero stray web UI, strong presence at viewing distance.
 2. **Is the client-specific visual idea clear and unmistakable?** Does it carry the colour source's graphic/surface language rather than looking flat?
 3. **Is it visibly grounded in the composition source yet clearly transformed?** All three moves visible and applied consistently across every matching element on the canvas (no stray mixed corners, borders or uneven spacing); none of the composition source's own colours present.
 4. **Is every word crisp, unbroken and easy to read?** No clipped letters, no awkward mid-word wraps, no tiny unreadable details.
+5. **With a client identity: would the client's own team take it for theirs?** Every colour on the canvas is a brand colour (or a tint of one) in roughly the brand's proportions, the type is the brand's (or its recorded stand-in), the logo is the brand's file on an allowed background, and nothing from a reference's palette or fonts slipped in. This check replaces the "colour source" half of check 2.
 
 Record the checks in `decisions.json`. Fix what fails, re-screenshot once, then stop.
 
 ## 9. Deliver
 
-Give the user `index.html` (plus any linked `style.css` and referenced `assets/` files), `moodboard.html`, `research/decisions.json` (and `research/images/credits.json` only if the image script was used), with a short note: the three sources and their links, the visual concept and three transformations, any font stand-in, any step that fell back or was skipped, and anything that still fails the check.
+Give the user `index.html` (plus any linked `style.css` and referenced `assets/` files), `moodboard.html`, `research/decisions.json` (and `research/images/credits.json` only if the image script was used), with a short note: the client identity and where it came from (supplied, saved brand, extracted, or none and why), the three sources and their links (or the composition source alone when the brand fixed colour and type), the visual concept and three transformations, any font stand-in, any step that fell back or was skipped, and anything that still fails the check.
 
 For a later change, work from the saved decisions and redo only the steps the request changes.

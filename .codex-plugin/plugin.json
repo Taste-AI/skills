@@ -13,7 +13,7 @@
   "interface": {
     "displayName": "Taste Engine",
     "shortDescription": "Find, extract and check brands",
-    "longDescription": "Taste Engine turns a website URL into a structured brand system: colors, typography, layout and components, plus the captured HTML, CSS and screenshots. It also reads a brand guidelines PDF into a brand kit, one finished marketing piece into its design system, and a set of the brand's photos into a photography profile. Search a curated corpus of brand sites by aesthetic, build new pages inside an existing brand, and score how closely a page follows it. Ships with three skills: brand-search, taste-director and brand-adherence.",
+    "longDescription": "Taste Engine turns a website URL into a structured brand system: colors, typography, layout and components, plus the captured HTML, CSS and screenshots. It also reads a brand guidelines PDF into a brand kit, one finished marketing piece into its design system, and a set of the brand's photos into a photography profile. Search a curated corpus of websites, graphic assets and presentation decks by aesthetic, design something new from references, or build and verify a new web page inside an existing brand. Ships with three skills: taste-search, taste-director and brand-adherence.",
     "developerName": "Taste Labs",
     "category": "Creativity",
     "capabilities": [
@@ -39,33 +39,33 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Search the brand corpus by described aesthetic",
+              "description": "Search the design corpus by described aesthetic",
               "prompt": "Find brands with a warm pastel skincare look",
-              "tools_triggered": "search_brands",
+              "tools_triggered": "search",
               "expected_behavior": "Returns a ranked list of real brand websites whose look matches warm pastel skincare, each with its URL."
             },
             {
               "description": "Extract a website's brand system",
               "prompt": "Extract the brand system of stripe.com",
-              "tools_triggered": "extract_website, poll_brand_extraction, get_website_result",
+              "tools_triggered": "extract_website, get_extraction",
               "expected_behavior": "Starts an extraction of https://stripe.com, waits for it to complete, and summarizes the brand's colors, typography, layout and components."
             },
             {
               "description": "Extract a brand kit from a brand guidelines PDF",
               "prompt": "Extract the brand kit from this brand guidelines PDF: https://www.nasa.gov/wp-content/uploads/2015/01/nasa_graphics_manual_nhb_1430-2_jan_1976.pdf",
-              "tools_triggered": "extract_brand_kit, poll_brand_extraction, get_brand_kit_result",
+              "tools_triggered": "extract_brand_kit, get_extraction",
               "expected_behavior": "Starts a brand kit extraction from the PDF, waits for it to complete, and summarizes the kit's palette, typography, logo rules and the book's own do's and don'ts."
             },
             {
               "description": "Profile what a brand's photos have in common",
               "prompt": "What do these brand photos have in common? https://picsum.photos/id/1011/1200/800 https://picsum.photos/id/1015/1200/800 https://picsum.photos/id/1016/1200/800",
-              "tools_triggered": "extract_photography, poll_brand_extraction, get_photography_result",
+              "tools_triggered": "extract_photography, get_extraction",
               "expected_behavior": "Starts a photography profile from the three photos, waits for it to complete, and summarizes the traits most of them share, what varies between them, and their tone."
             },
             {
               "description": "Score how closely one page follows another site's brand",
               "prompt": "How closely does https://stripe.com/payments follow the brand of https://stripe.com?",
-              "tools_triggered": "verify_brand_adherence, poll_brand_adherence, get_brand_adherence_result",
+              "tools_triggered": "verify_brand_adherence, get_verification",
               "expected_behavior": "Runs an adherence check with stripe.com as the reference and stripe.com/payments as the candidate, iterates on fast runs (tiered findings, no score), then runs one full check (mode \"full\") and reports its score, fixes and recommendations alongside the fast findings still open."
             }
           ],
@@ -89,7 +89,7 @@
         }
       },
       "publication": {
-        "release_notes": "Rename the public listing to Taste Engine while preserving the existing OpenAI package and MCP identifiers so this release updates the installed plugin. Includes the latest brand-search, brand-adherence and taste-director skills, which carry session_id into every later call of the same task."
+        "release_notes": "Retire the deprecated brand-search skill in favor of taste-search, add explicit routing between taste-search, taste-director and brand-adherence, and update tool references to the v2 MCP surface."
       }
     }
   },

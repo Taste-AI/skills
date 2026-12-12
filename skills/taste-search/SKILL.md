@@ -1,7 +1,7 @@
 ---
 name: taste-search
 description: >-
-  Find great design references in the Taste Engine: tasteful websites, graphic design and presentation decks (slides) for inspiration or building websites, posters, flyers, slides, covers or other visual pieces. Read it before the first `search` call, whenever the user wants references or inspiration, or wants something designed or built with the Taste Engine connected. It covers what each media type returns, how to write website, graphic and slides queries, reading individual slides from a deck, searching from an existing reference across media, and the website search options. It only finds references: designing and building from them is the taste-director skill.
+  Find great design references in the Taste Engine: tasteful websites, graphic design and presentation decks (slides) for inspiration or building websites, posters, flyers, slides, covers or other visual pieces. Read it before the first `search` call, whenever the user wants references or inspiration, or wants something new designed or built with the Taste Engine connected. It covers what each media type returns, how to write website, graphic and slides queries, reading individual slides from a deck, searching from an existing reference across media, and the website search options. It only finds references: designing something new from references (web pages, graphics or slides) is the taste-director skill; building a web page inside an existing site's exact design system is the brand-adherence skill.
 ---
 
 # Taste Search

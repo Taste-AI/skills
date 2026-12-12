@@ -11,11 +11,15 @@ Read the `taste-search` skill and follow it, carrying the `session_id` from the 
 
 If the user supplied the references, skip this step, or search only for the source they left open.
 
+**With a resolved client identity** (step 1 in `SKILL.md`), **search for layout and visual direction only.** The brand already fixes colours and type, so judge website results by structure and pacing and skip the extra `graphic_asset` queries for distinct palettes and typefaces (run one only if you still need a visual idea or motif).
+
 ## 3. Moodboard and three directions
 
 Before any code, create `moodboard.html` (you will append the extracted swatches and type-on-colour test block to it in step 4). At the top, put all kept references side by side in a compact grid, uncropped, with source labels and links. Save every kept screenshot and graphic at a stable path in `research/refs/`.
 
-Under the grid, form three visually distinct directions from the references (skip the three directions if the user already assigned which reference is for layout, colour and type). Compare their composition, typography, palette and imagery side by side. If the directions look alike, regroup the references along a different visible feature before choosing (or, if you searched, make another short query about it).
+With a resolved client identity, the brand goes first on the moodboard, above the references: its swatches with their roles, its typefaces, its logo, and any brand assets its extraction captured (saved in `research/brand/`).
+
+Under the grid, form three visually distinct directions from the references (skip the three directions if the user already assigned which reference is for layout, colour and type). Compare their composition, typography, palette and imagery side by side. If the directions look alike, regroup the references along a different visible feature before choosing (or, if you searched, make another short query about it). With a resolved client identity, all three directions use the brand's palette and type: they differ in layout and visual direction only.
 
 ## 4. Three sources: layout, colour, type
 
@@ -40,7 +44,7 @@ Open its image at full size and work from what you see, not from an extraction o
 - Cut the tall image into screen-height pieces and look at each one, for example with Pillow: `im.crop((0, y, im.width, y + 900))`.
 - If none gives a usable full page, choose another layout website. If none works, go on with the opening screen alone and say so in `decisions.json`.
 
-**Stay close to it.** The layout source is what you build: its composition and its look, in the colours and type of the other two sources, with three small, named transformations (see "Transform it" below). A page that moves far from its layout source falls back on your own habits and loses the source's taste. For now, write down the source and fit the client's content to it, and note the source's own background, text and accent colours: none of them may appear on your page.
+**Stay close to it.** The layout source is what you build: its composition and its look, in the colours and type of the other two sources, with three small, named transformations (see "Transform it" below). A page that moves far from its layout source falls back on your own habits and loses the source's taste. For now, write down the source and fit the client's content to it, and note the source's own background, text and accent colours: none of them may appear on your page (unless one is also the client's own brand colour).
 
 1. **Its composition.** Write it down in terms you could measure:
    - **the pattern** of the opening screen, by name: one column, split screen, card grid, type as the whole screen, magazine (one lead item and smaller ones), or asymmetric;
@@ -138,7 +142,7 @@ The layout source gives the page its look; the colour and type sources give its 
 
 A reference's words never transfer: the copy is the client's.
 
-Before coding, check that `research/decisions.json` holds all of this: the references (supplied, or the queries and the results), the three directions (when not skipped), the layout source with its link, local image, trick, own colours, its composition, its look and the content fitted to its sections, the colour source with its extraction id (or pixel sampling coordinates / client-brand note when extraction fell back or was skipped), hex values, roles and shares, the type source with its extraction id (or fallback / client-brand note), fonts and settings, the colour and type pairs, the responsive grid spec (all five ranges, per-block column spans, and any desktop departure from the Material Design table), the headline, the three transformations (scope, from what to what, by how much), the planned opening screen and list of sections, and any detail from the colour or type source with where it is in the reference.
+Before coding, check that `research/decisions.json` holds all of this: `client_identity` (its source, the brand or extraction id, and the brand's colours with roles, typefaces and logo file when resolved; or the reason for `"none"`), the references (supplied, or the queries and the results), the three directions (when not skipped), the layout source with its link, local image, trick, own colours, its composition, its look and the content fitted to its sections, the colour source with its extraction id (or pixel sampling coordinates / client-brand note when extraction fell back or was skipped), hex values, roles and shares, the type source with its extraction id (or fallback / client-brand note), fonts and settings, the colour and type pairs, the responsive grid spec (all five ranges, per-block column spans, and any desktop departure from the Material Design table), the headline, the three transformations (scope, from what to what, by how much), the planned opening screen and list of sections, and any detail from the colour or type source with where it is in the reference.
 
 ## 6. Build
 
@@ -148,13 +152,23 @@ Build what the request asks for (`index.html`, `style.css` and `script.js`) as a
 - **Opening screen first.** Build the opening screen you planned: the layout source's composition and look with your three transformations, in the colours and type of the other two sources. Keep the layout source's proportions, its spacing and its scale of type against space.
 - **Then the sections below and the footer,** from your list of sections. Follow the layout source's sections in its order, with its spacing and its way of telling sections apart, fitted to the client's content: leave out a kind of section the client has nothing for, and use its list or grid kind for a group of like things. Carry your transformations through. The footer follows the layout source's footer.
 - **Only the palette,** in its roles and proportions: the extracted values (or the client's own colours), plus `rgba()` or `color-mix()` derivations where a tint, state or scrim is needed.
-- **Only the chosen fonts,** set the way the type source sets them.
+- **Only the chosen fonts,** set the way the type source sets them (or the client's own typefaces when a brand identity was resolved).
+- **The client's logo, when the identity has one:** the brand's own file, unaltered, on a background its rules allow, at a size that reads. Never redraw it or set the name in a look-alike font.
 - **Any detail from the colour or type source appears on the page,** recognisably.
 - **Grey blocks while you build; the images go in at step 7.** Wherever the page needs a photograph or an illustration, put a plain grey block at the size and crop the layout needs, with a note in the code of what it will show: mid grey `#BDBDBD`, or dark grey `#4D4D4D` where light text sits on it. The blocks are placeholders only: none is left in the finished page. Simple geometric shapes or patterns that the layout source uses can be built in CSS in palette colours, but only fall back to drawing custom SVGs if there is no other alternative. If the user supplied their own images, use those.
 - **Realistic copy,** written for this client. Follow the scope of the request: one page if it asks for one page.
-- **Live interactivity and motion.** Make the page feel alive in a way that fits this client and the reference's visual character — working controls and flows (filters, drawers, modals, tabs, booking or pricing interactions, hover states and character-matched motion) rather than a dead poster. Do not apply a generic fade-up animation template, do not hide sections at `opacity: 0` waiting for scroll (content must stay visible on load and in full-page captures), and respect `prefers-reduced-motion`.
+- **Live interactivity and motion.** Make the page feel alive in a way that fits this client and the reference's visual character: working controls and flows (filters, drawers, modals, tabs, booking or pricing interactions), smooth state transitions on buttons, inputs and panels (never stiff snaps or dead hovers), and one or two authored motion moments that direct attention and reflect the brand's character rather than scattered decorative effects or identical section fades. Do not hide sections at `opacity: 0` waiting for scroll (content must stay visible on load and in full-page captures), and respect `prefers-reduced-motion`.
 
 The common layouts are a centred headline with a button under it, text on one side and an image on the other, a row of three equal cards, image and text swapping sides down the page, and a main column with a sidebar. Use one only where the layout source's own page uses it. If you catch yourself building one from habit, stop and go back to the layout source.
+
+### Avoid AI tells
+
+Unless the brief explicitly requires one, keep every one of these off the page:
+
+- **Headings & typography:** never mix italic and upright styles or mix two fonts inside any heading or header text (especially the "sans + one italic serif word" trick), even if the type source does it. Never use predictable AI-default font pairings (`Inter` paired with `Space Grotesk`, `Instrument Serif`, or a plain system sans fallback), even if extracted from a type source (unless it is the client's own brand typeface): choose a more distinctive type source or open alternative instead. Keep body lines to a comfortable reading measure (~65–75 characters), never put washed-out grey text on coloured backgrounds (derive from the surface or ink colour instead), and give small-caps labels breathing room.
+- **Arrows, icons & imagery:** never use diagonal/inclined arrows (`↗`, `↘`, `↙`, `↖`) in buttons, links, pills or headings. Never use emojis as feature icons, floating abstract 3D blobs, or crude hand-coded SVG illustrations in place of real photography.
+- **Cards, chrome & filler:** no decorative gradients on buttons or text, no frosted glassmorphism cards, no thick one-sided accent stripes on cards, no nested cards inside cards, no uniform identical border-radius/padding/card-height slapped blindly across every element (vary scale and spacing intentionally for hierarchy), no decorative background grids or radial glow halos, no random/pulsing status dots, no uppercase "eyebrow" kicker labels above headings, and no useless numbering (`01`, `02`, `03`, `"No. 01"`).
+- **Scaffolds & copy:** no cookie-cutter 3- or 6-card SaaS grids with identical short blurbs, no fake round-number stat bars (`"99.9% uptime"`, `"10M+ users"`), no placeholder-feeling testimonials, no vague aspirational slogans (*"Build the future"*, *"Your all-in-one platform"*, *"Scale without limits"*, *"Seamlessly empowering..."*), no hedged or superlative marketing copy (*"may help you"*, *"best-in-class"*, *"cutting-edge"*), no scattered mid-sentence bolding for emphasis, and **no em dashes (`—`)** in page copy. Write specific, concrete headlines and descriptions that sound like a real founder or proprietor actually wrote them.
 
 ## 7. Images, last
 
@@ -189,12 +203,14 @@ Inspect the built page (with all layout transformations and images in) using wha
    - **Layout:** put your full page next to the layout source's, at the same width, and ask two questions. Both must pass.
      - **Is it built from the source?** The composition, proportions, spacing, way of telling sections apart, corners and components should be the source's, apart from your three transformations. Where the page drifted towards a standard layout, or has rules, borders, boxes, frames, numbered labels or decorative numerals the source does not have, change it back.
      - **Would a designer who knows the source say "this is that site with new words"?** Each transformation must be visible where you wrote it down; every system-wide move and recorded repeating pattern must apply consistently across every screen-height slice (no header or navigation, lower section, card, input, button or footer reverting to the source's untransformed corners, borders, spacing or ratios), while local moves stay within their recorded scope, and the trick must be gone. If they would still say copied, take one transformation to the far end of its step, or add a fourth from the list.
-   - **Colour:** are the rendered colours the palette's values, in their roles and shares? Remove any of the layout source's own colours that survived and any colour you added.
+   - **Colour:** are the rendered colours the palette's values, in their roles and shares? Remove any of the layout source's own colours that survived (unless shared with the client's brand) and any colour you added.
    - **Type:** are the fonts the chosen ones, set the way the type source sets them, in the colour pairs you chose for them?
+   - **Client identity (when resolved):** every colour on the page is a brand colour (or a tint of one) in the brand's proportions, the type is the brand's (or its recorded stand-in), the logo is the brand's own file on an allowed background, and no reference palette or font slipped in.
    - **Details from the colour or type source:** for each one, find it in the reference and on the page. Remove any that does not fit the layout source's look.
    - **Images:** is every grey block replaced by a picked image, or redesigned without one? Do the images look like one set and fit their crops, and are the images that show what the client offers untreated? Swap a pick from the contact sheets if one does not fit (no new search). No grey block is left on the page.
    - **Responsive widths (390, 768, 1024, 1280, 1440):** content sits on the columns of that range, nothing overflows sideways, navigation stays reachable, content order holds, and every block keeps its idea.
    - **Reading:** no clipped/covered text, no broken mid-word wraps, no low-contrast text, no body under 16 px or label under 12 px.
+   - **AI tells:** confirm none of the tells listed under "Avoid AI tells" slipped in (no mixed italic/font headings, no diagonal arrows `↗`/`↘`, no em dashes in copy, no eyebrow kickers or useless `01/02` numbering, no glassmorphism/nested cards/one-sided accent stripes, no decorative grids/halos/status dots, no emoji icons or crude SVGs).
 3. **Single correction pass (exactly one retry — hard cap):**
    - If Pass 1 found no violations or visual issues, record the check results in `research/decisions.json` and **stop** (0 retries).
    - If Pass 1 found issues, fix every item in **one** targeted correction pass, then re-verify the affected viewports and screenshots **exactly once more** (Pass 2).
@@ -202,6 +218,6 @@ Inspect the built page (with all layout transformations and images in) using wha
 
 ## 9. Deliver
 
-Give the user the finished design, `moodboard.html`, `research/decisions.json` and, when the image script was used, `research/images/credits.json`, with a short note: the three sources and their links, your assumptions about the client, any font you replaced, any step that fell back or was skipped, and anything that still fails the check.
+Give the user the finished design, `moodboard.html`, `research/decisions.json` and, when the image script was used, `research/images/credits.json`, with a short note: the client identity and where it came from (supplied, saved brand, extracted, or none and why), the three sources and their links (or the layout source alone when the brand fixed colour and type), your assumptions about the client, any font you replaced, any step that fell back or was skipped, and anything that still fails the check.
 
 For a later change, work from the saved decisions and redo only the steps the request changes.

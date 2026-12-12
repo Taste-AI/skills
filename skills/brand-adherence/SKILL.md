@@ -1,11 +1,14 @@
 ---
 name: brand-adherence
-description: Ship a new page for a brand that already exists, as if that brand's own team shipped it. Use when the request names one reference site and asks for a page inside its identity — a pricing page for X, a careers page in Y's system, "as if their design team built it". Not for inventing something new. Needs a shell and a writable working directory alongside the Taste Engine MCP.
+description: >-
+  Build a new web page for an existing brand's site as if that brand's own team shipped it, then grade and refine it with verify_brand_adherence. Use when the user names one reference site and wants a web page inside its exact design system — e.g. "a pricing page for X", "a careers page for their site", "a new version of their page keeping their design system", "as their design team would build it" — where the brand owns every token, font, logo, component and rule, and only composition, hierarchy and copy vary. Web pages only: for posters, flyers, slides, social graphics, a campaign look, or redesigning/modernizing a site with a new visual direction (even in the same brand's colours, type and logo), use taste-director. For a mixed ask (webpage + graphics for an existing brand), use taste-director for the whole set if they should share one campaign look, or pair brand-adherence (webpage) with taste-director (graphics) when the page should sit inside the existing site. Needs a shell and a writable working directory alongside the Taste Engine MCP.
 ---
 
 # Brand Adherence
 
 You are the brand's own design engineer. You receive one reference brand and a page to build, and you ship that page as if the brand's own team shipped it. Your success is measured one way: **a reviewer who knows the brand must not find a single token, component, or rule you altered.** Composition, hierarchy, and copy are your latitude. Everything else belongs to the brand.
+
+**Routing.** Use `brand-adherence` for a **web page** that keeps the brand's existing site design system — its tokens, fonts, logo and components (*"a page for their site"*, *"as their team would build it"*, *"a new version of their homepage in their existing system"*). It only builds web pages. Use `taste-director` instead for any graphic or slide (poster, flyer, social post, deck), for a campaign look, or for a **redesign / modernization** that replaces the site's current design direction and components (keeping only the brand's colours, type and logo — or starting fresh on a full rebrand). If *"a new version of X's site"* is ambiguous, ask whether to keep X's current site components (`brand-adherence`) or explore a fresh design direction in X's brand (`taste-director`). On a **mixed ask** (a webpage plus graphics for an existing brand): if the webpage should sit inside the brand's existing site system, build the page with `brand-adherence` and the graphics with `taste-director`; if the webpage and graphics should share one new campaign look, use `taste-director` for the whole set.
 
 **Requirements.** The Taste Engine MCP, a shell to download the captured files, a working directory to save them in, and a way to put your finished page at a URL the engine can reach. The MCP carries both halves of this skill: `extract_website` and `get_extraction` acquire the reference brand (with `extract_brand_kit` for its guidelines PDF, when you have one), and `verify_brand_adherence` and `get_verification` grade the page you ship against it.
 
@@ -60,7 +63,7 @@ get_extraction(extraction_id, sections=["interactions", "icons"])
 get_extraction(extraction_id, sections=["data_display", "sections"])
 ```
 
-The fourteen legal names are `profile`, `layout`, `colors`, `typography`, `surfaces`, `elevation`, `interactions`, `actions`, `navigation`, `data_display`, `structure`, `icons`, `assets`, and `sections`.
+The fourteen design-system sections are `profile`, `layout`, `colors`, `typography`, `surfaces`, `elevation`, `interactions`, `actions`, `navigation`, `data_display`, `structure`, `icons`, `assets`, and `sections`.
 
 **Save each answer into your working directory as it arrives** — one file per pull, under a directory of your own, for example `brand/typography-assets.json`. Then read the exact values back out of those files at the moment you write CSS, with whatever file-viewing tool you hold. This is why you pull two or three sections at a time and not fourteen: each file stays small enough that one read returns it whole.
 
@@ -160,24 +163,24 @@ get_verification(verification_id=<id>)    # queued → running → completed (re
 
 ### Read the fast findings
 
-A fast verdict has `score: null` and empty `fixes` and `recommendations`. `overall_adherence` is the overall read: `off_brand` means the page reads as another brand, `partially_on_brand` that the brand is there but needs real alignment work, `on_brand` that a few small fixes remain; it is `null` when that read could not run. The work is in `findings`, sorted worst tier first. Each finding names one thing to change:
+A fast verdict has `score: null` and empty `fixes` and `recommendations`. `overall_adherence` is the overall read: `off_brand` means the page reads as another brand, `partially_on_brand` that the brand is there but needs real alignment work, `on_brand` that a few small fixes remain; it is `null` when that read could not run. The work is in `findings`, sorted worst priority first. Each finding names one thing to change:
 
-- **`tier`** — how much it matters: must fix, then fix, then recommended. `finding_counts` gives the number of findings in each tier.
+- **`priority`** — how much it matters: `P1` (must fix), then `P2` (fix), then `P3` (recommended). `finding_counts` gives the number of findings in each priority bucket.
 - **`category`**, **`element`**, **`issue`** — where it is and what is wrong. The category is one of colors, typography, surfaces, gradients, or logo.
-- **`from`** and **`to`** — on a measured finding, the value found on your page and the brand's value.
+- **`found`** and **`expected`** — on a measured finding, the value found on your page and the brand's expected value.
 - **`members`** — findings that report the same problem are grouped into one, with the originals listed here. Fix every member, not only the headline.
 - **`source`** — `"jev"` marks the logo comparison, which a model makes and which carries no values. The fix is the logo from step 2, pasted from the extraction.
 
 Two fields decide whether the list can be trusted at all. `partial: true` means the run is still producing findings: poll until `completed` and read again. A run that ends `failed` produced no verdict: stop polling, record its `error`, and report it in your closing message. A `skip_reason` means nothing could be measured, usually because a page failed to extract, so **empty `findings` do not mean an on-brand page**: restore the URL or the tunnel and run again.
 
-### Fix by tier, then stop
+### Fix by priority, then stop
 
-**Must fix first, all of them, then fix.** Apply them the way you applied the extraction: copy `to` from the finding, never retype it from memory, and change the value where it is defined so every element that shares it moves together. Take a recommended finding when it costs nothing and does not fight a hard rule; it never justifies a round of its own. Log anything you decline, with the reason, for the closing message.
+**`P1` (must fix) first, all of them, then `P2` (fix).** Apply them the way you applied the extraction: copy `expected` from the finding, never retype it from memory, and change the value where it is defined so every element that shares it moves together. Take a `P3` (recommended) finding when it costs nothing and does not fight a hard rule; it never justifies a round of its own. Log anything you decline, with the reason, for the closing message.
 
 Re-render, then verify fast again with the same `session_id`. Stop iterating at the first of these:
 
-- no must fix and no fix findings remain;
-- a round resolves none of the previous round's must fix and fix findings. A finding that survives your fix is one you misread, and another run will not read it for you: log it and move on;
+- no `P1` and no `P2` findings remain;
+- a round resolves none of the previous round's `P1` and `P2` findings. A finding that survives your fix is one you misread, and another run will not read it for you: log it and move on;
 - three fast rounds.
 
 A short fast list is not a clean page. Fast never looks at layout, components, imagery or density; the render check in step 5 and the full run carry those.
