@@ -9,6 +9,8 @@ You are the brand's own design engineer. You receive one reference brand and a p
 
 **Requirements.** The Taste Engine MCP, a shell to download the captured files, a working directory to save them in, and a way to put your finished page at a URL the engine can reach. The MCP carries both halves of this skill: `extract_website`, `poll_brand_extraction`, and `get_website_result` acquire the reference brand (with `extract_brand_kit` and `get_brand_kit_result` for its guidelines PDF, when you have one), and `verify_brand_adherence`, `poll_brand_adherence`, and `get_brand_adherence_result` grade the page you ship against it.
 
+**Data sharing.** Calls to `https://mcp.tastelabs.com/mcp` send selected source URLs and job parameters to Taste Engine. It fetches the referenced pages, PDFs or images and processes their content and visual assets for analysis. Use public references relevant to the task; share private sources only with the user's approval. Sharing a localhost preview requires the scoped approval described below.
+
 ## The one failure this skill exists to prevent
 
 A full extraction runs to about a hundred kilobytes. Ask for it in one call and it overruns your tool-output cap: you get a preview plus a path into your runtime's own storage, which no tool you hold can open. You then design from the fraction you saw. The page looks plausible, and a reviewer sees the two defects at once: the brand's typefaces are named but never loaded, so every heading renders in the fallback face, and its real logo and imagery are missing. Everything below exists to stop that.
@@ -21,23 +23,31 @@ It also returns a `session_id`. The whole run is one task, so pass that `session
 
 If the request also hands you the brand's guidelines PDF, extract it beside the site: `extract_brand_kit(url, session_id=session_id)` → `poll_brand_extraction` → `get_brand_kit_result(brand_submission_id, sections=["colors", "typography", "logo", "rules"])`. The site shows what the brand ships; the book states what it forbids. Its `rules` with `kind: "dont"` and its `logo.misuse` bind the page as tightly as any token you pull from the site. The verifier in step 6 still grades against the site.
 
-You can use a publicly facing URL directly. However, if you are running the server locally on `localhost` you need to make your server accessible over Taste Labs SSH tunnel. This is a tunnel where only Taste Labs
-is able to access your page. To run the tunnel, follow the steps:
+### Share a local preview only with approval
 
+Prefer an already deployed or approved preview URL. If a page exists only on localhost, offer the Taste Labs SSH tunnel as an optional way for Taste Engine to fetch it. Before starting a server or tunnel for sharing, identify the preview folder and port, explain that `tunnel.tasting.dev` will forward Taste Engine's requests to that port, and obtain the user's explicit approval for the content exposed. This includes all content and assets the server makes reachable, not just the submitted page. If the user declines, continue local work and report that the remote check was skipped.
+
+Use a dedicated preview output folder, not a repository root or home directory. Check that it contains no secrets, private data or symlinks to files outside the approved folder. Use an existing app server only if its reachable routes fit the approved scope; otherwise prepare an isolated preview. For static output, after approval, start this in a separate terminal with the actual approved directory:
+
+```sh
+PREVIEW_DIR=/absolute/path/to/approved-preview
+python3 -m http.server 3000 --bind 127.0.0.1 --directory "$PREVIEW_DIR"
 ```
+
+Then open the tunnel to the approved port:
+
+```sh
 SERVER_PORT=3000
 CRAWL_ID=crawl-$(uuidgen)
-# Print the URL that we can submit.
 echo "Crawl URL: http://$CRAWL_ID"
-# Open the SSH tunnel.
-ssh -p 2222 -o ExitOnForwardFailure=yes -R $CRAWL_ID:80:localhost:$SERVER_PORT tunnel.tasting.dev deadline=3600s
+ssh -p 2222 -o ExitOnForwardFailure=yes -R "$CRAWL_ID:80:localhost:$SERVER_PORT" tunnel.tasting.dev deadline=3600s
 ```
 
-The steps assume your server is running on port 3000 on localhost. Adjust accordingly and use the printed URL for `extract_website(url)`. The tunnel closes when `ssh` exits or the deadline passes, and a submission against a closed tunnel fails with `Page not reachable`. One extraction or full verification takes three to five minutes and a fast verification usually about a minute, so keep `ssh` running across iterations and re-run the command if it expires. For static files without a server consider using the Python built-in server:
+Use the printed `http://crawl-<uuid>` alias for `extract_website(url)` or the verifier's candidate URL. The alias routes through Taste Labs' tunnel; it is not a normal public website address. Keep SSH running only while the approved analysis needs it. One extraction or full verification takes three to five minutes and a fast verification usually about a minute. If the tunnel expires, a submission fails with `Page not reachable`; renew it only for the same approved scope and task. Get fresh approval before changing the folder, port, destination or data being shared.
 
-```
-python3 -m http.server 3000 --bind 127.0.0.1
-```
+On completion, failure or cancellation, stop the SSH process (Ctrl+C in its terminal) and any preview server you started for this task. Leave pre-existing user services running. Do not leave the tunnel running until its one-hour deadline as a substitute for cleanup.
+
+### Read the extraction in sections
 
 **Never ask for the whole document at once.** Pass `sections` and take two or three at a time. The engine runs the extraction once and caches it, so the later pulls are cheap:
 
@@ -175,7 +185,7 @@ A short fast list is not a clean page. Fast never looks at layout, components, i
 
 ### Grade once with a full run
 
-When the fast loop stops, submit the same pair with `mode="full"` and the same `session_id`. If the tunnel's deadline is closer than five minutes, re-open it first and submit the new URL. The full verdict carries three things:
+When the fast loop stops, submit the same pair with `mode="full"` and the same `session_id`. If the tunnel's deadline is closer than five minutes, re-open it within the approved scope and submit the new URL. The full verdict carries three things:
 
 - **`score`** — one number from 0 to 1, a blend of the LLM judge and the deterministic checks.
 - **`fixes`** — the deterministic verifier's fix objects, worst-first, capped at 20. Each carries an `action` discriminator (`snap_to_token`, `add_color_token`, `self_host_licensed_font`, …) plus the exact target values for that action.
