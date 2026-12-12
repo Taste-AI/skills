@@ -38,11 +38,10 @@ and compatibility of the existing MCP with Grok Bot, not marketplace acceptance.
 3. Confirm the connection is **Connected** and tools are enabled.
 4. In a new test Bot, ask it to use only that connection to run:
    - `list_skills` with no arguments.
-   - `get_skill` with `{"name":"brand-search","path":"SKILL.md"}`.
+   - `get_skill` with `{"name":"taste-director","path":"SKILL.md"}`.
    - `lookup_slop` with `{"query":"purple gradient SaaS landing page"}`.
-5. Expect the skills the server publishes (three today: `brand-adherence`,
-   `brand-search`, `taste-director`), the brand-search instructions, and ranked
-   design guidance respectively. These checks do not create jobs or spend extraction
+5. Expect the skills the server publishes, the taste-director instructions, and
+   ranked design guidance respectively. These checks do not create jobs or spend extraction
    or search credits. Do not call `get_account` or `send_feedback` for this test.
 
 Manual MCP setup tests the tools and server-provided skill instructions; it
@@ -65,15 +64,16 @@ December 11, 2026, on this branch with `main` merged in:
 - The branch adds only `.cursor-plugin/` and this guide; every file on `main`,
   including the Claude and Codex manifests, skills and README, is unchanged.
 - An unauthenticated MCP initialization returned HTTP 401.
-- `list_skills` on the live MCP returned `brand-adherence`, `brand-search` and
-  `taste-director`. The package bundles `taste-search` in place of
-  `brand-search`, so the two lists differ by that one skill.
+- On the live MCP, `list_skills` returned `brand-adherence`, `brand-search` and
+  `taste-director`, and `get_skill` for `taste-director` returned its
+  instructions. The server still publishes `brand-search`, which the package
+  retired in favor of `taste-search`, so the two lists differ by that one skill.
 
 November 30, 2026, in the app, against the live MCP:
 
 - Grok Bot 1.3.0 showed the existing HTTP connector as Connected with 27 tools.
   The isolated **Taste Engine plugin smoke test** Bot reported successful calls
-  to all three tools above. `lookup_slop` returned five guidance dimensions. The
+  to `list_skills`, `get_skill` for `brand-search` and `lookup_slop`. `lookup_slop` returned five guidance dimensions. The
   Bot reported that its displayed `get_skill` output was truncated, although the
   call succeeded.
 

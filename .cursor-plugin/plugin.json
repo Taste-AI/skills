@@ -2,7 +2,7 @@
   "name": "taste-engine",
   "displayName": "Taste Engine",
   "version": "0.4.3",
-  "description": "Find real brand references, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand.",
+  "description": "Search expert-curated design references (websites, graphic assets and presentation decks), design something new from them, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand.",
   "author": {
     "name": "Taste Labs",
     "email": "support@tastelabs.com"
