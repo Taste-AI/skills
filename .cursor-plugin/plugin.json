@@ -1,7 +1,7 @@
 {
   "name": "taste-engine",
   "displayName": "Taste Engine",
-  "version": "0.4.1",
+  "version": "0.4.3",
   "description": "Find real brand references, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand.",
   "author": {
     "name": "Taste Labs",
@@ -11,7 +11,7 @@
   "repository": "https://github.com/Taste-AI/skills",
   "license": "MIT",
   "keywords": ["design", "brand", "brand-search", "brand-adherence", "mcp"],
-  "logo": "assets/taste-icon.png",
+  "logo": ".claude-plugin/icon.png",
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json"
+  "mcpServers": "./.cursor-plugin/mcp.json"
 }

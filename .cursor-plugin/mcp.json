@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "taste-engine": {
+      "url": "https://mcp.tastelabs.com/mcp"
+    }
+  }
+}
