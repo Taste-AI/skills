@@ -1,0 +1,21 @@
+.cursor-plugin/plugin.json
+  s_dc6f4f33cc04a2::t_733f0b24fe2030 5,13
+.cursor-plugin/marketplace.json
+  s_dc6f4f33cc04a2::t_733f0b24fe2030 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "7187c58931cc1bfbde6ec2053b409920081c8f4f",
+  "prompts": {},
+  "sessions": {
+    "s_dc6f4f33cc04a2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26b93-b7ad-7c00-b155-f7bd52c0bc6f",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Tadeo Donegana Braunschweig <tadeo@thetaste.ai>"
+    }
+  }
+}
