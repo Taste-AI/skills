@@ -1,7 +1,7 @@
 # Taste Engine for Grok Bot
 
 This branch prepares the Taste Engine package for the Grok marketplace. It adds
-Grok's native `.cursor-plugin` manifests and reuses the existing five skills,
+Grok's native `.cursor-plugin` manifests and reuses the existing three skills,
 logo, and remote MCP server. No server deployment or new credentials are needed.
 
 ## Package
@@ -14,7 +14,7 @@ logo, and remote MCP server. No server deployment or new credentials are needed.
 | Publisher | Taste Labs |
 | Website | <https://engine.tastelabs.com> |
 | Logo | `.claude-plugin/icon.png` |
-| Skills | `taste-search`, `brand-search`, `taste-director`, `brand-adherence`, `responsive-layout-grid` |
+| Skills | `taste-search`, `taste-director`, `brand-adherence` |
 | MCP endpoint | <https://mcp.tastelabs.com/mcp> (Streamable HTTP, OAuth) |
 
 `.cursor-plugin/marketplace.json` points to the repository root. Its native
@@ -46,9 +46,9 @@ and compatibility of the existing MCP with Grok Bot, not marketplace acceptance.
    or search credits. Do not call `get_account` or `send_feedback` for this test.
 
 Manual MCP setup tests the tools and server-provided skill instructions; it
-does not install the five skill folders as packaged, automatically discovered
+does not install the three skill folders as packaged, automatically discovered
 skills. After a package installation is available, separately verify its name,
-logo, all five bundled skills, and that it creates only one Taste MCP connection.
+logo, all three bundled skills, and that it creates only one Taste MCP connection.
 
 See [Grok Bot custom connectors](https://docs.grok.com/grok-bot/computer-and-apps).
 Grok Build's `~/.cursor/plugins/local` instructions are not a Grok Bot installer.
@@ -65,8 +65,9 @@ December 11, 2026, on this branch with `main` merged in:
 - The branch adds only `.cursor-plugin/` and this guide; every file on `main`,
   including the Claude and Codex manifests, skills and README, is unchanged.
 - An unauthenticated MCP initialization returned HTTP 401.
-- `list_skills` on the live MCP returned three skills. The package bundles five;
-  `taste-search` and `responsive-layout-grid` ship only as packaged skills.
+- `list_skills` on the live MCP returned `brand-adherence`, `brand-search` and
+  `taste-director`. The package bundles `taste-search` in place of
+  `brand-search`, so the two lists differ by that one skill.
 
 November 30, 2026, in the app, against the live MCP:
 
