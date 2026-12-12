@@ -10,7 +10,7 @@
   "homepage": "https://engine.tastelabs.com",
   "repository": "https://github.com/Taste-AI/skills",
   "license": "MIT",
-  "keywords": ["design", "brand", "brand-search", "brand-adherence", "mcp"],
+  "keywords": ["design", "brand", "search", "brand-adherence", "mcp"],
   "logo": ".claude-plugin/icon.png",
   "skills": "./skills/",
   "mcpServers": "./.cursor-plugin/mcp.json"
