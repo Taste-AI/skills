@@ -61,7 +61,7 @@ Graphic searches take no medium-specific options (`website` options do not apply
 
 - **Don't decide the look in the query.** Name a kind of piece or a graphic/type form (such as `"exhibition poster"`, `"book cover"`, `"editorial lettering"`), and leave out colours, paper, print technique, and invented scenery or visual metaphors (such as `"landscape illustration"` or `"sunrise print"`) unless the user asked for them: let the returned pieces propose the palette, type and imagery.
 - **Inspect every preview before querying again.** Follow-ups can explore a specific motif, print/texture language, or type treatment you saw in the first set — or anchor directly to a strong piece with `result_id` (below).
-- **If your client does not display inline preview images,** download each result's `image_url` to `research/refs/` and open it. Use `get_search_result(search_id, previews_from=<n>)` to inspect additional previews beyond the first 12.
+- **You don't download anything to look.** The previews come inline; `get_search_result(search_id, previews_from=<n>)` shows the ones past the first 12. Download a result's `image_url` only to keep it (see [Keeping images](#keeping-images)) or when your client does not display inline images.
 
 Example graphic query: `search(query="exhibition poster", media_type="graphic_asset", top_k=6)`.
 
@@ -72,7 +72,7 @@ Slides searches take no medium-specific options (`website` options do not apply;
 - **Start with `top_k: 4`** so every returned deck's cover, best slide and numbered overview sheet fit inside one 12-image preview response (if you ask for more, read the rest with `get_search_result(search_id, previews_from=<n>)`).
 - **Name the deck kind or slide content, not a pre-decided palette.** Words search both the deck's summary (title, deck type, industry, topics) and its individual slides (`"Series A fintech pitch deck"`, `"annual sustainability report"`, `"brand guidelines typography system"`). Leave out colours and styles unless the user asked for them.
 - **Inspect the overview sheet, then pull specific slides.** Each card names `matched_slides` and shows a 1,024 px numbered overview of up to 16 evenly spaced slides. Call `get_deck_slides(deck_id, slides="1,5,9-11")` (up to 20 slides per call, ascending ranges; `deck_id` accepts `deck:…` in any case) to inspect the exact slides you want at 768 px.
-- **If your client does not display inline preview images,** download `cover_url`, `best_slide_url`, `overview_url` (or each returned slide's `image_url` from `get_deck_slides`) into `research/refs/` and open them.
+- **You don't download anything to look.** The search previews and `get_deck_slides` already return the images inline. Download only to keep a slide (see [Keeping images](#keeping-images)), or when your client does not display inline images: then fetch `cover_url`, `best_slide_url`, `overview_url` and each `get_deck_slides` slide's `image_url` into `research/refs/` and open them.
 
 Example slides flow: `search(query="Series A pitch deck", media_type="slides", top_k=4)` → inspect the numbered overview → `get_deck_slides(deck_id="deck:…", slides="1,4-8")`.
 
@@ -99,3 +99,13 @@ Any search result you already found — or an image of your own — can seed the
 **If the user only wanted references,** make `references.html`: every kept reference uncropped, with its link (for graphic pieces and decks, the `source_url`), grouped by what it is useful for, and under each one a sentence naming the specific, visible thing worth taking from it. List the queries you ran. Save the images in `research/refs/`. Deliver that and stop.
 
 **If something is to be designed or built from them,** save the kept images in `research/refs/`.
+
+### Keeping images
+
+Download every kept reference from its URL into `research/refs/`, and point `references.html`, `moodboard.html` and the build at those local files:
+
+- **Graphic asset:** its `image_url`.
+- **Slide:** the `image_url` that `get_deck_slides` returns for it, or the card's `cover_url` / `best_slide_url`. These are the stored copies, larger than the 768 px inline image.
+- **Website:** its `screenshot_url` or `full_page_screenshot_url`.
+
+Never keep an inline preview (a 384 px thumbnail your client may cache) as the reference, and never put one of these image URLs in a page you deliver: they are signed and expire after 30 days (a `source_url` link is fine).
