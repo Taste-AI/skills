@@ -59,10 +59,4 @@ Both playbooks extract real colour and typography values with the Taste Engine r
 
 ## Reporting issues
 
-When a Taste Engine call fails or returns something broken, call `send_feedback` (`feedback_type="issue"`) instead of quietly working around it, then keep going. Report things like:
-
-- a search screenshot that is broken or shows a blocker instead of the page;
-- an extraction that comes back incomplete, like a brand site returning no palette;
-- a URL returned by the Taste Engine that does not open.
-
-Include the tool, the URL or id, and what happened. Leave out private URLs unless the user approves sharing them (use the id instead).
+When the Taste Engine fails you — a call that errors, a result that comes back broken or incomplete, or something you needed that no tool does — call `send_feedback` with what happened, then carry on with the fallback the playbook gives. Never work around a bad result in silence. Send an id rather than a private URL unless the user approves sharing it.
