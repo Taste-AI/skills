@@ -6,8 +6,8 @@ Use this playbook for websites, homepages, landing pages, shops, portfolios and 
 
 Read the `taste-search` skill and follow it, carrying the `session_id` from the first call into every later call:
 
-- **Websites:** `top_k: 3`, at least three queries in sequence — start with the first website query alone (`depth: "deep"`), then run follow-ups each with a different `filters.layout` (unless the user required a specific layout). Open and inspect every screenshot before the next query.
-- **Graphic pieces:** `top_k: 6`, at least two queries after the first website search (unless a resolved client identity already fixes both colours and type — see below). Anchor at least one to a kept website result via `result_id` with `media_type="graphic_asset"` (optionally steered with a flat piece kind such as `"poster"`), and keep the other broader or anchored to a different direction so the moodboard keeps distinct palettes and typefaces. Inspect the previews.
+- **Websites:** `top_k: 3`, at least three queries in sequence — start with the first website query alone (`website={"depth": "deep", "discovery": true, ...}` — always nested under `website`, never top-level `depth`), then run follow-ups each with a different `website.filters.layout` (unless the user required a specific layout). Open and inspect every screenshot before the next query.
+- **Graphic pieces (when `search` lists `"graphic_asset"` in `media_type`):** `top_k: 6`, at least two queries after the first website search (unless a resolved client identity already fixes both colours and type — see below). Anchor at least one to a kept website result via `result_id` with `media_type="graphic_asset"` (optionally steered with a flat piece kind such as `"poster"`), and keep the other broader or anchored to a different direction so the moodboard keeps distinct palettes and typefaces. Inspect the previews. If `"graphic_asset"` is not listed in `search`'s `media_type` schema on this server, skip these queries and draw palette and typography sources from your website searches instead.
 
 If the user supplied the references, skip this step, or search only for the source they left open.
 
