@@ -36,7 +36,7 @@ Choose all three sources first (or only the ones the client identity leaves open
 
 ### Composition: one source of matching orientation
 
-Pick one fixed-canvas reference (`graphic_asset`, `slides`, or user-supplied graphic) whose frame proportion fits the requested canvas (portrait for a 1080×1350 flyer or poster; landscape for a 1920×1080 slide or banner). Never use a `website` fallback screenshot as the composition source — if neither `graphic_asset` nor `slides` is enabled and the user supplied no graphic reference, build a clean fixed-canvas grid directly around the client-specific visual idea below without borrowing scrolling web layout. Open its image at full size and study what you see:
+Pick one fixed-canvas reference (`graphic_asset`, `slides`, or user-supplied graphic) whose frame proportion fits the requested canvas (portrait for a 1080×1350 flyer or poster; landscape for a 1920×1080 slide or banner), open its image at full size, and study what you see below. Never use a `website` fallback screenshot as the composition source — if neither `graphic_asset` nor `slides` is enabled and the user supplied no graphic reference, skip image inspection and define the same focal hierarchy, grid, and graphic structure directly in a clean fixed-canvas grid plan built around the client-specific visual idea below (without borrowing scrolling web layout):
 
 - **Focal hierarchy:** what hits the eye from across a room, what sits second, and what anchors the margins or corners.
 - **Grid, division and negative space:** how the canvas is partitioned, where the breathing room sits, and whether elements sit inside clear margins or bleed past the edge.
