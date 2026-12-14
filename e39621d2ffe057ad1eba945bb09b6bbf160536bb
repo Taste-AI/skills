@@ -1,0 +1,24 @@
+README.md
+  s_a91f433d218c88::t_4b4a0599f3d319 125-128
+  s_a91f433d218c88::t_e68e3848b96361 105-124,129-131
+mcp.json
+  s_a91f433d218c88::t_e68e3848b96361 4
+plugin.json
+  s_a91f433d218c88::t_e68e3848b96361 3-4,92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "e39621d2ffe057ad1eba945bb09b6bbf160536bb",
+  "prompts": {},
+  "sessions": {
+    "s_a91f433d218c88": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20ec4-2ab8-7130-a776-715032dd821c",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Tadeo Donegana Braunschweig <tadeo@thetaste.ai>"
+    }
+  }
+}

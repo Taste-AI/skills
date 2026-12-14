@@ -1,0 +1,19 @@
+.github/CODEOWNERS
+  s_a91f433d218c88::t_aaa59adca1507a 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "4c8c201bec2105e46957d660e59de06a68c78d32",
+  "prompts": {},
+  "sessions": {
+    "s_a91f433d218c88": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20ec4-2ab8-7130-a776-715032dd821c",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Tadeo Donegana Braunschweig <tadeo@thetaste.ai>"
+    }
+  }
+}
