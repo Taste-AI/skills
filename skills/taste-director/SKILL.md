@@ -65,4 +65,4 @@ When a Taste Engine call fails or returns something broken, call `send_feedback`
 - an extraction that comes back incomplete, like a brand site returning no palette;
 - a URL returned by the Taste Engine that does not open.
 
-Include the tool, the URL or id, and what happened.
+Include the tool, the URL or id, and what happened. Leave out private URLs unless the user approves sharing them (use the id instead).
