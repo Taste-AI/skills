@@ -11,7 +11,7 @@ Read the `taste-search` skill and follow it, carrying the `session_id` from the 
 
 If the user supplied the references, skip this step, or search only for the source they left open.
 
-**With a resolved client identity** (step 1 in `SKILL.md`), **search only for layout, visual direction, and any roles the identity leaves open.** When the brand fixes both colours and type, skip the two `graphic_asset` queries above (run at most one only if you still need a visual idea or motif) and judge website results by structure and pacing. When a partial identity leaves colour or type open, keep the `graphic_asset` queries for the open role(s).
+**With a resolved client identity** (step 1 in `SKILL.md`), **search only for layout, visual direction, and any roles the identity leaves open.** When the brand fixes both colours and type, skip the two `graphic_asset` queries above (run at most one, when `"graphic_asset"` is enabled, only if you still need a visual idea or motif) and judge website results by structure and pacing. When a partial identity leaves colour or type open, keep the `graphic_asset` queries for the open role(s) when `"graphic_asset"` is enabled in `search` (otherwise draw those open roles from your website searches).
 
 ## 3. Moodboard and three directions
 

@@ -4,12 +4,12 @@ Use this playbook for fixed-canvas visual pieces: posters, flyers, slides, cover
 
 ## 2. Find the references (graphic- and slide-first)
 
-Read the `taste-search` skill and follow it, carrying the `session_id` from the first call into every later call. Only pass a `media_type` that the connected `search` tool lists in its schema; if `"slides"` or `"graphic_asset"` is not enabled on this server, run the queries with `"website"` (or omit `media_type`) to gather palette, typography and visual direction references instead:
+Read the `taste-search` skill and follow it, carrying the `session_id` from the first call into every later call. Only pass a `media_type` that the connected `search` tool lists in its schema; if `"slides"` or `"graphic_asset"` is not enabled on this server, check whether `"website"` is enabled and run the queries with `"website"` (or omit `media_type`) to gather palette, typography and visual direction references instead, branching on each returned card's `media_type` below (`website` cards carry `url`, `screenshot_url` and `full_page_screenshot_url` rather than `image_url`/`cover_url`/`source_url`, and are extracted with `extract_website(url)` instead of `extract_brand_asset` or `get_deck_slides`):
 
-- **For slides and presentation decks:** start with `media_type="slides"` (`top_k: 4`, so every returned deck's cover, best slide and numbered overview sheet fit inside the 12-image preview budget). Run at least two queries in sequence, inspecting each deck's previews before querying again, and call `get_deck_slides(deck_id, slides)` (up to 20 slides at 768 px) on the strongest decks to inspect specific slide layouts. Add at least one `graphic_asset` query (when enabled; word-based or anchored to a deck via `result_id`) when you want bolder colour, typography or surface language than the decks alone offer.
-- **For posters, flyers, covers, invitations, social graphics and cards (`graphic_asset`, `top_k: 6`, at least three queries in sequence):**
+- **For slides and presentation decks:** start with `media_type="slides"` when enabled (`top_k: 4`, so every returned deck's cover, best slide and numbered overview sheet fit inside the 12-image preview budget). Run at least two queries in sequence, inspecting each deck's previews before querying again, and call `get_deck_slides(deck_id, slides)` (up to 20 slides at 768 px; only available when `"slides"` is enabled) on the strongest decks to inspect specific slide layouts. Add at least one `graphic_asset` query (when enabled; word-based or anchored to a deck via `result_id`) when you want bolder colour, typography or surface language than the decks alone offer.
+- **For posters, flyers, covers, invitations, social graphics and cards (`graphic_asset` when enabled, otherwise `website` fallback; `top_k: 6`, at least three queries in sequence):**
   1. Start with the first graphic query alone, naming the piece kind and subject in the user's words (for example `"wine bar opening night flyer"`, `"design week talk poster"`, `"album cover"`), without adding colour or style words unless the user asked for them.
-  2. Inspect every returned preview before the next query (if your client strips inline preview images, download each `image_url` into `research/refs/` and open it).
+  2. Inspect every returned preview before the next query (if your client strips inline preview images, download each `image_url` for `graphic_asset` cards — or `screenshot_url` / `full_page_screenshot_url` for `website` fallback cards — into `research/refs/` and open it).
   3. Run at least two follow-up graphic queries that explore distinct graphic territories: one focused on a compositional structure or piece kind (for example `"swiss typographic event poster"`, `"illustrated exhibition flyer"`, `"horizontal print banner"`), and one focused on lettering, texture or motif — or anchored to a promising piece via `result_id` (note that `result_id` pulls palette along with style, so keep at least one query word-based for fresh colour range).
 
 If the user supplied the references, skip this step, or search only for the source they left open.
@@ -18,7 +18,7 @@ If the user supplied the references, skip this step, or search only for the sour
 
 ## 3. Moodboard and three visual directions
 
-Before any code, create `moodboard.html` (you will append the extracted swatches and type-on-colour test block to it in step 4). Put all kept references side by side in a compact grid, uncropped, with source labels and `source_url` links. Save every kept image at a stable path in `research/refs/`.
+Before any code, create `moodboard.html` (you will append the extracted swatches and type-on-colour test block to it in step 4). Put all kept references side by side in a compact grid, uncropped, with source labels and links (`source_url` for `graphic_asset`/`slides` cards, `url` for `website` cards). Save every kept image at a stable path in `research/refs/`.
 
 With a resolved client identity, the brand goes first on the moodboard, above the references: its swatches with their roles, its typefaces, its logo, and any brand assets its extraction captured (saved in `research/brand/`).
 
@@ -32,7 +32,7 @@ The design comes from three separate graphic references — **composition**, **c
 
 **How to choose among your references** (with a client identity, this applies to composition and any roles the identity leaves open): do not pick the cleanest, safest or most minimalist reference. Pick the ones that look **hardest for a human designer to have crafted** — the most inventive composition, the richest colour and texture world, and the most expressive typography. Safe Swiss boxes come out flat; ambitious, high-craft graphic references produce posters and slides people actually stop to look at.
 
-Choose all three sources first (or only the ones the client identity leaves open), and start the colour and typography extractions at once for any open roles (`extract_brand_asset(image_url)` → `get_extraction(extraction_id)`, using the flow in `SKILL.md`) while you study the composition — skip extraction for any role the client identity already fixes. Record every decision in `research/decisions.json`.
+Choose all three sources first (or only the ones the client identity leaves open), and start the colour and typography extractions at once for any open roles (`extract_brand_asset(image_url)` for `graphic_asset`/`slides` cards or `extract_website(url)` for `website` fallback cards → `get_extraction(extraction_id)`, using the flow in `SKILL.md`) while you study the composition — skip extraction for any role the client identity already fixes. Record every decision in `research/decisions.json`.
 
 ### Composition: one source of matching orientation
 
@@ -58,7 +58,7 @@ Apply every system-wide move (`Round`/`Square off`, `Smooth`, `Space out`/`Tight
 
 ### Colour & visual language: a second source
 
-Take both the **palette** and the **surface/graphic language** from a second reference whose colours are visibly different from the composition source. Extract its colours with `extract_brand_asset(image_url)` → `get_extraction(extraction_id)` (when the reference is a slide deck, pass an individual slide's `image_url`, `cover_url` or `best_slide_url` — never `overview_url`). If extraction fails (or the reference is a multi-piece board or local file), sample solid areas at exact pixel coordinates with Pillow:
+Take both the **palette** and the **surface/graphic language** from a second reference whose colours are visibly different from the composition source. Extract its colours according to its `media_type`: call `extract_brand_asset(image_url)` → `get_extraction(extraction_id)` for `graphic_asset` cards (or for `slides`, pass an individual slide's `image_url`, `cover_url` or `best_slide_url` — never `overview_url`), and call `extract_website(url)` → `get_extraction(extraction_id)` for `website` fallback cards. If extraction fails (or the reference is a multi-piece board or local file), sample solid areas at exact pixel coordinates with Pillow:
 `python3 -c "from PIL import Image; im=Image.open('IMAGE').convert('RGB'); print(['#%02X%02X%02X' % im.getpixel(p) for p in [(X,Y),(X,Y)]])"`.
 
 - Use the extracted hex values unchanged (derive subtle tints, shadows or paper noise with `rgba()` or `color-mix()` rather than inventing new hexes).
@@ -69,7 +69,7 @@ Append the extracted swatches, roles and carried visual-language notes to `moodb
 
 ### Typography: a third source
 
-Take the typography from a third graphic reference (neither the composition source nor the colour source). Extract it with `extract_brand_asset(image_url)` → `get_extraction(extraction_id)` — its `typography` names an open Google Fonts `stand_in` (plus `alternatives`) for the lettering. Check the `stand_in` against the reference image: if its stroke weight or width is off, try `stand_in.alternatives` first. If `stand_in` is missing or null, extraction fails, or no suggested font matches, never hotlink a commercial font — load the closest freely available **Google Font** (or other verified open font) by inspecting the reference's letterforms (matching classification, stroke weight, width, contrast and character), and record both names in `decisions.json`.
+Take the typography from a third reference (neither the composition source nor the colour source). Extract it according to its `media_type`: `extract_brand_asset(image_url)` → `get_extraction(extraction_id)` for `graphic_asset`/`slides` cards (whose `typography` names an open Google Fonts `stand_in` plus `alternatives`), or `extract_website(url)` → `get_extraction(extraction_id)` for `website` fallback cards (reading the extracted `typography` section). Check the `stand_in` or extracted face against the reference image: if its stroke weight or width is off, try `stand_in.alternatives` first. If `stand_in` is missing or null, extraction fails, or no suggested font matches, never hotlink a commercial font — load the closest freely available **Google Font** (or other verified open font) by inspecting the reference's letterforms (matching classification, stroke weight, width, contrast and character), and record both names in `decisions.json`.
 
 From the reference's image, take how the lettering is set: case, weight, width, tracking, line-height tightness, and the contrast between giant display type and crisp small details. If the display face is very expressive, pair it with one plain, legible face for dates, times, venue and small metadata.
 
