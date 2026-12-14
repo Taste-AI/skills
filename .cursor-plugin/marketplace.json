@@ -1,0 +1,17 @@
+{
+  "name": "tastelabs",
+  "owner": {
+    "name": "Taste Labs",
+    "email": "support@tastelabs.com"
+  },
+  "metadata": {
+    "description": "Taste Labs plugins for building and checking brand-faithful design with the Taste Engine."
+  },
+  "plugins": [
+    {
+      "name": "taste-engine",
+      "source": "./",
+      "description": "Search design references (taste-search), design something new from them (taste-director), extract brand systems, and build and check pages inside an existing brand (brand-adherence)."
+    }
+  ]
+}

@@ -111,6 +111,9 @@ Maintain the skills and their supporting resources in this repository, together 
 | `.claude-plugin/marketplace.json` | `/plugin install` from this repo |
 | `.codex-plugin/plugin.json` | Codex plugin configuration |
 | `mcp.json` | Codex MCP configuration referenced by its manifest |
+| `.cursor-plugin/plugin.json` | Grok plugin configuration |
+| `.cursor-plugin/mcp.json` | Grok MCP configuration referenced by its manifest |
+| `.cursor-plugin/marketplace.json` | Grok marketplace listing |
 | ![Taste Engine logo](.claude-plugin/icon.png) | the directory listings |
 
 ## Development Checks
