@@ -99,3 +99,7 @@ Any search result you already found — or an image of your own — can seed the
 **If the user only wanted references,** make `references.html`: every kept reference uncropped, with its link (for graphic pieces and decks, the `source_url`), grouped by what it is useful for, and under each one a sentence naming the specific, visible thing worth taking from it. List the queries you ran. Save the images in `research/refs/`. Deliver that and stop.
 
 **If something is to be designed or built from them,** save the kept images in `research/refs/`.
+
+## Reporting issues
+
+When the Taste Engine fails you — a call that errors, a result that comes back broken or incomplete, or something you needed that no tool does — call `send_feedback` with what happened, then carry on with the search. Never work around a bad result in silence. Send an id rather than a private URL unless the user approves sharing it.

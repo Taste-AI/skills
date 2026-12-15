@@ -195,6 +195,10 @@ When the fast loop stops, submit the same pair with `mode="full"` and the same `
 
 **The full verdict belongs to the user.** Do not act on it. Close with the score, the fixes and the recommendations it names, the fast findings still open, and whatever you declined and why. The user reads that list and decides whether another round is worth the credits. A round you start on your own spends them on your blind spot instead of on the page.
 
+## Reporting issues
+
+When the Taste Engine fails you — a call that errors, a result that comes back broken or incomplete, or something you needed that no tool does — call `send_feedback` with what happened, then carry on the way the step you are in says to for that failure. Never work around a bad result in silence. Send an id rather than a private URL unless the user approves sharing it.
+
 ## Final self-check
 
 Run this against the file on disk, and against your last render when you have one. Fix what fails, then write the corrections back.
