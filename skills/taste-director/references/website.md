@@ -6,31 +6,46 @@ Use this playbook for websites, homepages, landing pages, shops, portfolios and 
 
 Read the `taste-search` skill and follow it, carrying the `session_id` from the first call into every later call:
 
-- **Websites:** `top_k: 3`, at least three queries in sequence — start with the first website query alone (`depth: "deep"`), then run follow-ups each with a different `filters.layout` (unless the user required a specific layout). Open and inspect every screenshot before the next query. The first query returns the same three sites to everyone who asks for this kind of client, so its results show what such sites usually look like: keep them as context and as candidates for colour or type, and take the layout source from a follow-up query.
-- **Graphic pieces:** `top_k: 6`, at least two queries after the first website search (unless a resolved client identity already fixes both colours and type — see below). Anchor at least one to a kept result from a follow-up website query (not the first query) via `result_id` with `media_type="graphic_asset"`, and keep the other broader or anchored to a different direction so the moodboard keeps distinct palettes and typefaces. The obvious kind of piece for this client (a book cover for a publisher, a menu for a restaurant) returns the same pieces to every run that asks: ask for it at most once, and make the other query a kind of piece from another field. Inspect the previews.
+- **Websites:** start with the first website query alone (`depth: "deep"`, `top_k: 3`), then go deeper from its results (see "Go deeper from a website result" in `taste-search`): cross out the results that fail the layout tests ("Layout list" in step 4), choose two seeds by chance, search from each (`top_k: 6`), and go one level deeper from each branch. Open and inspect every screenshot before the next query. The first query returns the same sites to everyone who asks for this kind of client; they stay candidates like any other, and the choice by chance in step 4 keeps them from winning every time.
+- **Graphic pieces:** `top_k: 6`, at least two queries after the first website search (unless a resolved client identity already fixes both colours and type — see below). Anchor at least one to a kept result from a deeper website search (not the first query) via `result_id` with `media_type="graphic_asset"`, and keep the other broader or anchored to a different result so the moodboard keeps distinct palettes and typefaces. The obvious kind of piece for this client (a book cover for a publisher, a menu for a restaurant) returns the same pieces to every run that asks: ask for it at most once, and make the other query a kind of piece from another field. Inspect the previews.
 
 If the user supplied the references, skip this step, or search only for the source they left open.
 
 **With a resolved client identity** (step 1 in `SKILL.md`), **search only for layout, visual direction, and any roles the identity leaves open.** When the brand fixes both colours and type, skip the two `graphic_asset` queries above (run at most one only if you still need a visual idea or motif) and judge website results by structure and pacing. When a partial identity leaves colour or type open, keep the `graphic_asset` queries for the open role(s).
 
-## 3. Moodboard and three directions
+## 3. Moodboard
 
 Before any code, create `moodboard.html` (you will append the extracted swatches and type-on-colour test block to it in step 4). At the top, put all kept references side by side in a compact grid, uncropped, with source labels and links. Save every kept screenshot and graphic at a stable path in `research/refs/`.
 
 With a resolved client identity, the brand goes first on the moodboard, above the references: its swatches with their roles, its typefaces, its logo, and any brand assets its extraction captured (saved in `research/brand/`).
 
-Under the grid, form three visually distinct directions from the references (skip the three directions if the user already assigned which reference is for layout, colour and type). Compare their composition, typography, palette and imagery side by side. If the directions look alike, regroup the references along a different visible feature before choosing (or, if you searched, make another short query about it). When a resolved client identity fixes colours and type, all three directions share the brand's palette and type and differ in layout and visual direction only.
+Don't choose the design here: step 4 crosses out the references that don't suit this client and chooses among the rest by chance. Once the layout, colour and type sources are chosen, put them at the top of the moodboard, labelled with their role.
 
 ## 4. Three sources: layout, colour, type
 
 The design comes from three decisions: layout, colour and type. **For every role the client's own material leaves open, take it from a different reference: no reference gives more than one of the three.** When a resolved client identity (step 1 in `SKILL.md`) fixes colours or type, record the brand as that source, skip the corresponding "Colour" or "Type" extraction section below, and apply the separate-reference rule only to the remaining open roles (still run "Put colour and type together" with the brand's values). Don't fall back on your own habits for any of them.
 
-**How to choose among your references:** pick the **least typical** layout, colour world and typography among them, judged from the screenshots, not from their descriptions or tags. Typical means what most sites for this kind of client look like (the first query's results show it), and the patterns generated pages keep falling into:
-- **Layout:** a headline and paragraph beside an image, a centred headline over a button, rows of three equal cards, image and text swapping sides down the page, and the editorial index (hairline-ruled rows of items, a narrow text column beside photographs, small monospaced labels, a sticky side column).
-- **Colour:** a warm off-white ground with one earthy accent.
-- **Type:** a soft serif headline over a plain grotesk, with small monospaced labels.
+**How to choose: cross out, then choose by chance.** Agents given the same brief choose the same references, and then every client gets the same page. So for each open role, in this order (layout, colour, type), cross out the references that don't suit, then choose among the rest by chance (see "Choosing by chance" in `taste-search`), all from the latest search's id: the layout takes its last two characters, colour the two before those, type the two before those. Judge from the images, not from descriptions or tags. If the user said which reference is for which role, use it and skip the choice for that role.
 
-A reference that only adds polish to one of these (finer rules, more labels, a sidebar) is still typical. Between two equally unusual ones, take the one least like the rest of your set.
+**Layout list.** Every result that could carry the page (websites, and any graphic piece whose composition is strong enough), from every query, the first one included. Cross out a candidate if any of these is true:
+- **Its content is not like the client's.** A layout source shows the same kind of things the client has to show (objects for sale, books, a service and how to book it, built projects, a guide to read), so the client's content can take its sections (see "Fit the client's content to it" below). A design studio's portfolio of project tiles is not a shop, a clinic or a guide. Check it on the first screen: its main action is one the client's own visitors would take (book, buy, call, read), not one for job seekers, investors or business customers (careers, a demo, partner with us).
+- **A visitor who skims could not read it.** Each screen needs one thing that is clearly biggest and seen first, one order to read in, and one main action. A mosaic of tiles that each carry their own headline fails.
+- **Its first screen is the default opening screen:** a headline, a short paragraph and two buttons side by side, beside or over a photo (see "Avoid AI tells").
+- **Nothing good is left once its one trick is removed** (see "Layout" below).
+
+Keep at least two; if fewer are left, search again.
+
+**Colour list.** Every kept reference except the layout source, website or graphic piece. Cross out a candidate if any of these is true:
+- Its colours are not visibly different from the layout source's own colours.
+- It is a warm off-white ground with one earthy accent: generated pages keep falling into it.
+- It has no dark and light colour that could carry text with strong contrast.
+
+**Type list.** Every kept reference except the layout and colour sources. Cross out a candidate if any of these is true:
+- Its lettering is too small or too unclear to compare fonts against.
+- It is a soft serif headline over a plain grotesk with small monospaced labels: generated pages keep falling into it.
+
+
+When a later step finds that a chosen source doesn't work, take the next one on its list (after the last, go back to 0). Write each list in `decisions.json`: every candidate, crossed out with its reason or kept, then the id, the characters used and the choice.
 
 Three separate sources still have to make one design: colour and type are chosen to work together, for reading and for the look (see "Put colour and type together" below).
 
@@ -38,7 +53,7 @@ Choose the sources for all open roles first, and start the colour and type extra
 
 ### Layout: one source, kept close
 
-Commit to one direction and one reference for the layout: a website, or a graphic piece whose composition is strong enough to carry a page. Choose one that is good without its one trick: describe it leaving out the single idea people would remember it by (giant initials in the corners, a headline stepped like a staircase, the name running across a photo). If what is left is still a good layout, use it, and write the trick down: it must not come back on your page. If nothing is left, it is not a layout source: keep it for colour or type and choose another.
+The layout source is the one chosen by chance above. It must be good without its one trick: describe it leaving out the single idea people would remember it by (giant initials in the corners, a headline stepped like a staircase, the name running across a photo). If what is left is still a good layout, use it, and write the trick down: it must not come back on your page. If nothing is left, it is not a layout source: keep it for colour or type and take the next one on the layout list.
 
 Open its image at full size and work from what you see, not from an extraction or a written description of it. If it shows text half hidden or elements overlapping, that is probably one frame of an animation: read the settled state.
 
@@ -47,7 +62,7 @@ Open its image at full size and work from what you see, not from an extraction o
 - **Use the search card's `full_page_screenshot_url` first:** download it straight to `research/refs/layout-full.png` (for example `curl -fsSL "<full_page_screenshot_url>" -o research/refs/layout-full.png`) without opening the live site.
 - **Fallbacks** (when the site was user-supplied, `full_page_screenshot_url` is `null`, or the downloaded capture shows an error page, a cookie wall, or blank or missing sections): take a full-page screenshot at 1440 px wide with whatever browser or screenshot tool your environment already has, or — with no browser tool or if the live site also fails — run `extract_website(url, sections=["colors"])` solely for its screenshot artifact (`artifacts.full_page_screenshot.url`, or `artifacts.screenshot.url` when null) from `get_extraction(extraction_id)`, ignoring the extraction data.
 - Cut the tall image into screen-height pieces and look at each one, for example with Pillow: `im.crop((0, y, im.width, y + 900))`.
-- If none gives a usable full page, choose another layout website. If none works, go on with the opening screen alone and say so in `decisions.json`.
+- If none gives a usable full page, take the next one on the layout list. If none works, go on with the opening screen alone and say so in `decisions.json`.
 
 **Stay close to it.** The layout source is what you build: its composition and its look, in the colours and type of the other two sources, with three small, named transformations (see "Transform it" below). A page that moves far from its layout source falls back on your own habits and loses the source's taste. For now, write down the source and fit the client's content to it, and note the source's own background, text and accent colours: none of them may appear on your page (unless one is also the client's own brand colour).
 
@@ -74,21 +89,21 @@ Open its image at full size and work from what you see, not from an extraction o
    - long text: several sections with their own headings, never one wall;
    - a group of like things (dishes, projects, products, people): its repeating kind, with a small change from item to item.
 
-   Each section has one job and one thing the visitor should notice first. If the client's content has no good place in this source's sections, choose another layout source now.
+   Each section has one job and one thing the visitor should notice first. If the client's content has no good place in this source's sections, take the next one on the layout list now.
 
 ### Colour: a different source, with extracted values
 
-Take the palette from a different source (often from another direction): a website or a graphic piece. It must be visibly different from the layout source's own colours. Extract its colours with the Taste Engine. Do not pick colours by eye and do not invent any.
+Take the palette from the colour source chosen above: a website or a graphic piece. Extract its colours with the Taste Engine. Do not pick colours by eye and do not invent any.
 
 - **A website:** `extract_website(url, sections=["colors"])`, read with `get_extraction(extraction_id)`.
 - **A graphic piece:** `extract_brand_asset(url)` with its `image_url`, read with `get_extraction(extraction_id)`. Its `colors` are measured from the pixels of flat areas only: photographs are left out. Check the palette against the image. When the colour you chose the piece for lives in a photograph (a blue sky, a red coat), the extracted palette holds only the paper and panels around it, often an off-white: sample the photograph's main colours too (as below), give them their share of the piece, and record which hex values were sampled.
 - **If the extraction failed,** sample the reference image instead: solid areas at exact pixel coordinates, with Pillow: `python3 -c "from PIL import Image; im=Image.open('IMAGE').convert('RGB'); print(['#%02X%02X%02X' % im.getpixel(p) for p in [(X,Y),(X,Y)]])"`. Sample straight away, without calling the engine, a board of several pieces (it refuses those) and any image you have only as a file.
 
-Use the extracted hex values unchanged. Where a subtle tint, muted label, hover state, focus ring or scrim behind text on a photo is needed, derive it from a palette colour with `rgba()` or `color-mix()` rather than inventing a new hex. Give each one the role it has in the source (background, text, accent, large colour areas) and keep the source's proportions, judged from its image: a colour that covers a third of a poster covers about a third of the page. The palette needs a text colour and a background with a contrast of at least 4.5:1; without such a pair, choose another colour source. Append the swatches with their roles and shares to `moodboard.html`.
+Use the extracted hex values unchanged. Where a subtle tint, muted label, hover state, focus ring or scrim behind text on a photo is needed, derive it from a palette colour with `rgba()` or `color-mix()` rather than inventing a new hex. Give each one the role it has in the source (background, text, accent, large colour areas) and keep the source's proportions, judged from its image: a colour that covers a third of a poster covers about a third of the page. The palette needs a text colour and a background with a contrast of at least 4.5:1; without such a pair, take the next one on the colour list. Append the swatches with their roles and shares to `moodboard.html`.
 
 ### Type: a third source
 
-Take the typography from a website or a graphic piece that is neither the layout source nor the colour source, and not from your defaults. Choose the reference whose type is most distinctive.
+Take the typography from the type source chosen above, not from your defaults.
 
 - **A website:** `extract_website(url, sections=["typography"])`; `get_extraction(extraction_id)` returns the fonts with sizes, weights, line heights and `licensing`. Use an extracted font directly only when it is freely licensed and loadable (for example, on Google Fonts). **Never hotlink or copy a reference site's proprietary or self-hosted commercial font files** (`licensing.is_proprietary` or self-hosted commercial fonts): find an open stand-in by comparison (below), and record both names in `decisions.json`.
 - **A graphic piece:** `extract_brand_asset(url)` with its `image_url`; `get_extraction(extraction_id)` measures the lettering (case, weight, size) and, when font matching answers, names an open Google Fonts `stand_in` with `alternatives`. Often it names none: `not_measured` then says "font matching did not answer" or "letterforms too small or soft to identify". Find the font by comparison (below), starting from `stand_in` and its `alternatives` when there are any, and record both names.
@@ -109,7 +124,7 @@ From the reference's image, take how the letters are set: the case, weight and w
 The palette and the fonts come from two different references, so check that they make one design before you build. On `moodboard.html`, append a sample headline, a paragraph, a label and a button set in the chosen fonts and settings, in the palette's colours on its backgrounds, at the sizes the page will use.
 
 - **Reading.** Give each kind of text one palette colour on each background it sits on: paragraphs and labels at least 4.5:1, large headlines at least 3:1. Thin and light weights read fainter than their contrast says, so at small sizes use a heavier weight of the same font or the stronger text colour. Keep the accent for large type, buttons and marks unless it passes as text.
-- **The look.** Put the samples next to the colour source and the type source and ask whether the letters and the colours belong to the same client. If they fight, first change which palette colour each kind of text gets and which weights you use. If they still fight, choose another type source, not your own default.
+- **The look.** Put the samples next to the colour source and the type source and ask whether the letters and the colours belong to the same client. If they fight, first change which palette colour each kind of text gets and which weights you use. If they still fight, take the next one on the type list, not your own default.
 
 Record each pair (kind of text, font and weight, text colour, background, contrast) in `decisions.json`.
 
@@ -154,7 +169,7 @@ The layout source gives the page its look; the colour and type sources give its 
 
 A reference's words never transfer: the copy is the client's.
 
-Before coding, check that `research/decisions.json` holds all of this: `client_identity` (its source, the brand or extraction id, and the brand's colours with roles, typefaces and logo file when resolved; or the reason for `"none"`), the references (supplied, or the queries and the results), the three directions (when not skipped), the layout source with its link, local image, trick, own colours, its composition, its look and the content fitted to its sections, the colour source with its extraction id (or pixel sampling coordinates / client-brand note when extraction fell back or was skipped), hex values, roles and shares, the type source with its extraction id (or fallback / client-brand note), the font shortlist and why the winner won (when you compared stand-ins), fonts and settings, the colour and type pairs, the responsive grid spec (all five ranges, per-block column spans, and any desktop departure from the Material Design table), the headline, the three transformations (scope, from what to what, by how much), the planned opening screen and list of sections, and any detail from the colour or type source with where it is in the reference.
+Before coding, check that `research/decisions.json` holds all of this: `client_identity` (its source, the brand or extraction id, and the brand's colours with roles, typefaces and logo file when resolved; or the reason for `"none"`), the references (supplied, or the queries and the results), the seeds and branches of the deeper searches, the layout, colour and type lists with the search id and the choices, the layout source with its link, local image, trick, own colours, its composition, its look and the content fitted to its sections, the colour source with its extraction id (or pixel sampling coordinates / client-brand note when extraction fell back or was skipped), hex values, roles and shares, the type source with its extraction id (or fallback / client-brand note), the font shortlist and why the winner won (when you compared stand-ins), fonts and settings, the colour and type pairs, the responsive grid spec (all five ranges, per-block column spans, and any desktop departure from the Material Design table), the headline, the three transformations (scope, from what to what, by how much), the planned opening screen and list of sections, and any detail from the colour or type source with where it is in the reference.
 
 ## 6. Build
 
@@ -223,7 +238,8 @@ Inspect the built page (with all layout transformations and images in) using wha
    - **Images:** is every grey block replaced by a picked image, or redesigned without one? Do the images look like one set and fit their crops, and are the images that show what the client offers untreated? Swap a pick from the contact sheets if one does not fit (no new search). No grey block is left on the page.
    - **Responsive widths (390, 768, 1024, 1280, 1440):** content sits on the columns of that range, nothing overflows sideways, navigation stays reachable, content order holds, and every block keeps its idea.
    - **Reading:** no clipped/covered text, no broken mid-word wraps, no low-contrast text, no body under 16 px or label under 12 px.
-   - **AI tells:** confirm none of the tells listed under "Avoid AI tells" slipped in (no default opening screen of headline, paragraph and two buttons that the layout source doesn't have, no arrow on button labels or pill buttons the source doesn't have, no mixed italic/font headings, no diagonal arrows `↗`/`↘`, no em dashes in copy, no eyebrow kickers or useless `01/02` numbering, no glassmorphism/nested cards/one-sided accent stripes, no decorative grids/halos/status dots, no emoji icons or crude SVGs).
+   - **Skimming:** on every screen-height slice, one thing is clearly biggest and seen first, there is one order to read in, and the opening screen has one main action. Where several blocks compete, each with its own headline, give one the lead and let the others step back (smaller type, no headline of their own), keeping the source's look.
+   - **AI tells:** confirm none of the tells listed under "Avoid AI tells" slipped in (no default opening screen of headline, paragraph and two buttons, no arrow on button labels or pill buttons the source doesn't have, no mixed italic/font headings, no diagonal arrows `↗`/`↘`, no em dashes in copy, no eyebrow kickers or useless `01/02` numbering, no glassmorphism/nested cards/one-sided accent stripes, no decorative grids/halos/status dots, no emoji icons or crude SVGs).
 3. **Single correction pass (exactly one retry — hard cap):**
    - If Pass 1 found no violations or visual issues, record the check results in `research/decisions.json` and **stop** (0 retries).
    - If Pass 1 found issues, fix every item in **one** targeted correction pass, then re-verify the affected viewports and screenshots **exactly once more** (Pass 2).

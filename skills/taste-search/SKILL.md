@@ -37,22 +37,44 @@ A design taken from only one reference looks like something that already exists.
 - **Never narrow the search more than the user did.** The first query says what the user asked for and nothing else: rewrite only to make it clear. "A homepage for a high-end restaurant" becomes `query: "high-end restaurant"`, not `"quiet, dark fine dining restaurant"`; "an architecture practice" becomes `"architecture practice"`, not `"architecture studio portfolio"`. Every word you add decides something the references were supposed to decide.
 - **Keep it short:** a general theme, or one specific feature. One idea per query.
 - **Use the user's words** for a style, a movement or a technique they named.
-- **Look before you ask again, then ask for something you don't have yet.** Inspect every kept result before the next query. A follow-up looks for a way of organising a page that none of your results so far uses, not for more of what you already have. For websites, describe organisation, not a one-off trick or invented scenery (`"giant initials in the corners"`, `"wide landscape image"`): a trick finds the one site that owns it, and scenery words pull literal pictures of that scenery onto your page. For graphic pieces, a motif or a way of setting type is fine.
-- **Describe a different property each time, in your own words.** Follow-ups drift into one sentence: a narrow text or label column *beside* a large or wide photograph, with small captions. Written that way, they return the same few sites whatever the client. Give each follow-up a different property, and don't reuse the previous query's description of the page (keep any style, movement or technique the user named): how the first screen is divided, where the image sits (or that there is none), how large the headline is against everything else, how dense the page is, how sections are separated, how the navigation is built, or what repeats down the page.
+- **Look before you ask again.** Inspect every kept result before the next query.
+- **For websites, go deeper from a result instead of writing a new description** (see "Go deeper from a website result" below). Words alone return the same few sites to everyone who writes them.
+- **Don't describe an empty frame, a trick or scenery.** A frame with nothing in it (`"first screen divided into panels"`, `"a grid of tiles"`) finds design studios' portfolios, whose tiles fit a studio's projects and nobody else's content. A trick (`"giant initials in the corners"`) finds the one site that owns it. Scenery words (`"wide landscape image"`) pull literal pictures of that scenery onto your page. For graphic pieces, a motif or a way of setting type is fine.
 - **Don't assume a category has a mood.** If a result seems unrelated to the project or off-brand, try to use it anyway: say one concrete way it could work before deciding whether to keep it.
+
+## Choosing by chance
+
+Agents given the same brief make the same choice every time, so every client would get the same design. Where a skill tells you to choose by chance, let the search id choose. Every search response starts with its own `id`, a random UUID that is new on every call (not a result card's `id`).
+
+1. Number the options from 0, in the order you found them.
+2. Take the last two characters of the latest search's id and read them as one hexadecimal number (`00`–`ff`, that is 0–255).
+3. Divide it by the number of options: the remainder is your option.
+4. For the next choice from the same id, use the two characters before those, and so on to the left.
+
+Don't swap the result for an option you like better. Write down the id, the characters you used and the result.
+
+## Go deeper from a website result
+
+The first website query shows the top of the library for the client's words; most of what suits the client sits below it. Follow-ups walk into it from results you already have:
+
+1. **Choose the seeds.** Cross out the first query's results that don't suit the project (the playbook you follow says how), then choose the seeds by chance (see "Choosing by chance" above), each from the ones not chosen yet.
+2. **Search from each seed:** `search(result_id="<the seed's url>", query="<the client's field, or how its own things are shown>", media_type="website", top_k=6, website={"filters": {"page_type": "homepage"}})`. The `result_id` keeps the seed's look, and the words keep you in the client's field: without them the results drift to design studios' portfolios. For the words, use the client's field as the user put it (`"dental clinic"`), or how the client's own things are shown on a page (the products, books, dishes, services or people the page has to carry; for a restaurant `"the menu as the whole first screen"`). Keep any style, movement or technique the user named.
+3. **One level deeper:** from each seed's results, cross out what doesn't suit, choose one by chance, and search from it the same way.
+
+Every result found on the way is a candidate for the playbook's choices, the first query's included.
 
 ## Website search options
 
 Website searches take options under `website`. Use them like this:
 
 - **`depth: "deep"` on your first word-based website query, once.** A model looks at every screenshot before ranking, and each card comes back with a `match` and a `reason`. It takes up to a minute. Later queries stay on the default depth (`depth: "deep"` requires words and does not apply to `result_id`-only queries).
-- **`discovery: true` on every website query.** The response then has one more site in a separate `discovery` field, outside the ranking. Inspect it like any other result.
+- **`discovery: true` on every word-only website query.** The response then has one more site in a separate `discovery` field, outside the ranking. Inspect it like any other result. Searches from a `result_id` return none.
 - **`filters.page_type` on every website query when you are building a web page:** the type of page you are building (`homepage` for a home page; the others are `landing_page`, `about`, `pricing`, `product`, `portfolio`, `services`, `team`, `blog`, `case_study`, `features`, `collections`, `solutions`, `customer_stories`, `careers`). For a business or brand "landing page" brief, `homepage` — or running separate queries with `homepage` and `landing_page` (`filters.page_type` accepts one value per query) — often surfaces stronger full-page references than locking strictly to `landing_page`. A result that turns out to be another kind of page is not a layout source. Skip `page_type` when building a poster, flyer, slide or other non-web graphic.
-- **`filters.layout` on follow-up queries:** `grid_based_strict`, `asymmetric_broken_grid`, `generous_whitespace`, `dense_packed`, `centered_symmetric`, `left_aligned_flush`, `card_based` or `overlapping_layered`. Unless the user specified a layout, pick a different value on each follow-up — drawing from across the full list rather than defaulting to `left_aligned_flush`, `grid_based_strict` or `asymmetric_broken_grid` — so the directions do not start from the same skeleton. If the user asked for a specific layout, keep that `filters.layout` on every query.
+- **`filters.layout` only when the user asked for a layout:** `grid_based_strict`, `asymmetric_broken_grid`, `generous_whitespace`, `dense_packed`, `centered_symmetric`, `left_aligned_flush`, `card_based` or `overlapping_layered`; then keep it on every query. Otherwise leave it out: eight broad groups don't describe real layouts, and a filter can pull results out of the client's field (for a dental clinic, `dense_packed` returns photographers' portfolios).
 - **What the user stated as a requirement goes in a filter.** If they asked to stay in a sector, pass `filters.industry`; if they named a colour, `filters.hue`; if they named a kind of page, `filters.page_type`; if they asked for a layout, `filters.layout`. Don't pass an `industry` or `hue` filter for something you only assume.
-- **If a filtered search returns fewer than three results,** drop a `layout` filter that you chose and search again. Never drop a filter — including `layout` — that carries the user's own requirement.
+- **If a filtered search returns fewer than three results,** drop a filter you added yourself and search again. Never drop a filter that carries the user's own requirement.
 
-Example follow-up: `search(query="<one property of page organisation, in your own words>", media_type="website", website={"discovery": true, "filters": {"page_type": "homepage", "layout": "<a value you have not used yet>"}})`.
+Example follow-up: `search(result_id="<a seed's url>", query="<the client's field, or how its things are shown>", media_type="website", top_k=6, website={"filters": {"page_type": "homepage"}})`.
 
 The response's `query_tags` show how the engine read your words (industry, page type, hue, aesthetic, style). They do not narrow anything. If it read a colour or a sector you did not mean, reword the query.
 
