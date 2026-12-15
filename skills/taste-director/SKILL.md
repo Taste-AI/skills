@@ -14,7 +14,7 @@ Work in the project folder: every file path below is relative to it.
 
 ## What you need
 
-The Taste Engine MCP (`search`, `get_search_result`, `get_deck_slides`, `extract_website`, `extract_brand_asset`, `extract_brand_kit`, `get_extraction`, `list_brands`, `get_brand_foundation`, `get_skill` — including `taste-search`), plus optionally a browser or screenshot tool (for visual checks) and Python + Pillow (for `scripts/find_images.py` and slicing/sampling images). None of those local tools are hard requirements: where one is missing or scripts cannot be run, use the fallback the playbook gives, or skip only that part and say so when you deliver.
+The Taste Engine MCP (`search`, `get_search_result`, `get_deck_slides`, `extract_website`, `extract_brand_asset`, `extract_brand_kit`, `get_extraction`, `list_brands`, `get_brand_foundation`, `send_feedback`, `get_skill` — including `taste-search`), plus optionally a browser or screenshot tool (for visual checks) and Python + Pillow (for `scripts/find_images.py` and slicing/sampling images). None of those local tools are hard requirements: where one is missing or scripts cannot be run, use the fallback the playbook gives, or skip only that part and say so when you deliver.
 
 **Sessions.** Run your first Taste Engine call alone so it returns a `session_id`, then pass that `session_id` into every later call of the task that accepts one — do not fire two initial searches in parallel before you have a `session_id`, or the run splits into two sessions.
 
@@ -56,3 +56,7 @@ Both playbooks extract real colour and typography values with the Taste Engine r
 - Call `extract_website(url, sections=[...])` with a website's page URL, or `extract_brand_asset(url)` with a graphic search result's `image_url` or an individual slide's `image_url` / `cover_url` / `best_slide_url` (it must be a single direct HTTPS image file — never a webpage or a deck's `overview_url` contact sheet). Both return an extraction `id`.
 - Poll and read with `get_extraction(extraction_id)` — check only the ids that are not finished yet, between other work and not in a loop, until `status` is `"completed"`. Once `"completed"`, the same response returns `result` and `artifacts`.
 - An extraction has failed if it errors, is refused, has `status: "failed"`, is still running when the rest of the planning step is done, or returns something that is not the reference you chose (an error page, a cookie wall). Then use the fallback the playbook gives.
+
+## Reporting issues
+
+When the Taste Engine fails you — a call that errors, a result that comes back broken or incomplete, or something you needed that no tool does — call `send_feedback` with what happened, then carry on with the fallback the playbook gives. Never work around a bad result in silence. Send an id rather than a private URL unless the user approves sharing it.
