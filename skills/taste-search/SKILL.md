@@ -58,7 +58,7 @@ Don't swap the result for an option you like better. Write down the id, the char
 The first website query shows the top of the library for the client's words; most of what suits the client sits below it. Follow-ups walk into it from results you already have:
 
 1. **Choose the seeds.** Cross out the first query's results that don't suit the project (the playbook you follow says how), then choose the seeds by chance (see "Choosing by chance" above), each from the ones not chosen yet.
-2. **Search from each seed:** `search(result_id="<the seed's url>", query="<the client's field, or how its own things are shown>", media_type="website", top_k=6, website={"filters": {"page_type": "homepage"}})`. The `result_id` keeps the seed's look, and the words keep you in the client's field: without them the results drift to design studios' portfolios. For the words, use the client's field as the user put it (`"dental clinic"`), or how the client's own things are shown on a page (the products, books, dishes, services or people the page has to carry; for a restaurant `"the menu as the whole first screen"`). Keep any style, movement or technique the user named.
+2. **Search from each seed:** `search(result_id="<the seed's url>", query="<the client's field, or how its own things are shown>", media_type="website", top_k=6, website={"filters": {"page_type": "<the page type you are building>"}})`, plus the user's `layout` filter if they asked for one. The `result_id` keeps the seed's look, and the words keep you in the client's field: without them the results drift to design studios' portfolios. For the words, use the client's field as the user put it (`"dental clinic"`), or how the client's own things are shown on a page (the products, books, dishes, services or people the page has to carry; for a restaurant `"the menu as the whole first screen"`). Keep any style, movement or technique the user named.
 3. **One level deeper:** from each seed's results, cross out what doesn't suit, choose one by chance, and search from it the same way.
 
 Every result found on the way is a candidate for the playbook's choices, the first query's included.
@@ -74,7 +74,7 @@ Website searches take options under `website`. Use them like this:
 - **What the user stated as a requirement goes in a filter.** If they asked to stay in a sector, pass `filters.industry`; if they named a colour, `filters.hue`; if they named a kind of page, `filters.page_type`; if they asked for a layout, `filters.layout`. Don't pass an `industry` or `hue` filter for something you only assume.
 - **If a filtered search returns fewer than three results,** drop a filter you added yourself and search again. Never drop a filter that carries the user's own requirement.
 
-Example follow-up: `search(result_id="<a seed's url>", query="<the client's field, or how its things are shown>", media_type="website", top_k=6, website={"filters": {"page_type": "homepage"}})`.
+Example follow-up: `search(result_id="<a seed's url>", query="<the client's field, or how its things are shown>", media_type="website", top_k=6, website={"filters": {"page_type": "<the page type you are building>"}})`, plus the user's `layout` filter if they asked for one.
 
 The response's `query_tags` show how the engine read your words (industry, page type, hue, aesthetic, style). They do not narrow anything. If it read a colour or a sector you did not mean, reword the query.
 
