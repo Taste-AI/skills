@@ -36,7 +36,7 @@ npx skills add github.com/Taste-AI/skills/tree/main/skills/brand-adherence
 
 ## Start right away
 
-An agent with no Taste Engine credentials can start without any setup. It registers its own trial account with [auth.md](https://engine.tastelabs.com/auth.md) (10 credits, no API key, no sign-up), calls the [HTTP API](https://docs.tastelabs.com/quickstart) with that token, and the person can claim the account within 7 days to keep it. The skills are served over the same API, free: `GET https://api.tastelabs.com/skills` lists them. See [Agent sign-up](https://docs.tastelabs.com/ai-tools/agent-sign-up).
+An agent with no Taste Engine credentials can start without any setup. It registers its own trial account with [auth.md](https://engine.tastelabs.com/auth.md) (100 credits, no API key, no sign-up), calls the [HTTP API](https://docs.tastelabs.com/quickstart) with that token, and the person can claim the account within 7 days to keep it. The skills are served over the same API, free: `GET https://api.tastelabs.com/skills` lists them. See [Agent sign-up](https://docs.tastelabs.com/ai-tools/agent-sign-up).
 
 For regular use, connect the MCP server below.
 
@@ -51,7 +51,7 @@ claude mcp add --transport http taste-engine https://mcp.tastelabs.com/mcp
 
 For Codex add an `[mcp_servers.taste-engine]` entry in `~/.codex/config.toml`; for Cursor and others add the same HTTP server in the client's MCP config. Full setup per client: [MCP docs](https://docs.tastelabs.com).
 
-The server uses streamable HTTP. Add its URL and complete the browser sign-in to your Taste Engine account. A new account starts with 20 credits.
+The server uses streamable HTTP. Add its URL and complete the browser sign-in to your Taste Engine account. A new account starts with 200 credits.
 
 ## Install as a Plugin
 
@@ -80,7 +80,7 @@ To try a local clone without installing, run `claude --plugin-dir .` from its ro
 
 ## Using the Skills
 
-Extraction runs through `extract_website` and `get_extraction` (which polls and returns `result` and `artifacts` once completed). A brand guidelines PDF, the image of one finished marketing piece, or 1 to 12 of a brand's photos go through `extract_brand_kit`, `extract_brand_asset` or `extract_photography` instead, all polled and read with `get_extraction`. An extraction of any kind costs 2 credits, a fast search 1, a deep search 2, a fast adherence check 1 and a full one 3. Reading back a result you already paid for is free.
+Extraction runs through `extract_website` and `get_extraction` (which polls and returns `result` and `artifacts` once completed). A brand guidelines PDF, the image of one finished marketing piece, or 1 to 12 of a brand's photos go through `extract_brand_kit`, `extract_brand_asset` or `extract_photography` instead, all polled and read with `get_extraction`. An extraction of any kind costs 20 credits, any search 1 (deep included), a fast adherence check 10 and a full one 30. Reading back a result you already paid for is free.
 
 ## Data sharing and local previews
 
