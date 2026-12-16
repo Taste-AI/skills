@@ -23,7 +23,7 @@ Then write, for each fact of the situation, one thing it changes in this app: so
 Then start broad on the app itself. Make four or five searches: two or three on the topic of the app itself, and the rest on what surrounds the main task (`"sign up"`, `"onboarding"`, `"account settings"`), in a few plain words and without style words. For a recipe app: `"cooking"`, `"entering ingredients"`.
 
 - **Ask for four to six flows in every search** (`top_k`), in steps 2 and 3 alike. With one result there is nothing to choose between, and the first match is rarely the best one to learn from.
-- **Look at each result's best match:** the screen in `matched_step.image_url`, with the card's `name`, `summary` and step titles. In this playbook that is all you read of a flow, with one exception in step 3: do not call `get_webapp_flow_steps` for anything else.
+- **Look at each result's best match:** the screen in `matched_step.image_url`, with the card's `name`, `summary` and step titles. In this playbook that is all you read of a flow, except in step 3, where `get_webapp_flow_steps` may read the steps around a click; do not call it for anything else.
 - **Keep the examples that surprise you in a good way:** an app organised differently from what you would have built on your own. A result that matches what you already had in mind teaches you nothing.
 - **Read them for the architecture of an app like this one:**
   - its main areas (sign-in, a library, a planner, settings: whatever this use case needs);
