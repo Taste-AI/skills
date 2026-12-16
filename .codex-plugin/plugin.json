@@ -13,7 +13,7 @@
   "interface": {
     "displayName": "Taste Engine",
     "shortDescription": "Find, extract and check brands",
-    "longDescription": "Taste Engine turns a website URL into a structured brand system: colors, typography, layout and components, plus the captured HTML, CSS and screenshots. It also reads a brand guidelines PDF into a brand kit, one finished marketing piece into its design system, and a set of the brand's photos into a photography profile. Search a curated corpus of websites, graphic assets and presentation decks by aesthetic, design something new from references, or build and verify a new web page inside an existing brand. Ships with three skills: taste-search, taste-director and brand-adherence.",
+    "longDescription": "Taste Engine turns a website URL into a structured brand system: colors, typography, layout and components, plus the captured HTML, CSS and screenshots. It also reads a brand guidelines PDF into a brand kit, one finished marketing piece into its design system, and a set of the brand's photos into a photography profile. Search a curated corpus of websites, graphic assets, presentation decks and web app flows by aesthetic, design something new from references, or build and verify a new web page inside an existing brand. Ships with three skills: taste-search, taste-director and brand-adherence.",
     "developerName": "Taste Labs",
     "category": "Creativity",
     "capabilities": [
