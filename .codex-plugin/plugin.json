@@ -1,6 +1,6 @@
 {
   "name": "brand-api",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Find real brand references, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand.",
   "author": {
     "name": "Taste Labs",
@@ -89,7 +89,7 @@
         }
       },
       "publication": {
-        "release_notes": "Search results have a new shape; tool names are unchanged. A deck card lists the slides that matched with each slide's image (matched_slides: [{slide, image_url}], up to 3) and no longer has deck_type, industry or topics. get_deck_slides reads the first 16 slides when called without slides and returns next_slides to page through the whole deck. A web app flow card carries one matched step with its number, title and image (matched_step: {step, title, image_url}); matched_step_url is gone. The taste-search and taste-director skills read decks this way. Tool descriptions also carry the current credit prices."
+        "release_notes": "Web app flows join websites, graphic assets and decks: taste-search covers searching web app flows and reading their steps with get_webapp_flow_steps, and taste-director gains a web app playbook for designing app screens and flows from them. Search results have a new shape; tool names are unchanged. A deck card lists the slides that matched with each slide's image (matched_slides: [{slide, image_url}], up to 3) and has no deck_type, industry or topics. get_deck_slides reads the first 16 slides when called without slides and returns next_slides to page through the whole deck. A web app flow card lists every step's number and title and carries the matched step with its image (matched_step: {step, title, image_url}). Tool descriptions also carry the current credit prices."
       }
     }
   },
