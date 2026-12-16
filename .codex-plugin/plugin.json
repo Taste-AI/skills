@@ -1,6 +1,6 @@
 {
   "name": "brand-api",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "Find real brand references, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand.",
   "author": {
     "name": "Taste Labs",
@@ -89,7 +89,7 @@
         }
       },
       "publication": {
-        "release_notes": "Retire the deprecated brand-search skill in favor of taste-search, add explicit routing between taste-search, taste-director and brand-adherence, and update tool references to the v2 MCP surface."
+        "release_notes": "Search results have a new shape; tool names are unchanged. A deck card lists the slides that matched with each slide's image (matched_slides: [{slide, image_url}], up to 3) and no longer has deck_type, industry or topics. get_deck_slides reads the first 16 slides when called without slides and returns next_slides to page through the whole deck. A web app flow card carries one matched step with its number, title and image (matched_step: {step, title, image_url}); matched_step_url is gone. The taste-search and taste-director skills read decks this way. Tool descriptions also carry the current credit prices."
       }
     }
   },
