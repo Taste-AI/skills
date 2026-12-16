@@ -8,7 +8,7 @@ It is a web app: a person uses it in a browser window on a laptop or a desktop, 
 
 The flow library is where your ideas come from, and searching it is cheap: a search costs next to nothing and comes back in seconds. Use it the way a designer looks through other products before drawing anything, for four things: what apps like this one offer (their flows and their sections), how they lay a view out, how they handle each moment a person goes through, and what a click opens. Whenever you are about to decide something from memory, search first and look at how three or four real apps did it. A whole product takes many searches, usually twenty or more, and there is nothing to gain from making few.
 
-Read every reference here as a wireframe: what is on the screen, where it sits, how much of the window it takes and how a person moves. Ignore how it looks. Colour and type come later, from other sources (step 5).
+Read every reference here as a wireframe: what is on the screen, where it sits, how much of the window it takes and how a person moves. Ignore how it looks for now. How the app looks comes later, in step 5, where you find its brand.
 
 ## 2. Search the topic and plan the app
 
@@ -70,7 +70,7 @@ Write the container you chose and why, and what stays in sight beside it.
 
 **Cite only what you saw.** Every answer in `research/decisions.json` carries `from`, the `id` it came from, and `seen`, what in that picture shows it. If the picture does not show it (it is only in the flow's name or summary, or it is your own idea), write `"from": "own"` and the reason: never attach an `id` to an answer that its picture does not show. An idea of your own is welcome. The references tell you how apps lay things out and what a click opens; what this app needs, for the person of "Who is at the screen", is yours to decide, and an own answer with its reason is worth as much as a cited one. Before you settle on it, search once for how others handled the same moment: you may find something better, or a good way to build yours.
 
-When an answer is still open, search for that specific thing and look again. Take answers from more than one result, so that the app is your own: a reference is something to learn from, not an app to copy. A reference's colours, fonts, logo and words never transfer.
+When an answer is still open, search for that specific thing and look again. Take answers from more than one result, so that the app is your own: a reference is something to learn from, not an app to copy. A reference's logo and words never transfer, and how the app looks is decided in step 5, not here.
 
 Not happy with what came back? Search again with other words, or pass the `id` of a result you like as `result_id` for more like it.
 
@@ -89,9 +89,31 @@ A view is one window: 1440 by 900 on a laptop. What does not fit in it is not se
 
 Check each answer against the references of step 3: how they split the window for a view like this one, and what they keep behind an action.
 
-## 5. Colour and type
+## 5. A brand for the interface
 
-Follow `references/website.md` for both, leaving out its moodboard steps: the sections "Colour: a different source, with extracted values", "Type: a third source" and "Put colour and type together", and the extraction flow in `SKILL.md`. The colour source and the type source are two different references, and neither is a flow: search websites or graphic pieces for them as step 2 of `references/website.md` describes, for the roles the client identity (step 1 in `SKILL.md`) leaves open. Where the client identity fixes colours or type, the brand is that source.
+The app is one product from one company, and it should look like it: a person who sees one screen with the name covered should be able to tell it from any other app, and from a default component kit. Colour and type are part of that, and so is everything the interface is drawn with: its surfaces, its buttons and fields, its corners, lines and shadows, how tight or loose it is, how it shows what is selected. This step finds that brand and writes it down before any code.
+
+Where the client identity (step 1 in `SKILL.md`) fixes something, the brand is that source and you find only what it leaves open. Where it fixes nothing, the brand is yours to find.
+
+**Look for it.** Search as much as you like, in any kind of reference: websites, graphic pieces, decks and web app flows. In steps 2 to 4 you read flows as wireframes; here, and only here, look at how references are drawn. Search for the feeling the situation from step 2 asks for as well as for the subject (`"warm kitchen notebook"`, `"quiet editorial food magazine"`, `"market stall price labels"`, and `"recipe app"` too), and for product interfaces that are drawn with character. In each reference worth keeping, look at:
+
+- **colour:** the few colours it lives on, which one carries the brand and how sparingly it is used;
+- **type:** the faces, and what each is used for;
+- **surfaces:** how many levels there are (the window, a panel, a card, a field) and how each is told from the one under it: a tint, a line, a shadow, or nothing but space;
+- **elevation:** what floats over the rest (a menu, a dialog, a toast) and how that is shown;
+- **corners and lines:** square or round and how round, for each kind of thing; where there are borders and rules, how heavy, and where there are none;
+- **buttons and fields:** the main button, the second one, the quiet one: fill, border, height, corner, how the label is set; how a field looks empty, focused and wrong;
+- **states:** what hover, pressed, selected, current and disabled look like;
+- **density:** how much air there is around things and between rows;
+- **small things:** icons, tags, avatars, numbers, dividers, and any detail that only this reference has.
+
+For colour and type, follow `references/website.md`, leaving out its moodboard steps: the sections "Colour: a different source, with extracted values", "Type: a third source" and "Put colour and type together", and the extraction flow in `SKILL.md`. The colour source and the type source are two different references, and neither is a flow. For everything else you may take from any reference, a flow included.
+
+**Make it one brand, and your own.** Say in one sentence what this brand is, in words about this client and the person from step 2, not about design (`"a cook's own notebook: paper, pencil and one tomato red, nothing glossy"`). Then decide each item of the list above so that it follows from that sentence. Take from several references and from your own ideas; no single reference supplies more than a few items, and none supplies both the colours and the components. A reference's logo, name and words never transfer. Add one or two details that belong only to this brand and come back on every screen (how a recipe's time is written, the shape of a tag, the way a step is numbered).
+
+Two tests before you go on. Put the brand beside a default kit: if the buttons, cards and fields could be the kit's with another accent colour, it is not a brand yet. Put it beside each reference you took from: if it could be that product with new words, it is a copy.
+
+Write the brand in `research/decisions.json` under `brand`: the sentence; the colours with their values and what each is for; the fonts and what each is for, with the colour and type pairs; then `surfaces`, `elevation`, `corners`, `lines`, `buttons`, `fields`, `states`, `density` and `details`, each with the decision in values you can build from (a colour, a radius, a height, a shadow or "none") and `from`: the reference where you saw it, or `own`.
 
 ## 6. Write down the decisions
 
@@ -104,7 +126,7 @@ Write `research/decisions.json` in full before the first file of the app: writte
 - for each view, its questions and answers from step 3, each with `from` and `seen`;
 - for each action that opens something, the reference in which you saw it open, or `own` with the reason (step 3);
 - for each view, what its window holds from step 4: what the person came for, where each piece of content goes, the regions and their share, what each action opens, what was already chosen on arrival, and any fact shown twice with the reason;
-- the colour source and the type source, with their values and the colour and type pairs (step 5);
+- `brand`: its sentence, the colour source and the type source with their values and pairs, and each decision about surfaces, elevation, corners, lines, buttons, fields, states, density and details, with where it came from (step 5);
 - the screens you will build, what stays fixed and what changes on each, and how a person moves between them.
 
 ## 7. Build
@@ -116,7 +138,7 @@ Build what the request asks for, as a working app: every screen reachable, and e
 - **Each view has one job** and one thing the person notices first. Being noticed first does not take the most space: it takes its place in the window from step 4, like everything else. The view shows the content step 4 put on screen and no more.
 - **A web app, not a phone app.** Use the width of the window: a list beside its detail, tables with columns, several things in view at once. A person points, clicks, types and selects, so let them: hover states, more than one item selected at a time, editing in place, keyboard shortcuts for what a person does many times in one session (shown so that they read as a key to press, not as a count), a link of its own for every view. Leave out what belongs to a phone: one narrow column in the middle of a wide window, a tab bar at the bottom, sheets that slide up from the bottom, a passcode screen, one question per screen where a form would do, controls sized for a thumb.
 - **Navigation goes somewhere.** An action leads to its own view, panel or step, as in the references. Do not put every option in the same dropdown or left menu.
-- **Only the palette and only the chosen fonts,** as `references/website.md` step 6 says.
+- **Only the brand.** Write the brand from step 5 as tokens in `:root` first (colours, fonts, radii, line weights, shadows, heights, spacing) and build every component from them: only the palette and only the chosen fonts, as `references/website.md` step 6 says, and no button, field, card or menu drawn another way than `brand` says.
 - **Realistic content,** written for this client: real-looking names, amounts and dates.
 
 ### Avoid AI tells
@@ -152,6 +174,7 @@ Open what you built with whatever browser or screenshot tool your environment pr
 - **The layers:** list every dialog the app opens. Each one confirms something or blocks on a question; any other becomes an edit in place, a panel or a view.
 - **A web app:** nothing on screen is a phone pattern (the list is in step 7), and the width of the window is used.
 - **Navigation:** it is pleasant, natural and easy to guess, and it is not overloaded. Every screen can be reached and left, and what the person enters changes what they see.
+- **The brand:** hold three screenshots side by side. Every surface, button, field, corner, line and shadow is as `brand` says, the same on all three, and the brand's own details are on each. Do the two tests of step 5 again on the built app: it is not a default kit with another accent colour, and it is not one of the references with new words.
 - **Colour, type, reading and AI tells:** as the matching checks in step 8 of `references/website.md`, plus the web app tells above.
 
 Fix what fails in one pass, check once more, record the results in `research/decisions.json` and stop.
