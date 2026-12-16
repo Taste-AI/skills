@@ -1,7 +1,7 @@
 {
   "name": "taste-engine",
   "displayName": "Taste Engine",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "Search expert-curated design references (websites, graphic assets and presentation decks), design something new from them, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand. Ships with three skills: taste-search, taste-director and brand-adherence.",
   "author": {
     "name": "Taste Labs",
