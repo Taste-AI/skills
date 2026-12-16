@@ -1,7 +1,7 @@
 ---
 name: taste-search
 description: >-
-  Find great design references in the Taste Engine: tasteful websites, graphic design and presentation decks (slides) for inspiration or building websites, posters, flyers, slides, covers or other visual pieces. Read it before the first `search` call, whenever the user wants references or inspiration, or wants something new designed or built with the Taste Engine connected. It covers what each media type returns, how to write website, graphic and slides queries, reading individual slides from a deck, searching from an existing reference across media, and the website search options. It only finds references: designing something new from references (web pages, graphics or slides) is the taste-director skill; building a web page inside an existing site's exact design system is the brand-adherence skill.
+  Find great design references in the Taste Engine: tasteful websites, graphic design, presentation decks (slides) and web app flows for inspiration or building websites, web apps, posters, flyers, slides, covers or other visual pieces. Read it before the first `search` call, whenever the user wants references or inspiration, or wants something new designed or built with the Taste Engine connected. It covers what each media type returns, how to write website, graphic, slides and web app flow queries, reading individual slides from a deck and steps from a flow, searching from an existing reference across media, and the website search options. It only finds references: designing something new from references (web pages, web apps, graphics or slides) is the taste-director skill; building a web page inside an existing site's exact design system is the brand-adherence skill.
 ---
 
 # Taste Search
@@ -12,7 +12,7 @@ Use the Taste Engine `search` tool. It searches a hand-picked library of great d
 
 ## Media types and what comes back
 
-Pass `media_type` when you know which shelf you want (`"website"`, `"graphic_asset"` or `"slides"`): that skips routing and keeps every result in that medium. Omit `media_type` to let the engine choose from your words, or to retrieve across every enabled shelf at once when starting from a reference or image. Each returned card carries its `media_type`.
+Pass `media_type` when you know which shelf you want (`"website"`, `"graphic_asset"`, `"slides"` or `"webapp_flow"`): that skips routing and keeps every result in that medium. Omit `media_type` to let the engine choose from your words, or to retrieve across every enabled shelf at once when starting from a reference or image. Each returned card carries its `media_type`.
 
 - **`website`:** pages of well-designed sites. One result is one page, so a site's homepage and its inner pages come back as separate results.
   - **What you get back:** `id` (the page URL), `url`, `brand_name`, `identity_paragraph`, `tags`, `palette`, `typography`, `screenshot_url` (first-screen preview), and `full_page_screenshot_url` (full-page capture of the crawled page, or `null` when unavailable).
@@ -26,9 +26,14 @@ Pass `media_type` when you know which shelf you want (`"website"`, `"graphic_ass
   - **What you get back:** `id` (`deck:…`), `slide_count`, `matched_slides` (up to 3 best-matching slides, best first, each as `{slide, image_url}`), `cover_url`, `best_slide_url`, `overview_url` (contact sheet of up to 16 evenly spaced, numbered slides), `title`, `summary`, and `source_url` (where the original lives — credit it). The response attaches up to 3 inline previews per deck — cover (384 px), best matching slide (384 px, omitted when slide 1 matched best) and overview sheet (1,024 px). Because one response holds at most 12 images (not 12 cards), a 3-image deck takes 3 slots so 4 decks fit cleanly per response; call `get_search_result(search_id, previews_from=<n>)` to view the rest.
   - **Going deeper:** the matched slides come on the card with their images; for any other slide call `get_deck_slides(deck_id, slides)` (up to 20 slides per call, at 768 px) with numbers or ranges picked from the numbered overview sheet (such as `"12-18"` or `"1,5,9-11"`). Omit `slides` to read the first 16, then pass the answer's `next_slides` (such as `"17-32"`) as `slides` until it is null to read the whole deck in order. To extract exact pixel-measured colours and typography from one slide, pass an individual slide's `image_url` (or `cover_url` / `best_slide_url`) to `extract_brand_asset(url)` — never `overview_url`, which is a multi-slide sheet.
   - **Best for:** slide layout systems, deck pacing, information hierarchy, cover-to-interior consistency and data/editorial slide templates.
+- **`webapp_flow`:** web app flows, each returned whole — the screens one person goes through in one app to reach one goal, in order. A card never names the app.
+  - **What you get back:** `id` (`webapp_flow:…`), `match` (`strong`, `good` or `related`), `name` (the task), `summary`, `steps` (each step's number and title), and `matched_step`, the step nearest your words, as an object: its `step` number, its `title` and its screen at `image_url`. The response attaches one inline preview per flow, the matched step, so 12 flows fit per response; call `get_search_result(search_id, previews_from=<n>)` to view the rest.
+  - **Going deeper:** call `get_webapp_flow_steps(flow_id, steps)` (free, up to 20 steps per call) to read the screens you chose, by numbers or ranges from the step titles (such as `"3"`, `"2,5-7"` or the whole flow).
+  - **Best for:** how a task is split into screens, how much each view carries, hierarchy, navigation and states inside a product.
 
 A design taken from only one reference looks like something that already exists. Match your media type to what you are making (unless the user already supplied all the references):
 - **For web pages:** search both websites and graphic pieces, and cross-search across media when you want fresh palette, typography or compositional contrast.
+- **For web apps:** start in `webapp_flow` for how screens are organised and connected, and take colour and typography from websites or graphic pieces.
 - **For presentation decks and slides:** start in `slides` for real slide composition and deck systems, pull specific pages with `get_deck_slides`, and pair with `graphic_asset` when you want bolder colour, lettering or visual motif contrast.
 - **For fixed-canvas graphics** (posters, flyers, covers, invitations, social graphics): stay in `graphic_asset` by default so website chrome and scrolling layouts do not leak in; only cross-search websites if the user asks for website references or you need a typography stand-in after graphic searches come back dry.
 
@@ -100,11 +105,21 @@ Slides searches take no medium-specific options (`website` options do not apply;
 
 Example slides flow: `search(query="Series A pitch deck", media_type="slides", top_k=4)` → inspect the numbered overview → `get_deck_slides(deck_id="deck:…", slides="1,4-8")`.
 
+## Web app flow search
+
+Web app flow searches take no medium-specific options (`website` options do not apply; general search options such as `top_k`, `result_id` and `image_b64` still apply).
+
+- **One search per flow or screen.** Describe a task and how it should go (`"invite teammates during onboarding"`) or one screen or element (`"API keys page"`, `"booking form with a date range picker"`), in a few words and without style words.
+- **Choose from the card, then ask for the screens.** The summary, the step titles and `matched_step` tell you which flows are worth reading and how many steps of each; `get_webapp_flow_steps` then returns those screens.
+- **Build from `strong` and `good` matches.** A `related` flow is off target: search again with other words.
+
+Example flow search: `search(query="invite teammates during onboarding", media_type="webapp_flow", top_k=4)` → inspect each matched step and the step titles → `get_webapp_flow_steps(flow_id="webapp_flow:…", steps="1-6")`.
+
 ## Search from a previous result and across media
 
 Any search result you already found — or an image of your own — can seed the next search, within the same medium or across media:
 
-- **Use a previous result as the reference:** pass any returned card's `id` (a website's page URL, a graphic asset's `sha256:…`, or a deck's `deck:…`) as `result_id`. It preserves the visual look (palette, typography, graphic energy) while dropping the business subject — a coffee roaster's site can surface an architectural site, a poster or a deck with the same visual sensibility.
+- **Use a previous result as the reference:** pass any returned card's `id` (a website's page URL, a graphic asset's `sha256:…`, a deck's `deck:…`, or a flow's `webapp_flow:…`) as `result_id`. It preserves the visual look (palette, typography, graphic energy) while dropping the business subject — a coffee roaster's site can surface an architectural site, a poster or a deck with the same visual sensibility.
 - **Use your own image as the reference:** pass a base64-encoded image as `image_b64` (not combined with `result_id`).
 - **Steer with words:** pair `result_id` or `image_b64` with an optional `query` to pull that look toward a specific subject or piece kind.
 - **Cross-media retrieval (any direction):**

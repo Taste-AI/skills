@@ -1,6 +1,6 @@
 # Taste Labs Skills
 
-Agent skills for the [Taste Engine](https://engine.tastelabs.com): search for design references, design something new from references (web pages, graphics, or slides), or build and verify a new web page inside an existing brand's design system.
+Agent skills for the [Taste Engine](https://engine.tastelabs.com): search for design references, design something new from references (web pages, web apps, graphics, or slides), or build and verify a new web page inside an existing brand's design system.
 
 Skills use the open [`SKILL.md`](https://github.com/vercel-labs/skills) standard, so the same folders work across Claude Code, Codex, Cursor, OpenCode, Gemini CLI, and other agents that support it. The Claude and Codex plugins bundle these same skills with the Taste Engine MCP connection.
 
@@ -8,8 +8,8 @@ Skills use the open [`SKILL.md`](https://github.com/vercel-labs/skills) standard
 
 | skill | use it to |
 |---|---|
-| [`taste-search`](skills/taste-search/SKILL.md) | find great design references with the `search` tool: websites, graphic design and presentation decks (slides). Covers what each media type returns, how to write website, graphic and slides queries, reading individual deck slides with `get_deck_slides`, searching from an existing reference across media, and the website search options. When only references are wanted it delivers a reference board and stops. |
-| [`taste-director`](skills/taste-director/SKILL.md) | design and build something new from references found with `taste-search` (or supplied by the user) — scrolling web pages (`references/website.md`) or fixed-canvas graphics and slides (`references/graphic.md`). When the client already has a brand, locks colours, type and logo to that brand while taking layout and visual direction from outside references (campaigns, posters, slides, social sets, new microsites). |
+| [`taste-search`](skills/taste-search/SKILL.md) | find great design references with the `search` tool: websites, graphic design, presentation decks (slides) and web app flows. Covers what each media type returns, how to write website, graphic, slides and web app flow queries, reading individual deck slides with `get_deck_slides` and flow steps with `get_webapp_flow_steps`, searching from an existing reference across media, and the website search options. When only references are wanted it delivers a reference board and stops. |
+| [`taste-director`](skills/taste-director/SKILL.md) | design and build something new from references found with `taste-search` (or supplied by the user) — scrolling web pages (`references/website.md`), web app screens and flows (`references/webapp.md`) or fixed-canvas graphics and slides (`references/graphic.md`). When the client already has a brand, locks colours, type and logo to that brand while taking layout and visual direction from outside references (campaigns, posters, slides, social sets, new microsites). |
 | [`brand-adherence`](skills/brand-adherence/SKILL.md) | build a new web page inside an existing brand's exact site design system (verbatim tokens, `@font-face`, logo and component CSS), then grade and refine it with `verify_brand_adherence`. Web pages only; needs a shell and a working directory. |
 
 ## Install Skills
