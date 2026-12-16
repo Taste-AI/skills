@@ -1,7 +1,7 @@
 ---
 name: taste-director
 description: >-
-  Design and build something new from Taste Engine references — web pages (references/website.md) or fixed-canvas graphics and slides (references/graphic.md: posters, flyers, decks, covers, social posts). Use for any new creative direction, site redesign/modernization, campaign, or graphic/slide, even if the user doesn't ask for references or a moodboard. When the client has an existing brand, it resolves that identity first to lock colours, type and logo while taking layout and visual concept from outside references (not copying existing site components). For a web page inside an existing site's exact design system ("a page for their site", "as their team would build it"), use brand-adherence. For a mixed ask (webpage + graphics), use taste-director for one campaign look or pair both skills when the page matches the site. References only: taste-search.
+  Design and build something new from Taste Engine references — web pages (references/website.md), web app screens and flows (references/webapp.md: onboarding, settings, dashboards, any product UI) or fixed-canvas graphics and slides (references/graphic.md: posters, flyers, decks, covers, social posts). Use for any new creative direction, site redesign/modernization, campaign, or graphic/slide, even if the user doesn't ask for references or a moodboard. When the client has an existing brand, it resolves that identity first to lock colours, type and logo while taking layout and visual concept from outside references (not copying existing site components). For a web page inside an existing site's exact design system ("a page for their site", "as their team would build it"), use brand-adherence. For a mixed ask (webpage + graphics), use taste-director for one campaign look or pair both skills when the page matches the site. References only: taste-search.
 ---
 
 # Taste Director
@@ -14,7 +14,7 @@ Work in the project folder: every file path below is relative to it.
 
 ## What you need
 
-The Taste Engine MCP (`search`, `get_search_result`, `get_deck_slides`, `extract_website`, `extract_brand_asset`, `extract_brand_kit`, `get_extraction`, `list_brands`, `get_brand_foundation`, `send_feedback`, `get_skill` — including `taste-search`), plus optionally a browser or screenshot tool (for visual checks) and Python + Pillow (for `scripts/find_images.py` and slicing/sampling images). None of those local tools are hard requirements: where one is missing or scripts cannot be run, use the fallback the playbook gives, or skip only that part and say so when you deliver.
+The Taste Engine MCP (`search`, `get_search_result`, `get_deck_slides`, `get_webapp_flow_steps`, `extract_website`, `extract_brand_asset`, `extract_brand_kit`, `get_extraction`, `list_brands`, `get_brand_foundation`, `send_feedback`, `get_skill` — including `taste-search`), plus optionally a browser or screenshot tool (for visual checks) and Python + Pillow (for `scripts/find_images.py` and slicing/sampling images). None of those local tools are hard requirements: where one is missing or scripts cannot be run, use the fallback the playbook gives, or skip only that part and say so when you deliver.
 
 **Sessions.** Run your first Taste Engine call alone so it returns a `session_id`, then pass that `session_id` into every later call of the task that accepts one — do not fire two initial searches in parallel before you have a `session_id`, or the run splits into two sessions.
 
@@ -47,11 +47,12 @@ If a case-3 client extraction fails or returns something that is not their site 
 Now read **one** playbook below and follow it completely. If the skill is installed locally, the file is next to this `SKILL.md`; if you read the skill through the Taste Engine MCP, fetch it with `get_skill(name="taste-director", path="<path>")`:
 
 - **Web page** (website, homepage, landing page, shop, portfolio, marketing page): read **`references/website.md`**.
+- **Web app** (the screens inside a product: onboarding, settings, a dashboard, a checkout, any task flow): read **`references/webapp.md`**.
 - **Single-frame graphic or slide** (poster, flyer, slide, cover, social post, invitation, card — any fixed-size canvas with no scroll): read **`references/graphic.md`**.
 
 ## How extractions run (shared)
 
-Both playbooks extract real colour and typography values with the Taste Engine rather than guessing by eye (from the client's own brand when step 1 resolved one, from references otherwise):
+The playbooks extract real colour and typography values with the Taste Engine rather than guessing by eye (from the client's own brand when step 1 resolved one, from references otherwise):
 
 - Call `extract_website(url, sections=[...])` with a website's page URL, or `extract_brand_asset(url)` with a graphic search result's `image_url` or an individual slide's `image_url` / `cover_url` / `best_slide_url` (it must be a single direct HTTPS image file — never a webpage or a deck's `overview_url` contact sheet). Both return an extraction `id`.
 - Poll and read with `get_extraction(extraction_id)` — check only the ids that are not finished yet, between other work and not in a loop, until `status` is `"completed"`. Once `"completed"`, the same response returns `result` and `artifacts`.
