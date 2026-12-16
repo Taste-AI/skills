@@ -60,4 +60,4 @@ The playbooks extract real colour and typography values with the Taste Engine ra
 
 ## Reporting issues
 
-When the Taste Engine fails you — a call that errors, a result that comes back broken or incomplete, or something you needed that no tool does — call `send_feedback` with what happened, then carry on with the fallback the playbook gives. Never work around a bad result in silence. Send an id rather than a private URL unless the user approves sharing it.
+When the Taste Engine fails you — a call that errors, a result that comes back broken or incomplete, or something you needed that no tool does — call `send_feedback` with what happened if the server offers that tool, then carry on with the fallback the playbook gives. Never work around a bad result in silence. Leave personal and sensitive details out of the report, and send an id rather than a private URL unless the user approves sharing it.

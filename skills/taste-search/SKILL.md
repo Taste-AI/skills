@@ -27,7 +27,7 @@ Pass `media_type` when you know which shelf you want (`"website"`, `"graphic_ass
   - **Going deeper:** the matched slides come on the card with their images; for any other slide call `get_deck_slides(deck_id, slides)` (up to 20 slides per call, at 768 px) with numbers or ranges picked from the numbered overview sheet (such as `"12-18"` or `"1,5,9-11"`). Omit `slides` to read the first 16, then pass the answer's `next_slides` (such as `"17-32"`) as `slides` until it is null to read the whole deck in order. To extract exact pixel-measured colours and typography from one slide, pass an individual slide's `image_url` (or `cover_url` / `best_slide_url`) to `extract_brand_asset(url)` — never `overview_url`, which is a multi-slide sheet.
   - **Best for:** slide layout systems, deck pacing, information hierarchy, cover-to-interior consistency and data/editorial slide templates.
 - **`webapp_flow`:** web app flows, each returned whole — the screens one person goes through in one app to reach one goal, in order. A card never names the app.
-  - **What you get back:** `id` (`webapp_flow:…`), `match` (`strong`, `good` or `related`), `name` (the task), `summary`, `steps` (each step's number and title), and `matched_step`, the step nearest your words, as an object: its `step` number, its `title` and its screen at `image_url`. The response attaches one inline preview per flow, the matched step, so 16 flows fit per response when every result is a flow (12 images per response otherwise); call `get_search_result(search_id, previews_from=<n>)` to view the rest.
+  - **What you get back:** `id` (`webapp_flow:…`), `match` (`strong`, `good` or `related`, or `null` when the search could not score the flow), `name` (the task), `summary`, `steps` (each step's number and title), and `matched_step`, the step nearest your words, as an object: its `step` number, its `title` and its screen at `image_url` (`null` when the flow has no matched step). The response attaches one inline preview per flow, the matched step, so 16 flows fit per response when every result is a flow (12 images per response otherwise); call `get_search_result(search_id, previews_from=<n>)` to view the rest.
   - **Going deeper:** call `get_webapp_flow_steps(flow_id, steps)` (free, up to 20 steps per call) to read the screens you chose, by numbers or ranges from the step titles (such as `"3"`, `"2,5-7"`, or `"1-20"` for a whole flow of up to 20 steps).
   - **Best for:** how a task is split into screens, how much each view carries, hierarchy, navigation and states inside a product.
 
@@ -111,7 +111,7 @@ Web app flow searches take no medium-specific options (`website` options do not 
 
 - **One search per flow or screen.** Describe a task and how it should go (`"invite teammates during onboarding"`) or one screen or element (`"API keys page"`, `"booking form with a date range picker"`), in a few words and without style words.
 - **Choose from the card, then ask for the screens.** The summary, the step titles and `matched_step` tell you which flows are worth reading and how many steps of each; `get_webapp_flow_steps` then returns those screens.
-- **Build from `strong` and `good` matches.** A `related` flow is off target: search again with other words.
+- **Build from `strong` and `good` matches.** A `related` flow is off target: search again with other words. When `match` is `null`, judge the flow by its name, summary and matched step.
 
 Example flow search: `search(query="invite teammates during onboarding", media_type="webapp_flow", top_k=4)` → inspect each matched step and the step titles → `get_webapp_flow_steps(flow_id="webapp_flow:…", steps="1-6")`.
 
@@ -119,7 +119,7 @@ Example flow search: `search(query="invite teammates during onboarding", media_t
 
 Any search result you already found — or an image of your own — can seed the next search, within the same medium or across media:
 
-- **Use a previous result as the reference:** pass any returned card's `id` (a website's page URL, a graphic asset's `sha256:…`, a deck's `deck:…`, or a flow's `webapp_flow:…`) as `result_id`. It preserves the visual look (palette, typography, graphic energy) while dropping the business subject — a coffee roaster's site can surface an architectural site, a poster or a deck with the same visual sensibility.
+- **Use a previous result as the reference:** pass any returned card's `id` (a website's page URL, a graphic asset's `sha256:…`, a deck's `deck:…`, or a flow's `webapp_flow:…`) as `result_id`. It preserves the visual look (palette, typography, graphic energy) while dropping the business subject — a coffee roaster's site can surface an architectural site, a poster or a deck with the same visual sensibility. One exception: a flow's `webapp_flow:…` id in a `webapp_flow` search finds flows that do the same task, not flows with the same look.
 - **Use your own image as the reference:** pass a base64-encoded image as `image_b64` (not combined with `result_id`).
 - **Steer with words:** pair `result_id` or `image_b64` with an optional `query` to pull that look toward a specific subject or piece kind.
 - **Cross-media retrieval (any direction):**
@@ -141,4 +141,4 @@ Any search result you already found — or an image of your own — can seed the
 
 ## Reporting issues
 
-When the Taste Engine fails you — a call that errors, a result that comes back broken or incomplete, or something you needed that no tool does — call `send_feedback` with what happened, then carry on with the search. Never work around a bad result in silence. Send an id rather than a private URL unless the user approves sharing it.
+When the Taste Engine fails you — a call that errors, a result that comes back broken or incomplete, or something you needed that no tool does — call `send_feedback` with what happened if the server offers that tool, then carry on with the search. Never work around a bad result in silence. Leave personal and sensitive details out of the report, and send an id rather than a private URL unless the user approves sharing it.
