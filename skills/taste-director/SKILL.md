@@ -54,7 +54,7 @@ Now read **one** playbook below and follow it completely. If the skill is instal
 
 The playbooks extract real colour and typography values with the Taste Engine rather than guessing by eye (from the client's own brand when step 1 resolved one, from references otherwise):
 
-- Call `extract_website(url, sections=[...])` with a website's page URL, or `extract_brand_asset(url)` with a graphic search result's `image_url` or an individual slide's `image_url` / `cover_url` / `best_slide_url` (it must be a single direct HTTPS image file — never a webpage or a deck's `overview_url` contact sheet). Both return an extraction `id`.
+- Call `extract_website(url, sections=[...])` with a website's page URL, or `extract_brand_asset(url)` with a graphic search result's `image_url` or an individual slide's `image_url` / `cover_url` / `best_slide_url` (it must be a single direct HTTPS image file — never a webpage or a deck's `overview_url` contact sheet). Both return an extraction `id`. If a brand asset extraction fails with `error.code` `NOT_A_BRAND_ASSET`, don't send that image again: use another result, or sample its colours and match its lettering yourself.
 - Poll and read with `get_extraction(extraction_id)` — check only the ids that are not finished yet, between other work and not in a loop, until `status` is `"completed"`. Once `"completed"`, the same response returns `result` and `artifacts`.
 - An extraction has failed if it errors, is refused, has `status: "failed"`, is still running when the rest of the planning step is done, or returns something that is not the reference you chose (an error page, a cookie wall). Then use the fallback the playbook gives.
 
