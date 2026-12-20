@@ -8,7 +8,7 @@ description: >-
 
 Do every step, in order. Every step is required: a design built without references, a moodboard, extracted colours or a final visual check is not done.
 
-**Routing.** Use `taste-director` when you are creating something **new** — with no existing brand, for a campaign/graphic/slide, or for a **redesign / modernization** of an existing website that replaces its current design direction and components (keeping only the brand's colours, type and logo via step 1 — or starting completely fresh on a full rebrand). If the user asks for a **web page** that keeps an existing brand's site design system (*"a pricing page for X"*, *"as their team would build it"*, *"a new version of their homepage in their existing system"*), hand off to `brand-adherence` instead — it reuses the brand's exact site components and verifies against the live site. If *"a new version of X's site"* is ambiguous, ask whether to keep X's current site components (`brand-adherence`) or explore a fresh design direction in X's brand (`taste-director`). On a **mixed ask** (a webpage plus graphics for an existing brand): use `taste-director` for the whole set when they should share one unified campaign look; if the webpage must match the brand's existing site system, build the webpage with `brand-adherence` and the graphics here.
+**Routing.** Use `taste-director` when you are creating something **new** — with no existing brand, for a campaign/graphic/slide, or for a **redesign / modernization** of an existing website that replaces its current design direction and components (keeping the page's content via `references/redesign.md` and the brand's colours, type and logo via step 1 — or starting completely fresh on a full rebrand). If the user asks for a **web page** that keeps an existing brand's site design system (*"a pricing page for X"*, *"as their team would build it"*, *"a new version of their homepage in their existing system"*), hand off to `brand-adherence` instead — it reuses the brand's exact site components and verifies against the live site. If *"a new version of X's site"* is ambiguous, ask whether to keep X's current site components (`brand-adherence`) or explore a fresh design direction in X's brand (`taste-director`). On a **mixed ask** (a webpage plus graphics for an existing brand): use `taste-director` for the whole set when they should share one unified campaign look; if the webpage must match the brand's existing site system, build the webpage with `brand-adherence` and the graphics here.
 
 Work in the project folder: every file path below is relative to it.
 
@@ -49,6 +49,8 @@ Now read **one** playbook below and follow it completely. If the skill is instal
 - **Web page** (website, homepage, landing page, shop, portfolio, marketing page): read **`references/website.md`**.
 - **Web app** (the screens inside a product: onboarding, settings, a dashboard, a checkout, any task flow): read **`references/webapp.md`**.
 - **Single-frame graphic or slide** (poster, flyer, slide, cover, social post, invitation, card — any fixed-size canvas with no scroll): read **`references/graphic.md`**.
+
+**Redesigning a page that exists** (the user gave its URL, its HTML or screenshots and asks for a redesign, a refresh or a new look): also read **`references/redesign.md`**. It keeps the page's content and adds steps before the search and to the check.
 
 ## How extractions run (shared)
 
