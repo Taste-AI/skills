@@ -42,10 +42,18 @@ A design taken from only one reference looks like something that already exists.
 - **Never narrow the search more than the user did.** The first query says what the user asked for and nothing else: rewrite only to make it clear. "A homepage for a high-end restaurant" becomes `query: "high-end restaurant"`, not `"quiet, dark fine dining restaurant"`; "an architecture practice" becomes `"architecture practice"`, not `"architecture studio portfolio"`. Every word you add decides something the references were supposed to decide.
 - **Keep it short:** a general theme, or one specific feature. One idea per query.
 - **Use the user's words** for a style, a movement or a technique they named.
-- **Look before you ask again.** Inspect every kept result before the next query.
+- **Look before you ask again.** Inspect every kept result before the next query, and check it (below).
 - **For websites, go deeper from a result instead of writing a new description** (see "Go deeper from a website result" below). Words alone return the same few sites to everyone who writes them.
 - **Don't describe an empty frame, a trick or scenery.** A frame with nothing in it (`"first screen divided into panels"`, `"a grid of tiles"`) finds design studios' portfolios, whose tiles fit a studio's projects and nobody else's content. A trick (`"giant initials in the corners"`) finds the one site that owns it. Scenery words (`"wide landscape image"`) pull literal pictures of that scenery onto your page. For graphic pieces, a motif or a way of setting type is fine.
 - **Don't assume a category has a mood.** If a result seems unrelated to the project or off-brand, try to use it anyway: say one concrete way it could work before deciding whether to keep it.
+
+## Check each search before the next one
+
+After every search, count the results that fit the request: the style or the site the user named, and the kind of piece you are making. Write the count next to the search id.
+
+- **Half or more fit:** go on.
+- **Fewer than half fit:** don't send the same words again from another seed. Rewrite first: put back the user's own style or site words, drop the seed or seed from a result that fits, or switch the media type. After two misses in a row, keep what fits and say so when you deliver.
+- **Count only results you haven't seen.** The search can't exclude ids you already have, so raise `top_k` by the number of repeats you expect (up to 30) and skip the ids you already have.
 
 ## Choosing by chance
 
@@ -63,7 +71,7 @@ Don't swap the result for an option you like better. Write down the id, the char
 The first website query shows the top of the library for the client's words; most of what suits the client sits below it. Follow-ups walk into it from results you already have:
 
 1. **Choose the seeds.** Cross out the first query's results that don't suit the project (the playbook you follow says how), then choose the seeds by chance (see "Choosing by chance" above), each from the ones not chosen yet.
-2. **Search from each seed:** `search(result_id="<the seed's url>", query="<the client's field, or how its own things are shown>", media_type="website", top_k=6, website={"filters": {"page_type": "<the page type you are building>"}})`, plus the user's `layout` filter if they asked for one. The `result_id` keeps the seed's look, and the words keep you in the client's field: without them the results drift to design studios' portfolios. For the words, use the client's field as the user put it (`"dental clinic"`), or how the client's own things are shown on a page (the products, books, dishes, services or people the page has to carry; for a restaurant `"the menu as the whole first screen"`). Keep any style, movement or technique the user named.
+2. **Search from each seed:** `search(result_id="<the seed's url>", query="<the style the user named, if any, then the client's field or how its own things are shown>", media_type="website", top_k=6, website={"filters": {"page_type": "<the page type you are building>"}})`, plus the user's `layout` filter if they asked for one. The `result_id` keeps the seed's look, and the words keep you in the client's field: without them the results drift to design studios' portfolios. For the words, use the client's field as the user put it (`"dental clinic"`), or how the client's own things are shown on a page (the products, books, dishes, services or people the page has to carry; for a restaurant `"the menu as the whole first screen"`). Put any style, movement or technique the user named first: the client's words alone outweigh the seed's look.
 3. **One level deeper:** from each seed's results, cross out what doesn't suit, choose one by chance, and search from it the same way.
 
 Every result found on the way is a candidate for the playbook's choices, the first query's included.
