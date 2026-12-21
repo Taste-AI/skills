@@ -10,7 +10,7 @@ For every one of those requests, call the slop judge once on the current page, b
 
 It is free and takes 10 to 40 seconds. It returns `report.reads` (`generated`, `unsure` or `human`) and `report.machine`, the share of known AI-made pages that look at least as human as this one: higher is more machine-made. The judge is a good proxy, but it makes mistakes: look at the page yourself too, and when your eye clearly disagrees, go with your eye and say why. When the call can't run (no key, no public URL) or fails, judge by eye. Record the read and your call in `research/decisions.json`.
 
-- **Slop** (`machine` 0.15 or more, or plainly machine-made to your eye): change it drastically. Rebuild the look from website references, as the playbook does for a new page, and keep only the name, the logo, the client's photos and its real content.
+- **Slop** (`machine` 0.15 or more, or plainly machine-made to your eye): change it drastically. Rebuild the look from website references, as the playbook does for a new page, and keep only the name, the logo, the client's photos and its real content. The background changes too: take a deliberate ground colour from the references, never the current page's.
 - **Not slop:** improve it lightly. Keep the brand (logo, colours, typeface, photos, tone) and what works, and fix what is weak, with references searched for those parts.
 
 ## Keep the client's content
