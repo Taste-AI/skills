@@ -1,10 +1,22 @@
 # Taste Director: redesign of an existing page
 
-Read this together with the playbook when the user has a page and wants it redesigned: they gave its URL, its HTML or screenshots of it. A redesign keeps what the page says, what it does and the brand it shows, and changes everything else: the layout, the components and anything that isn't clearly the brand. Follow the playbook as usual, with the additions below.
+Read this together with the playbook when the user has a page and wants it redesigned, improved, fixed or polished: they gave its URL, its HTML or screenshots of it. A redesign keeps what the page says, what it does and the brand it shows, and changes everything else: the layout, the components and anything that isn't clearly the brand. Follow the playbook as usual, with the additions below.
+
+## First: how sloppy is the page
+
+A page that reads as machine-made keeps much less than one someone thought through. Measure that before anything else.
+
+- **Slop judge.** When the page has a public URL and you have a Taste API key (`TASTE_API_KEY`), call:
+  `curl -s -X POST https://api.tastelabs.com/v2/judge/slop -H "X-API-Key: $TASTE_API_KEY" -H "Content-Type: application/json" -d '{"url": "<page URL>"}'`
+  It is free and takes 10 to 40 seconds. It returns `report.reads` (`generated`, `unsure` or `human`) and `report.machine`, the share of known AI-made pages that look as human as this one or more: higher is more machine-made. A high score is reliable; a `human` read is not proof the page is clean. Without a key or a public URL, or when the call fails, skip it and record why.
+- **Tells.** Save full-page screenshots of the current page at 1440 and 390 px wide in `research/before/`. With only a URL, the client extraction from step 1 of `SKILL.md` already returns the captured page in its `artifacts` (`html`, `full_page_screenshot`): use those, or take the screenshots with a browser as the playbook does for a layout source. Count the AI tells on them: the default opening screen, gradient or glowing heroes and text, a headline whose second half switches to italic, a serif or a colour, purple or indigo accents, grids of identical icon cards, the hero, features, testimonials, pricing and FAQ sequence, pill kickers above headings, decorative grids and halos, stock photos, and the rest of "Avoid AI tells" in the playbook.
+- **Depth.** Take the deeper of the two readings and record `slop` (the judge's read and machine score, or why it didn't run), the tells and `depth` in `research/decisions.json`:
+  - `rebuild`: machine 0.15 or more, or five tells or more. Start from scratch: keep the name, the keep list and the facts. The look is reinvented: type, colours, layout, imagery style and the logo too unless it is a drawn mark rather than an icon beside the name.
+  - `heavy`: `unsure`, or `generated` under 0.15, or two to four tells. Keep only what is clearly the brand's own (a drawn logo, a signature colour, the client's photos) and redesign the rest.
+  - `light`: `human` with at most one tell. Someone thought it through: keep the brand, its style and the sections and components that work, fix each tell, and use the layout source to improve the layout and the weak components. When the user asks only for a polish, the current page is the layout source: skip the search.
 
 ## Before the search: list what the page has
 
-- Save full-page screenshots of the current page at 1440 and 390 px wide in `research/before/`. With only a URL, the client extraction from step 1 of `SKILL.md` already returns the captured page in its `artifacts` (`html`, `full_page_screenshot`): use those, or take the screenshots with a browser as the playbook does for a layout source.
 - Write the keep list, `research/keep.json`, from the page's HTML and screenshots: one entry for each thing a visitor can read or use, with an `id`, its `kind` and its `topic`. The topic is what the item is about (the offer, one product or module, prices, proof, questions, ways to get in touch), not the section it sat in. Add its `page` when the request covers several pages. Include:
   - each section and its heading;
   - the copy, word for word: headlines, paragraphs, labels, button text;
@@ -15,7 +27,7 @@ Read this together with the playbook when the user has a page and wants it redes
 
 ## Sort the page into identity and look
 
-Extract the current page itself: `extract_website(<its URL>, sections=["colors", "typography", "brand_assets"])`, the step 1 extraction when the page is the homepage. Take the brand's colours, fonts, logo and assets from its values and files, not from the screenshots. Then record two lists in `research/decisions.json`:
+On a `rebuild`, `identity` is only the name and a drawn logo: skip this extraction. Otherwise extract the current page itself: `extract_website(<its URL>, sections=["colors", "typography", "brand_assets"])`, the step 1 extraction when the page is the homepage. Take the brand's colours, fonts, logo and assets from its values and files, not from the screenshots. Then record two lists in `research/decisions.json`:
 
 - `identity`, what stays: the logo; the brand colours (those in the logo and those that carry the page, not every neutral); the typeface when it is clearly the brand's (in the logo, or on every headline and unlike a default); the client's own photos (their products, dishes, premises, work, team) and their style; the page's concept and tone (what it says the business is and how it talks); any motif the brand repeats (a script tagline, a badge, a pattern, a drawing style).
 - `old_look`, what changes: the layout and composition, the hierarchy, the spacing, the components (cards, bands, carousels), the secondary type, the neutral colours, the structure of the opening screen, and any stock or generic imagery.
@@ -24,13 +36,9 @@ When you can't tell, it is identity if a regular customer would miss it or sees 
 
 The `identity` list is the client identity of step 1 of `SKILL.md`. Its colours and type fix those roles, so the colour and type sources fill only the roles it leaves open. Put its imagery and motifs on the moodboard with the brand, and use them on the page. The search then goes to what changes: find the layout source and the components (navigation, menus, product grids, galleries, forms) in sites for the same kind of business.
 
-## Decide how far to go
+## On a rebuild or heavy page
 
-Check the before screenshots against "Avoid AI tells" in the playbook, and record `depth` in `research/decisions.json` with the tells you found:
-
-- `heavy`, when the page is a template: the default opening screen, a gradient hero, grids of icon cards, the hero, features, testimonials and pricing sequence, stock photos. Keep only the `identity` items and the keep list. How the old page uses even the brand colours (gradients, glows, tints) is old look, and so is its structure. Search for the layout with the direction words and the audience's world (an operations board, an annual report, a timetable), not the product's category: sites in the same category share the same template. Cross out layout candidates whose page runs that sequence (a row of customer logos, a feature grid, testimonials, pricing cards, an FAQ). For a heavy page, a layout source only needs places for the client's kinds of content, not the same kind of business.
-- `light`, when the page has a look of its own and a few tells: its style joins `identity`, you fix each tell, and the layout still comes from the layout source.
-- `none`, when the user asks only for a polish or the page shows no tells: the current page is the layout source; skip the search and fix what the check finds.
+How the old page uses even the brand colours (gradients, glows, tints) is old look, and so is its structure. Search for the layout with the direction words and the audience's world (an operations board, an annual report, a timetable), not the product's category: sites in the same category share the same template. Cross out layout candidates whose page runs the template sequence (a row of customer logos, a feature grid, testimonials, pricing cards, an FAQ). A layout source here only needs places for the client's kinds of content, not the same kind of business.
 
 ## Write the creative direction
 
@@ -67,4 +75,4 @@ Then list what the new page says that is on neither the keep list nor the reques
 
 ## When you deliver
 
-Add to the note: how many items the page kept out of the total, what you cut and why, the Taste Engine calls you made and what each one gave the page, the changes you suggest that are the owner's to make, and what you could not test (a form with nowhere to submit, a booking widget).
+Add to the note: the slop read and the depth it set, how many items the page kept out of the total, what you cut and why, the Taste Engine calls you made and what each one gave the page, the changes you suggest that are the owner's to make, and what you could not test (a form with nowhere to submit, a booking widget).
