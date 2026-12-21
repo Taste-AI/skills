@@ -2,8 +2,6 @@
 
 Read this together with the playbook when the user has a page and wants it redesigned: they gave its URL, its HTML or screenshots of it. A redesign keeps what the page says, what it does and the brand it shows, and changes everything else: the layout, the components and anything that isn't clearly the brand. Follow the playbook as usual, with the additions below.
 
-When the user asks only for a polish or a refresh, the current page is the layout source: skip the search and fix what the check and "Avoid AI tells" find. Everything else here still applies.
-
 ## Before the search: list what the page has
 
 - Save full-page screenshots of the current page at 1440 and 390 px wide in `research/before/`. With only a URL, the client extraction from step 1 of `SKILL.md` already returns the captured page in its `artifacts` (`html`, `full_page_screenshot`): use those, or take the screenshots with a browser as the playbook does for a layout source.
@@ -26,10 +24,23 @@ When you can't tell, it is identity if a regular customer would miss it or sees 
 
 The `identity` list is the client identity of step 1 of `SKILL.md`. Its colours and type fix those roles, so the colour and type sources fill only the roles it leaves open. Put its imagery and motifs on the moodboard with the brand, and use them on the page. The search then goes to what changes: find the layout source and the components (navigation, menus, product grids, galleries, forms) in sites for the same kind of business.
 
+## Decide how far to go
+
+Check the before screenshots against "Avoid AI tells" in the playbook, and record `depth` in `research/decisions.json` with the tells you found:
+
+- `heavy`, when the page is a template: the default opening screen, a gradient hero, grids of icon cards, the hero, features, testimonials and pricing sequence, stock photos. Keep only the `identity` items and the keep list. How the old page uses even the brand colours (gradients, glows, tints) is old look.
+- `light`, when the page has a look of its own and a few tells: its style joins `identity`, you fix each tell, and the layout still comes from the layout source.
+- `none`, when the user asks only for a polish or the page shows no tells: the current page is the layout source; skip the search and fix what the check finds.
+
+## Write the creative direction
+
+Before the search, write `direction` in `research/decisions.json`: three character words for what the business is, who it serves and what it sells, and one bold move that nothing else on the page competes with. A restaurant or an architect might be calm, formal, crafted; a hardware store or a developer tool bold, direct, practical. Never "modern", "clean" or "sleek". Look for the words in the audience's own world, in what they already read and trust (a trade catalogue, a menu card, a monograph, a terminal), not in other websites. Every search query and reference choice must fit the three words: cross out candidates that don't. When the current style doesn't fit them, change it, keeping only the `identity`.
+
 ## Change the look
 
+- The client's large photos (a hero, a full-width band, project or product shots) stay large: build the page around them, and cross out layout candidates that would shrink them into thumbnails or cards.
 - Take the sections, their order and the opening screen from the layout source, with the keep list as what the page carries. In "Three sources", cross out layout candidates whose opening screen has the same pattern as the current page. Don't rebuild the old page section by section.
-- When the user is in the conversation, show them the before screenshot, the two lists and the moodboard before you build, and wait for their approval or a swapped source (a swap counts as a supplied reference for that role). When nobody can answer, carry on and list the next candidate on each list when you deliver.
+- When the user is in the conversation, show them the before screenshot, the lists, the direction and the moodboard, and wait for their approval before you build. When nobody can answer, carry on.
 
 ## When the request covers more than one page
 
