@@ -5,7 +5,7 @@ Read this together with the playbook when the user has a page and wants it redes
 ## Before the search: list what the page has
 
 - Save full-page screenshots of the current page at 1440 and 390 px wide in `research/before/`. With only a URL, the client extraction from step 1 of `SKILL.md` already returns the captured page in its `artifacts` (`html`, `full_page_screenshot`): use those, or take the screenshots with a browser as the playbook does for a layout source.
-- Write the keep list, `research/keep.json`, from the page's HTML and screenshots: everything a visitor can read or use, in page order, one entry per item with an `id`, its `kind` and its `section` (and its `page`, when the request covers several pages):
+- Write the keep list, `research/keep.json`, from the page's HTML and screenshots: one entry for each thing a visitor can read or use, with an `id`, its `kind` and its `topic`. The topic is what the item is about (the offer, one product or module, prices, proof, questions, ways to get in touch), not the section it sat in. Add its `page` when the request covers several pages. Include:
   - each section and its heading;
   - the copy, word for word: headlines, paragraphs, labels, button text;
   - the facts: names, prices, dates, opening hours, addresses, phone numbers, emails, menu items, products, people, reviews;
@@ -28,7 +28,7 @@ The `identity` list is the client identity of step 1 of `SKILL.md`. Its colours 
 
 Check the before screenshots against "Avoid AI tells" in the playbook, and record `depth` in `research/decisions.json` with the tells you found:
 
-- `heavy`, when the page is a template: the default opening screen, a gradient hero, grids of icon cards, the hero, features, testimonials and pricing sequence, stock photos. Keep only the `identity` items and the keep list. How the old page uses even the brand colours (gradients, glows, tints) is old look.
+- `heavy`, when the page is a template: the default opening screen, a gradient hero, grids of icon cards, the hero, features, testimonials and pricing sequence, stock photos. Keep only the `identity` items and the keep list. How the old page uses even the brand colours (gradients, glows, tints) is old look, and so is its structure. Search for the layout with the direction words and the audience's world (an operations board, an annual report, a timetable), not the product's category: sites in the same category share the same template. Cross out layout candidates whose page runs that sequence (a row of customer logos, a feature grid, testimonials, pricing cards, an FAQ). For a heavy page, a layout source only needs places for the client's kinds of content, not the same kind of business.
 - `light`, when the page has a look of its own and a few tells: its style joins `identity`, you fix each tell, and the layout still comes from the layout source.
 - `none`, when the user asks only for a polish or the page shows no tells: the current page is the layout source; skip the search and fix what the check finds.
 
@@ -53,7 +53,7 @@ When the request covers several pages or a flow (booking, ordering, signup, chec
 - Put every item on the page, but not all in the same space. Give the opening screen what the layout source gives it (often the name, one main action and one idea), and put secondary items in the compact forms the source already uses: a list, a table, a row of links, a toggle, the footer. Copy can be shortened to fit a section when every fact in it stays.
 - Keep the client's own photos, from the current page first, then the pages of their site it links to. Where the page has no photos, or only stock or generic ones, you may add or replace images with image search (step 7 of the playbook), but never as the client's own thing: a landscape is never one of the architect's houses, a stock plate never one of the restaurant's dishes. Where only the client's own photo would do and you have none, design that spot without one.
 - Don't rename the business or a product, change a price or an offer, remove a page from the navigation, drop a form or reword legal text unless the request asks for it. Suggest those changes when you deliver.
-- When you fit the content to the layout source, give every `keep` item a section, and record it in `research/decisions.json` as `keep_map` (item id to section). A layout source with no place for a group of items (a whole menu, a timeline, a price table) fails "Its content is not like the client's": take the next one on the layout list.
+- The old page's sections are not units. When you fit the content to the layout source, give each topic the kind of section from the source that suits it: topics can merge, split or shrink to one line, and their order comes from the source. Give every `keep` item a section, and record it in `research/decisions.json` as `keep_map` (item id to section). A layout source with no place for a group of items (a whole menu, a timeline, a price table) fails "Its content is not like the client's": take the next one on the layout list.
 
 ## In the check: confirm each item survived
 
