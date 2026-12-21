@@ -39,7 +39,7 @@ A design taken from only one reference looks like something that already exists.
 
 ## How to write a query
 
-- **Never narrow the search more than the user did.** The first query says what the user asked for and nothing else: rewrite only to make it clear. "A homepage for a high-end restaurant" becomes `query: "high-end restaurant"`, not `"quiet, dark fine dining restaurant"`; "an architecture practice" becomes `"architecture practice"`, not `"architecture studio portfolio"`. Every word you add decides something the references were supposed to decide.
+- **Say what the client is, not how it should look.** The first query names the client's business: what kind of business it is and, when it isn't obvious, who buys from it. "A homepage for a high-end restaurant" becomes `query: "high-end restaurant"`, not `"quiet, dark fine dining restaurant"`. When the client serves another field, name the kind of business and the field it serves: `"reservation software for restaurants"`, not `"restaurant"` (that finds restaurants); `"accounting software for dental clinics"`, not `"dental clinic"`. For a site the user already has, read the business from its page. Add no style words the user didn't say: each one decides something the references were supposed to decide.
 - **Keep it short:** a general theme, or one specific feature. One idea per query.
 - **Use the user's words** for a style, a movement or a technique they named.
 - **Look before you ask again.** Inspect every kept result before the next query.
