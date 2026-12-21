@@ -8,9 +8,9 @@ description: >-
 
 Do every step, in order. Every step is required: a design built without references, a moodboard, extracted colours or a final visual check is not done.
 
-**Read your playbook before any search.** This file only sets up the work. The searches, the moodboard and the build are in one playbook, picked by what you are making: `references/website.md` for a web page, `references/webapp.md` for a web app, `references/graphic.md` for a graphic or slide. Read it now, before your first `search`, and follow it. Through the Taste Engine MCP, fetch it with `get_skill(name="taste-director", path="references/website.md")` (or the other path).
-
 **Routing.** Use `taste-director` when you are creating something **new** — with no existing brand, for a campaign/graphic/slide, or for a **redesign / modernization** of an existing website that replaces its current design direction and components (keeping only the brand's colours, type and logo via step 1 — or starting completely fresh on a full rebrand). If the user asks for a **web page** that keeps an existing brand's site design system (*"a pricing page for X"*, *"as their team would build it"*, *"a new version of their homepage in their existing system"*), hand off to `brand-adherence` instead — it reuses the brand's exact site components and verifies against the live site. If *"a new version of X's site"* is ambiguous, ask whether to keep X's current site components (`brand-adherence`) or explore a fresh design direction in X's brand (`taste-director`). On a **mixed ask** (a webpage plus graphics for an existing brand): use `taste-director` for the whole set when they should share one unified campaign look; if the webpage must match the brand's existing site system, build the webpage with `brand-adherence` and the graphics here.
+
+**Your playbook holds the work.** This file sets up the job. The searches, the moodboard and the build are in the playbook you pick at the end of step 1: `references/website.md` for a web page, `references/webapp.md` for a web app, `references/graphic.md` for a graphic or slide (one for each kind of piece you make). Read it before your first `search` and follow it completely, with any file it points to.
 
 Work in the project folder: every file path below is relative to it.
 
