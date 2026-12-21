@@ -1,6 +1,6 @@
 # Taste Director: an existing page
 
-Read this with the playbook when the user has a page (its URL, its code or HTML, screenshots of it, or a page in the project) and asks to redesign, refresh, improve, fix or polish it. It decides how much to change and what to keep. When the user names what to change (one section, a bug), change just that: the steps below set the scope only when the request leaves it open.
+Read this with the playbook when the user has a page (its URL, its code or HTML, screenshots of it, or a page in the project) and asks to redesign, refresh, improve, fix or polish it. It decides how much to change and what to keep. When the user names what to change (one section, a bug), change just that, and fix it as the improve steps below fix one target; the slop judge sets the scope only when the request leaves it open.
 
 ## First: is it slop?
 
