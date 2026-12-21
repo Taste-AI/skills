@@ -10,9 +10,14 @@ The page is the client's work, and most of it already works. Your job is to find
 - Its colours, typefaces, logo, photos, corner shapes and copy are the client's identity (step 1, case 1): they stay. So do its sections and their order, unless one of them is on the list below.
 - List every fact the copy states: names, numbers, places, clients, prices, terms, contact details. Each one stays word for word, and you add none the page does not state.
 
-## 3. List what is weak
+## 3. List what holds it back
 
-Write `research/decisions.json` with `improve_targets`: at most five, each naming one section and one concrete problem a designer would fix, such as no clear first thing to read in the hero, a main action that is hard to find, cramped or uneven spacing, text that is hard to read, buttons or cards that don't match each other, a section that doesn't work on a phone. "Looks dated" or "could be more modern" is not a problem. A section with no problem is not on the list.
+Write `research/decisions.json` with `improve_targets`: at most six, the ones that matter most to a visitor deciding whether to get in touch or buy. Each names the section, the problem and what a fix must achieve. Look for two kinds:
+
+- **What the page fails to do as a homepage.** On the first screen, can a visitor tell what the company does and for whom, and see one clear next step? Is the proof (clients, numbers, quotes, examples) where a buyer looks for it? Do the sections come in the order a buyer asks their questions? Is a section filler that says nothing specific?
+- **What is broken or rough.** Placeholders, typos, a main action that is hard to find, cramped or uneven spacing, text that is hard to read, parts that don't match each other, a section that fails on a phone.
+
+"Looks dated" or "could be more modern" is not a problem. A section with no problem is not on the list.
 
 ## 4. References for the weak sections only
 
@@ -24,11 +29,11 @@ Follow `taste-search`, with one search per target, all `media_type: "website"`, 
 
 Skip the moodboard, the layout, colour and type sources, and the transformations of `website.md`: the page is the source.
 
-## 5. Change only what the list names
+## 5. Fix what the list names
 
-- **Fix each target** the way its reference solves it (hierarchy, spacing, structure, the form or the control), in the client's colours, type, corners and photos.
-- **Leave everything else as it is.** No new colours or fonts, no new decorative elements, no changed corners, no reordered sections, no rewritten copy beyond a few words where clarity is the target.
-- **Copy:** never drop a fact from the list in step 2 and never invent one (prices, terms, response times, stats, client names). Where a target needs new words, use only what the page already says.
+- **Fix each target fully,** the way its reference solves it: rewrite a headline that doesn't say what the company does, reorder sections, merge filler into one strong section, add a section the page needs (how it works, proof, a contact form), or rebuild a section's layout. A fix the visitor wouldn't notice is not a fix.
+- **Keep the brand:** its colours, typefaces, logo, corner shapes and photos, so the page is still clearly the client's. Sections that are not targets keep their look.
+- **Copy:** new words may only restate what the page already says, in clearer terms. Never drop a fact from the list in step 2 and never invent one (prices, terms, response times, stats, client names, quotes).
 
 Build it as `website.md` step 6 asks (a real responsive page, with `index.html` and `style.css`), with the client's own images.
 
@@ -37,7 +42,7 @@ Build it as `website.md` step 6 asks (a real responsive page, with `index.html` 
 Check at 390, 768, 1024, 1280 and 1440 px, as in `website.md` step 8 (overflow, clipped text, broken images, fonts loaded, contrast), with at most one correction pass. Then put the new page next to the old one, section by section:
 
 - every target is fixed, visibly;
-- every section that was not a target looks the same;
+- the brand is unchanged and the sections that were not targets keep their look;
 - every fact from step 2 is on the page.
 
 Deliver the page, `research/decisions.json` and a short note: each target, what changed and which reference it came from.
