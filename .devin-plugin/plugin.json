@@ -1,0 +1,16 @@
+{
+  "name": "taste-search",
+  "displayName": "Taste Search",
+  "version": "0.4.5",
+  "description": "Search expert-curated websites, graphics, decks and app flows, then design new pages from those references",
+  "shortDescription": "Curated design references",
+  "homepage": "https://tastelabs.com/search",
+  "repository": "https://github.com/Taste-AI/skills",
+  "logo": "assets/logo.png",
+  "keywords": ["design", "design-references", "brand", "websites", "graphic-design", "presentations", "web-app-flows", "mcp"],
+  "mcpServers": {
+    "taste-search": {
+      "url": "https://mcp.tastelabs.com/mcp"
+    }
+  }
+}
