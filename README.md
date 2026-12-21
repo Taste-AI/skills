@@ -114,6 +114,8 @@ Maintain the skills and their supporting resources in this repository, together 
 | `.cursor-plugin/plugin.json` | Grok plugin configuration |
 | `.cursor-plugin/mcp.json` | Grok MCP configuration referenced by its manifest |
 | `.cursor-plugin/marketplace.json` | Grok marketplace listing |
+| `.devin-plugin/plugin.json` | Devin plugin configuration (MCP server declared inline) |
+| `assets/logo.png` | logo for the Devin listing |
 | ![Taste Engine logo](.claude-plugin/icon.png) | the directory listings |
 
 ## Development Checks

@@ -1,0 +1,48 @@
+{
+  "name": "taste-engine",
+  "displayName": "Taste Engine",
+  "version": "0.4.5",
+  "description": "Search expert-curated design references (websites, graphic assets, presentation decks and web app flows), design something new from them, extract a brand from a website, a brand guidelines PDF, a marketing piece or a set of photos, and check how closely a page follows a brand",
+  "shortDescription": "Design references and brand extraction",
+  "homepage": "https://engine.tastelabs.com",
+  "repository": "https://github.com/Taste-AI/skills",
+  "logo": "assets/logo.png",
+  "keywords": [
+    "design",
+    "design-references",
+    "design-inspiration",
+    "websites",
+    "web-design",
+    "landing-pages",
+    "graphic-design",
+    "posters",
+    "social-media",
+    "ads",
+    "presentations",
+    "slides",
+    "pitch-decks",
+    "web-apps",
+    "app-flows",
+    "ui",
+    "ux",
+    "ui-design",
+    "frontend",
+    "redesign",
+    "brand",
+    "branding",
+    "brand-guidelines",
+    "brand-extraction",
+    "design-system",
+    "typography",
+    "color-palette",
+    "taste-search",
+    "taste-director",
+    "brand-adherence",
+    "mcp"
+  ],
+  "mcpServers": {
+    "taste-engine": {
+      "url": "https://mcp.tastelabs.com/mcp"
+    }
+  }
+}
