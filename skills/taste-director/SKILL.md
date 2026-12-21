@@ -50,7 +50,7 @@ Now read **one** playbook below and follow it completely. If the skill is instal
 - **Web app** (the screens inside a product: onboarding, settings, a dashboard, a checkout, any task flow): read **`references/webapp.md`**.
 - **Single-frame graphic or slide** (poster, flyer, slide, cover, social post, invitation, card — any fixed-size canvas with no scroll): read **`references/graphic.md`**.
 
-**Redesigning a page that exists** (the user gave its URL, its HTML or screenshots and asks for a redesign, a refresh, a new look, or to improve, fix or polish it): also read **`references/redesign.md`**. It sets how much of the page to keep and what counts as its brand.
+**Redesigning a page that exists** (the user gave its URL, its HTML or screenshots and asks for a redesign, a refresh, a new look, or to improve, fix or polish it): also read **`references/redesign.md`**. It sets how much to change, from one slop-judge call, and what to keep.
 
 ## How extractions run (shared)
 
