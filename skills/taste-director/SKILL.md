@@ -6,7 +6,7 @@ description: >-
 
 # Taste Director
 
-Do every step, in order. Every step is required: a design built without references, a moodboard, extracted colours or a final visual check is not done.
+Do every step, in order. Every step is required: a design built without references, a moodboard, extracted colours or a final visual check is not done. The one exception is improving a page that isn't slop, where `references/redesign.md` says which steps it replaces.
 
 **Routing.** Use `taste-director` when you are creating something **new** — with no existing brand, for a campaign/graphic/slide, or for a **redesign / modernization / improvement** of an existing website (`references/redesign.md` sets how much of it changes and what it keeps — or start completely fresh on a full rebrand). If the user asks for a **web page** that keeps an existing brand's site design system (*"a pricing page for X"*, *"as their team would build it"*, *"a new version of their homepage in their existing system"*), hand off to `brand-adherence` instead — it reuses the brand's exact site components and verifies against the live site. If *"a new version of X's site"* is ambiguous, ask whether to keep X's current site components (`brand-adherence`) or explore a fresh design direction in X's brand (`taste-director`). On a **mixed ask** (a webpage plus graphics for an existing brand): use `taste-director` for the whole set when they should share one unified campaign look; if the webpage must match the brand's existing site system, build the webpage with `brand-adherence` and the graphics here.
 
