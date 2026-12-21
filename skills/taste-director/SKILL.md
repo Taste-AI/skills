@@ -52,7 +52,7 @@ Now read **one** playbook below and follow it completely. If the skill is instal
 - **Web app** (the screens inside a product: onboarding, settings, a dashboard, a checkout, any task flow): read **`references/webapp.md`**.
 - **Single-frame graphic or slide** (poster, flyer, slide, cover, social post, invitation, card — any fixed-size canvas with no scroll): read **`references/graphic.md`**.
 
-**Redesigning a page that exists** (the user gave its URL, its code or HTML, or screenshots and asks for a redesign, a refresh, a new look, or to improve, fix or polish it): also read **`references/redesign.md`**. It sets how much to change, from one slop-judge call, and what to keep; on a page that isn't slop, its improve steps replace the playbook's reference flow.
+**Redesigning a page that exists** (the user gave its URL, its code or HTML or screenshots, or it is in the project, and asks for a redesign, a refresh, a new look, or to improve, fix or polish it): also read **`references/redesign.md`**. It sets how much to change, from one slop-judge call, and what to keep; on a page that isn't slop, its improve steps replace the playbook's reference flow.
 
 ## How extractions run (shared)
 
