@@ -12,6 +12,7 @@ The call is free, takes 10 to 40 seconds and returns `report.reads` (`generated`
 
 Check the page for the tells under "Avoid AI tells" in `references/website.md` and for these:
 
+- Headings or text in a default font such as Inter, Roboto, Poppins, Plus Jakarta Sans, Geist or Space Grotesk
 - One headline word set apart by colour or a highlight
 - A pill badge above the headline
 - A purple-to-blue gradient or a coloured glow behind the hero
@@ -23,7 +24,7 @@ Check the page for the tells under "Avoid AI tells" in `references/website.md` a
 
 A page that would still look right with a coffee shop's or a boutique hotel's logo is generic. One tell alone doesn't make a page slop; several together do. Record the read, the tells you found and your call in `research/decisions.json`.
 
-- **Slop** (`machine` 0.15 or more, or plainly machine-made to your eye): change it drastically by rebuilding the look from website references, as the playbook does for a new page, keeping only the name, the logo, the client's photos and its real content. You may change the colours and type of the page being rebuilt, even when SKILL.md's step 1 extracted them from it or a saved brand was made from it, but keep any other brand material the user supplies (a logo file, a brand book, named colours). The current ground is usually part of the slop look, so choose a deliberate ground from the references that sits well with the product's own screenshots, not a loud colour picked only to be different.
+- **Slop** (`machine` 0.15 or more, or plainly machine-made to your eye): change it drastically by rebuilding the look from website references, as the playbook does for a new page, keeping only the name, the logo, the client's photos and its real content. You may change the colours and type of the page being rebuilt, even when SKILL.md's step 1 extracted them from it or a saved brand was made from it, but keep any other brand material the user supplies (a logo file, a brand book, named colours). The current ground is usually part of the slop look, so choose a deliberate ground from the references that sits well with the product's own screenshots, not a loud colour picked only to be different. Take the type from the references too: AI-built pages reuse the same few fonts, and the current typeface is usually one of them.
 - **Not slop:** improve it with the page as the base, following "Improve a page that isn't slop" below instead of the playbook's reference flow.
 
 ## Keep the client's content
