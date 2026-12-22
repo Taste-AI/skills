@@ -8,7 +8,20 @@ When the request leaves the scope open, call the slop judge once on the current 
 
 `curl -fsS --max-time 60 -X POST https://api.tastelabs.com/v2/judge/slop -H "X-API-Key: $TASTE_API_KEY" -H "Content-Type: application/json" -d '{"url": "<page URL>"}'`
 
-The call is free, takes 10 to 40 seconds and returns `report.reads` (`generated`, `unsure` or `human`) and `report.machine`, the share of known AI-made pages that look at least as human as this one: higher is more machine-made. The judge is a good proxy, but it makes mistakes: look at the page yourself too, and when your eye clearly disagrees, go with your eye and say why. When the call can't run (no key, no public URL) or fails (a 404 means the account doesn't have the judge), judge by eye. Record the read and your call in `research/decisions.json`.
+The call is free, takes 10 to 40 seconds and returns `report.reads` (`generated`, `unsure` or `human`) and `report.machine`, the share of known AI-made pages that look at least as human as this one: higher is more machine-made. The judge is a good proxy, but it makes mistakes: look at the page yourself too, and when your eye clearly disagrees, go with your eye and say why. When the call can't run (no key, no public URL) or fails (a 404 means the account doesn't have the judge), judge by eye.
+
+Check the page for the tells under "Avoid AI tells" in `references/website.md` and for these:
+
+- One headline word set apart by colour or a highlight
+- A pill badge above the headline
+- A purple-to-blue gradient or a coloured glow behind the hero
+- A near-black page with one neon accent
+- An icon in a tinted tile above every card heading
+- A subtitle that restates its heading
+- Every section built as a centred heading over equal cards
+- A cream page with a serif headline and a clay accent on a product that isn't editorial
+
+A page that would still look right with a coffee shop's or a boutique hotel's logo is generic. One tell alone doesn't make a page slop; several together do. Record the read, the tells you found and your call in `research/decisions.json`.
 
 - **Slop** (`machine` 0.15 or more, or plainly machine-made to your eye): change it drastically by rebuilding the look from website references, as the playbook does for a new page, keeping only the name, the logo, the client's photos and its real content. You may change the colours and type of the page being rebuilt, even when SKILL.md's step 1 extracted them from it or a saved brand was made from it, but keep any other brand material the user supplies (a logo file, a brand book, named colours). The current ground is usually part of the slop look, so choose a deliberate ground from the references that sits well with the product's own screenshots, not a loud colour picked only to be different.
 - **Not slop:** improve it with the page as the base, following "Improve a page that isn't slop" below instead of the playbook's reference flow.
