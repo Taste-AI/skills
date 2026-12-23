@@ -1,0 +1,28 @@
+name: Check treg tools
+
+# The treg skill names tools from treg's catalog and routes from our API, and either side can
+# change without a pull request here, so this also runs every day.
+on:
+  pull_request:
+    paths:
+      - integrations/taste-treg/**
+      - skills/**
+      - scripts/check_treg_tools.py
+      - .github/workflows/check-treg-tools.yml
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv run scripts/check_treg_tools.py

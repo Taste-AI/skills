@@ -12,6 +12,10 @@ Skills use the open [`SKILL.md`](https://github.com/vercel-labs/skills) standard
 | [`taste-director`](skills/taste-director/SKILL.md) | design and build something new from references found with `taste-search` (or supplied by the user) — scrolling web pages (`references/website.md`), web app screens and flows (`references/webapp.md`) or fixed-canvas graphics and slides (`references/graphic.md`). When the client already has a brand, locks colours, type and logo to that brand while taking layout and visual direction from outside references (campaigns, posters, slides, social sets, new microsites). |
 | [`brand-adherence`](skills/brand-adherence/SKILL.md) | build a new web page inside an existing brand's exact site design system (verbatim tokens, `@font-face`, logo and component CSS), then grade and refine it with `verify_brand_adherence`. Web pages only; needs a shell and a working directory. |
 
+## Integrations
+
+`integrations/` holds skills for agents that reach the Taste Engine through another service, kept out of `skills/` so the installs and plugins below don't pick them up. [`taste-treg`](integrations/taste-treg/SKILL.md) is for agents calling Taste Labs tools through [treg](https://treg.to). A daily check (`uv run scripts/check_treg_tools.py`) fails when its tool table no longer matches treg's catalog or our API.
+
 ## Install Skills
 
 Install into the coding agents the CLI detects on your machine:
