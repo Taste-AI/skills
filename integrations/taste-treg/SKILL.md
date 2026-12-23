@@ -28,10 +28,10 @@ Parameters are the same as the [HTTP API](https://docs.tastelabs.com). A few dif
 - `search(result_id="<id>")`: send `"result": {"media_type": "<the card's media_type>", "id": "<id>"}`.
 - `search(image_b64=...)`: send `"image": {"image_b64": "<base64 or data URL>"}`.
 - `get_extraction(extraction_id, ...)` and `get_verification(verification_id)`: send the id as `id`, the path parameter. `sections` on an extraction is one comma-separated string (`"colors,typography"`).
-- `session_id`: treg's tools don't take it. Ignore what the playbooks say about passing it.
+- `session_id`: where a playbook passes it, send it as the `X-Taste-Session-Id` header (treg's `headers`). It only groups a task's calls; skip it if you can't set headers.
 - Search results carry image links, not inline previews. Download an image to look at it.
 
-Extractions and brand checks are jobs. The start call answers with an `id`; read it with the matching `.status` tool until `status` is `completed` or `failed`. A brand check on a page that can't be loaded ends `completed` with a `skip_reason` and no findings, and it is charged: check for `skip_reason` before you read an empty result as a pass. A job that ends `completed` with `error.code` `RESULT_UNAVAILABLE` has no result: start it again.
+Extractions and brand checks are jobs. The start call answers with an `id`; read it with the matching `.status` tool until `status` is `completed` or `failed`. A brand check on a page that can't be loaded ends `completed` with a `skip_reason` and no findings, and it is charged: check for `skip_reason` before you read an empty result as a pass. A job that ends `completed` with `error.code` `RESULT_UNAVAILABLE` has no result. Start an extraction again with `refresh: true`, since the plain call reuses the same cached one; report a brand check instead of paying for another.
 
 ## Pick the playbook and follow it
 
