@@ -31,7 +31,7 @@ Parameters are the same as the [HTTP API](https://docs.tastelabs.com). A few dif
 - `session_id`: where a playbook passes it, send it as the `X-Taste-Session-Id` header (treg's `headers`). It only groups a task's calls; skip it if you can't set headers.
 - Search results carry image links, not inline previews. Download an image to look at it.
 
-Extractions and brand checks are jobs. The start call answers with an `id`; read it with the matching `.status` tool until `status` is `completed` or `failed`. A brand check on a page that can't be loaded ends `completed` with a `skip_reason` and no findings, and it is charged: check for `skip_reason` before you read an empty result as a pass. A job that ends `completed` with `error.code` `RESULT_UNAVAILABLE` has no result. Start an extraction again with `refresh: true`, since the plain call reuses the same cached one; report a brand check instead of paying for another.
+Extractions and brand checks are jobs. The start call answers with an `id`; read it with the matching `.status` tool until `status` is `completed` or `failed`. A brand check on a page that can't be loaded ends `completed` with a `skip_reason` and no findings, and it is charged: check for `skip_reason` before you read an empty result as a pass. A job that ends `completed` with `error.code` `RESULT_UNAVAILABLE` has no result. For an extraction, start it again with `refresh: true`, since the plain call reuses the same cached one. For a brand check, report it instead of paying for another.
 
 ## Pick the playbook and follow it
 
@@ -45,4 +45,4 @@ Where a playbook says `get_skill(name, path)`, fetch `/v2/skills/<name>/<path>`.
 
 ## Tools that aren't on treg yet
 
-`get_search_result`, `get_deck_slides`, `get_webapp_flow_steps`, `extract_brand_asset`, `extract_brand_kit`, `extract_photography`, `list_brands`, `get_brand_foundation` and `send_feedback`. When a playbook step needs one of them, take the fallback the playbook gives for that step, or skip only that step and say so when you deliver. For colour and type from a graphic result or a slide, use a website reference with `tastelabs.companies.brand.styleguide` instead.
+`get_search_result`, `get_deck_slides`, `get_webapp_flow_steps`, `extract_brand_asset`, `extract_brand_kit`, `extract_photography`, `list_brands`, `get_brand_foundation` and `send_feedback`. When a playbook step needs one of them, take the fallback the playbook gives for that step, or skip only that step and say so when you deliver.

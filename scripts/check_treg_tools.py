@@ -34,15 +34,16 @@ def _get(url: str) -> bytes:
         return response.read()
 
 
-def table(text: str) -> dict[str, tuple[str, str, str]]:
-    """The skill's tool table: treg id to (method, path, playbook name)."""
-    return {m[1]: (m[2], m[3], m[4]) for line in text.splitlines() if (m := ROW.match(line))}
+def table(text: str) -> list[tuple[str, str, str, str]]:
+    """The skill's tool table rows: (treg id, method, path, playbook name)."""
+    return [(m[1], m[2], m[3], m[4]) for line in text.splitlines() if (m := ROW.match(line))]
 
 
-def problems(rows: dict, catalog: dict, openapi: dict, skills_text: str) -> list[str]:
+def problems(rows: list, catalog: dict, openapi: dict, skills_text: str) -> list[str]:
     tools = {ep["id"]: ep for ep in catalog["endpoints"] if ep.get("kind") != "account"}
-    found = []
-    for tool_id, (method, path, name) in rows.items():
+    ids = [row[0] for row in rows]
+    found = [f"{tool_id}: in the table twice" for tool_id in sorted({i for i in ids if ids.count(i) > 1})]
+    for tool_id, method, path, name in rows:
         ep = tools.get(tool_id)
         if ep is None:
             found.append(f"{tool_id}: not in treg's catalog")
@@ -52,7 +53,7 @@ def problems(rows: dict, catalog: dict, openapi: dict, skills_text: str) -> list
             found.append(f"{tool_id}: {method} {path} is not in the OpenAPI")
         if not re.search(rf"\b{name}\b", skills_text):
             found.append(f"{tool_id}: no skill mentions {name}")
-    found += [f"{tool_id}: on treg but not in the table" for tool_id in sorted(tools.keys() - rows.keys())]
+    found += [f"{tool_id}: on treg but not in the table" for tool_id in sorted(tools.keys() - set(ids))]
     return found
 
 
