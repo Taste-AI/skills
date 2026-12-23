@@ -7,47 +7,92 @@ Search (one call for all slots):
                 "orientation": "wide", "kind": "photo"}, ...]
     orientation: wide | tall | square | any   (default any)
     kind: photo | illustration | any           (default photo)
-  Searches Wikimedia Commons and Openverse (free-licence photos, no key), downloads up
-  to 8 candidates per slot in parallel, drops broken or small files, and writes
-  numbered contact sheets: research/images/sheet-1.png, sheet-2.png, ...
-  Open the sheets, then pick.
+  Searches Openverse (free-licence images, no key), downloads up to 8 candidates per slot
+  in parallel, drops broken or small files, and writes numbered contact sheets:
+  research/images/sheet-1.png, sheet-2.png, ... Open the sheets, then pick.
+  A query that finds too little is tried again with fewer words (never below two).
+  A source that answers "too many requests" is skipped for the rest of the run,
+  never waited on, and the report names it.
+  Without Pillow there are no sheets: open the candidate files it lists instead.
+  Exit code 3 means no image source could be reached (no internet, blocked
+  egress): follow the playbook's fallback instead of retrying.
 
 Pick:
   python3 find_images.py pick hero=3 studio=1 [--duotone "#2B3625,#DED1C0"] [--grain 0.06] [--treat hero]
   Copies each chosen candidate to assets/<slot>.jpg (max 2000 px), optionally
-  with a duotone (dark,light) or grain treatment, and writes
+  with a duotone (dark,light) or grain treatment (both need Pillow), and writes
   research/images/credits.json (source page, creator, licence).
   Without --treat, --duotone/--grain apply to every slot in the call, so run
   pick separately for untreated slots or list only the backdrop slots in --treat.
 
 A second search with new queries for some slots replaces only those slots' candidates.
 """
-import html, json, os, re, sys, urllib.parse, urllib.request
+import json, os, re, shutil, ssl, sys, urllib.error, urllib.parse, urllib.request
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from itertools import zip_longest
 
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageOps
 except ImportError:
-    sys.exit("Pillow is required. Install it (e.g. `pip install pillow`) or run with `uv run --with pillow ...`.")
+    Image = None
+
+try:
+    import certifi
+    SSL_CTX = ssl.create_default_context(cafile=certifi.where())
+except ImportError:
+    SSL_CTX = None
 
 ROOT = os.environ.get("IMG_ROOT", "research/images")
 ASSETS = os.environ.get("IMG_ASSETS", "assets")
 UA = "taste-director/0.1 (design research; contact via tastelabs.com)"
 PER_SLOT = 8
-MIN_SIDE = 700
+MIN_SIDE = 600
+# A source that answers 429 once is skipped for the rest of the run.
+LIMITED = set()
 MAX_BYTES = 15 * 1024 * 1024
 MAX_PIXELS = 50_000_000
 SLOT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+
+# Image sources. Each is one function (query, limit, kind) -> list of candidates
+# {url, w, h, title, page, creator, license, license_url}; it raises RateLimited when the
+# source says to slow down. To add or remove a source, add or remove its function and its
+# entry in PROVIDERS. Results are shown in this order, interleaved.
+
+
+def openverse(q, n, kind):
+    """Openverse: free-licence images, no key."""
+    p = {
+        "q": q,
+        "page_size": n,
+        "mature": "false",
+        "extension": "jpg,png,webp",
+        "license_type": "commercial,modification",
+    }
+    if kind in ("photo", "illustration"):
+        p["category"] = "photograph" if kind == "photo" else "illustration,digitized_artwork"
+    d = json.loads(get("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(p)))
+    out = []
+    for r in d.get("results", []):
+        url = r.get("url") or ""
+        if (r.get("filetype") or "").lower() == "svg" or urllib.parse.urlparse(url).path.lower().endswith(".svg"):
+            continue
+        out.append({"url": url, "w": r.get("width"), "h": r.get("height"),
+                    "title": r.get("title"), "page": r.get("foreign_landing_url"),
+                    "creator": r.get("creator"),
+                    "license": _format_openverse_license(r.get("license"), r.get("license_version")),
+                    "license_url": r.get("license_url") or ""})
+    return out
+
+
+PROVIDERS = [openverse]
 
 
 def _validate_slot(slot):
     if not isinstance(slot, str) or not SLOT_RE.match(slot) or ".." in slot:
         raise ValueError(f"invalid slot name: {slot!r} (use letters, digits, ., _, -)")
     return slot
-
-
-def _clean_text(s):
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
 
 def _format_openverse_license(lic, ver):
@@ -64,9 +109,32 @@ def _format_openverse_license(lic, ver):
     return f"{code.upper()} {ver}".strip()
 
 
+class Unreachable(Exception):
+    """The host could not be reached at all: no DNS, no route, refused or blocked egress."""
+
+
+class RateLimited(Exception):
+    """The source said to slow down (HTTP 429)."""
+
+
 def get(url, timeout=20, max_bytes=None):
+    """One attempt, no retries: a rate-limited or failing source is skipped, never waited on."""
+    host = urllib.parse.urlparse(url).hostname or ""
+    try:
+        return _get_once(url, timeout, max_bytes)
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            raise RateLimited(f"{host}: HTTP 429") from e
+        raise
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, ssl.SSLError):
+            raise
+        raise Unreachable(f"{host}: {e.reason}") from e
+
+
+def _get_once(url, timeout, max_bytes):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as r:
         if max_bytes is not None:
             cl = r.headers.get("Content-Length")
             if cl and cl.isdigit() and int(cl) > max_bytes:
@@ -84,53 +152,6 @@ def get(url, timeout=20, max_bytes=None):
         return r.read()
 
 
-def commons(q, n):
-    p = {"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6,
-         "gsrsearch": f"{q} filetype:bitmap", "gsrlimit": n, "prop": "imageinfo",
-         "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 2000}
-    d = json.loads(get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p)))
-    out = []
-    pages = sorted(d.get("query", {}).get("pages", {}).values(), key=lambda x: x.get("index", 99))
-    for pg in pages:
-        ii = (pg.get("imageinfo") or [{}])[0]
-        if ii.get("mime") not in ("image/jpeg", "image/png"):
-            continue
-        md = ii.get("extmetadata", {})
-        val = lambda k: (md.get(k) or {}).get("value", "")
-        out.append({"src": "commons", "url": ii.get("thumburl") or ii.get("url"),
-                    "w": ii.get("width"), "h": ii.get("height"), "title": pg["title"],
-                    "page": ii.get("descriptionurl"), "creator": _clean_text(val("Artist"))[:200],
-                    "license": _clean_text(val("LicenseShortName")),
-                    "license_url": _clean_text(val("LicenseUrl"))})
-    return out
-
-
-def openverse(q, n, kind, orientation):
-    p = {
-        "q": q,
-        "page_size": n,
-        "mature": "false",
-        "extension": "jpg,png,webp",
-        "license_type": "commercial,modification",
-    }
-    if kind in ("photo", "illustration"):
-        p["category"] = "photograph" if kind == "photo" else "illustration,digitized_artwork"
-    if orientation in ("wide", "tall", "square"):
-        p["aspect_ratio"] = orientation
-    d = json.loads(get("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(p)))
-    out = []
-    for r in d.get("results", []):
-        url = r.get("url") or ""
-        if (r.get("filetype") or "").lower() == "svg" or urllib.parse.urlparse(url).path.lower().endswith(".svg"):
-            continue
-        out.append({"src": "openverse", "url": url, "w": r.get("width"), "h": r.get("height"),
-                    "title": r.get("title"), "page": r.get("foreign_landing_url"),
-                    "creator": r.get("creator"),
-                    "license": _format_openverse_license(r.get("license"), r.get("license_version")),
-                    "license_url": r.get("license_url") or ""})
-    return out
-
-
 def fits(w, h, orientation):
     if not w or not h:
         return True
@@ -144,6 +165,12 @@ def fetch(job):
         data = get(c["url"], timeout=25, max_bytes=MAX_BYTES)
         with open(path, "wb") as f:
             f.write(data)
+        if Image is None:
+            if not (data[:3] == b"\xff\xd8\xff" or data[:8] == b"\x89PNG\r\n\x1a\n"):
+                raise ValueError("not a JPEG or PNG")
+            if c.get("w") and c.get("h") and min(c["w"], c["h"]) < MIN_SIDE:
+                raise ValueError(f"too small {(c['w'], c['h'])}")
+            return c
         with Image.open(path) as im:
             w, h = im.size
             if min(w, h) < MIN_SIDE:
@@ -160,7 +187,15 @@ def fetch(job):
     except Exception as e:
         if os.path.exists(path):
             os.remove(path)
-        return {"error": f"{type(e).__name__}: {str(e)[:80]}", **c}
+        return {**c, "error": _reason(e)}
+
+
+def _reason(e):
+    if isinstance(e, urllib.error.HTTPError):
+        return f"HTTP {e.code}"
+    if isinstance(e, ValueError) and str(e).startswith("too small"):
+        return "too small"
+    return type(e).__name__
 
 
 def font(size):
@@ -172,6 +207,8 @@ def font(size):
 
 def sheets(index):
     """One row per slot, numbered tiles; 4 slots per sheet so each tile stays readable."""
+    if Image is None:
+        return []
     for f in os.listdir(ROOT):
         if f.startswith("sheet-"):
             os.remove(os.path.join(ROOT, f))
@@ -192,7 +229,8 @@ def sheets(index):
             y += head
             x = pad
             for c in info["candidates"]:
-                im = Image.open(c["file"])
+                with Image.open(c["file"]) as im:
+                    im = im.copy()
                 im.thumbnail((tw, th))
                 sheet.paste(im, (x + (tw - im.width) // 2, y + (th - im.height) // 2))
                 d.rectangle([x, y + th + 2, x + 34, y + th + 22], fill="black")
@@ -221,33 +259,57 @@ def search(slots_file):
     else:
         index = {}
 
+    def lookup(q, k):
+        found, errors, unreachable = [], [], 0
+        for provider in PROVIDERS:
+            name = provider.__name__
+            if name in LIMITED:
+                continue
+            try:
+                found += [{**c, "src": name} for c in provider(q, 20, k)]
+            except RateLimited:
+                LIMITED.add(name)
+                errors.append(f"{name}: rate-limited")
+            except Unreachable as e:
+                unreachable += 1
+                errors.append(f"unreachable ({str(e)[:80]})")
+            except Exception as e:
+                errors.append(f"{name}: {type(e).__name__}: {str(e)[:80]}")
+        return found, errors, unreachable > 0 and unreachable == len(errors) and not found
+
     def find(s):
         q, o, k = s["query"], s.get("orientation", "any"), s.get("kind", "photo")
-        found, errors = [], []
-        # Commons bitmap search cannot filter out photographs, so use Openverse only for illustrations.
-        sources = [lambda: openverse(q, 20, k, o)]
-        if k != "illustration":
-            sources.append(lambda: commons(q, 20))
-        for fn in sources:
-            try:
-                found += fn()
-            except Exception as e:
-                errors.append(f"{type(e).__name__}: {str(e)[:80]}")
+        found, errors, offline = lookup(q, k)
+        # The sources need every word to match, so a precise query often finds almost
+        # nothing: drop words from the end, keeping two so the subject stays specific.
+        words = q.split()
+        while not offline and len(found) < 3 and len(words) > 2:
+            words = words[:-1]
+            more, errs, offline = lookup(" ".join(words), k)
+            if more:
+                q = " ".join(words)
+            found += more
+            errors += errs
         seen, keep = set(), []
-        # interleave sources so both get a chance in the first tiles
-        ov = [c for c in found if c["src"] == "openverse"]
-        cm = [c for c in found if c["src"] == "commons"]
-        for c in [x for pair in zip(ov, cm) for x in pair] + ov[len(cm):] + cm[len(ov):]:
+        # interleave sources so each gets a chance in the first tiles
+        by_src = [[c for c in found if c["src"] == p.__name__] for p in PROVIDERS]
+        mixed = [c for row in zip_longest(*by_src) for c in row if c]
+        for c in mixed:
             if c.get("url") and c["url"] not in seen:
                 seen.add(c["url"]); keep.append(c)
         # the slot's orientation first; others can still be cropped with object-fit
         keep.sort(key=lambda c: not fits(c.get("w"), c.get("h"), o))
-        return s, keep[:PER_SLOT + 4], errors
+        return s, q, keep[:PER_SLOT + 4], errors, offline
 
-    with ThreadPoolExecutor(4) as ex:
+    with ThreadPoolExecutor(2) as ex:
         results = list(ex.map(find, slots))
-    report = []
-    for s, cands, errors in results:
+    if results and all(offline for *_, offline in results):
+        print("No image source could be reached (no internet or blocked egress):")
+        print("\n".join(sorted({e for *_, errs, _ in results for e in errs})))
+        print("Do not retry. Use the playbook's fallback for every image slot.")
+        sys.exit(3)
+    report, listing = [], []
+    for s, used_q, cands, errors, _ in results:
         slot = _validate_slot(s["slot"])
         cand_dir = os.path.join(ROOT, "cand")
         pat = re.compile(rf"^{re.escape(slot)}-\d+\.jpg$")
@@ -257,18 +319,36 @@ def search(slots_file):
         jobs = [(os.path.join(cand_dir, f"{slot}-{i}.jpg"), c) for i, c in enumerate(cands)]
         with ThreadPoolExecutor(8) as ex:
             got = list(ex.map(fetch, jobs))
-        ok = [dict(c, file=p) for (p, _), c in zip(jobs, got) if "error" not in c][:PER_SLOT]
+        ok = [dict(c, file=p) for (p, _), c in zip(jobs, got) if "error" not in c]
+        for p in [c["file"] for c in ok[PER_SLOT:]]:
+            os.remove(p)
+        ok = ok[:PER_SLOT]
         for n, c in enumerate(ok, 1):
             c["n"] = n
-        index[slot] = {"query": s["query"], "orientation": s.get("orientation", "any"),
+            listing.append(f"  {slot}={n}  {c['file']}  {c['src']} {c.get('w')}x{c.get('h')}")
+        index[slot] = {"query": used_q, "orientation": s.get("orientation", "any"),
                        "kind": s.get("kind", "photo"), "candidates": ok}
-        report.append(f"{slot}: {len(ok)} candidates" + (f" (search errors: {'; '.join(errors)})" if errors else ""))
+        notes = []
+        if used_q != s["query"]:
+            notes.append(f"searched as \"{used_q}\"")
+        failed = Counter(c["error"] for c in got if "error" in c)
+        if failed and not ok:
+            notes.append("downloads failed: " + ", ".join(f"{n} {why}" for why, n in failed.items()))
+        if errors:
+            notes.append("search errors: " + "; ".join(errors))
+        report.append(f"{slot}: {len(ok)} candidates" + (f" ({'; '.join(notes)})" if notes else ""))
+    if LIMITED:
+        report.append(f"rate-limited for now: {', '.join(sorted(LIMITED))} (try again in a few minutes, or use the playbook's next source)")
     with open(idx_path, "w") as f:
         json.dump(index, f, indent=1)
     names = sheets(index)
     print("\n".join(report))
-    print("Contact sheets (open each, then pick by number):")
-    print("\n".join(names))
+    if names:
+        print("Contact sheets (open each, then pick by number):")
+        print("\n".join(names))
+    else:
+        print("Pillow is not installed, so there are no contact sheets. Open each candidate, then pick by number:")
+        print("\n".join(listing))
 
 
 def hexrgb(h):
@@ -301,7 +381,19 @@ def pick(args):
     for p in picks:
         slot, n = p.split("=", 1)
         slot = _validate_slot(slot)
-        c = next(c for c in index[slot]["candidates"] if c["n"] == int(n))
+        c = next((c for c in index[slot]["candidates"] if c["n"] == int(n)), None)
+        if c is None:
+            sys.exit(f"{slot} has no candidate #{n}")
+        if Image is None:
+            if duo or grain:
+                print(f"{slot}: Pillow is not installed, so no duotone or grain was applied")
+            out = os.path.join(ASSETS, slot + os.path.splitext(c["file"])[1])
+            shutil.copyfile(c["file"], out)
+            credits[slot] = {k: c.get(k) for k in ("title", "page", "creator", "license", "license_url", "src")} | {"file": out}
+            with open(cred_path, "w") as f:
+                json.dump(credits, f, indent=1)
+            print(f"{slot} <- #{n} {c['src']} {(c.get('title') or '')[:60]} -> {out}")
+            continue
         im = Image.open(c["file"]).convert("RGB")
         im.thumbnail((2000, 2000))
         apply_fx = treat is None or slot in treat
