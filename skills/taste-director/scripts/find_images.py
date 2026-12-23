@@ -207,11 +207,11 @@ def font(size):
 
 def sheets(index):
     """One row per slot, numbered tiles; 4 slots per sheet so each tile stays readable."""
-    if Image is None:
-        return []
     for f in os.listdir(ROOT):
         if f.startswith("sheet-"):
             os.remove(os.path.join(ROOT, f))
+    if Image is None:
+        return []
     slots = list(index)
     tw, th, pad, head = 300, 220, 10, 34
     f_big, f_small = font(22), font(14)
@@ -260,11 +260,12 @@ def search(slots_file):
         index = {}
 
     def lookup(q, k):
-        found, errors, unreachable = [], [], 0
+        found, errors, tried, unreachable = [], [], 0, 0
         for provider in PROVIDERS:
             name = provider.__name__
             if name in LIMITED:
                 continue
+            tried += 1
             try:
                 found += [{**c, "src": name} for c in provider(q, 20, k)]
             except RateLimited:
@@ -275,7 +276,7 @@ def search(slots_file):
                 errors.append(f"unreachable ({str(e)[:80]})")
             except Exception as e:
                 errors.append(f"{name}: {type(e).__name__}: {str(e)[:80]}")
-        return found, errors, unreachable > 0 and unreachable == len(errors) and not found
+        return found, errors, tried > 0 and unreachable == tried
 
     def find(s):
         q, o, k = s["query"], s.get("orientation", "any"), s.get("kind", "photo")

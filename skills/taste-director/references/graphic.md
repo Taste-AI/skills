@@ -104,7 +104,7 @@ Render a screenshot at the **exact requested pixel dimensions** (the canvas fram
 When a browser or screenshot tool is available, also verify programmatically:
 - Exact canvas fit with zero overflow (`scrollWidth <= width`, `scrollHeight <= height`, rendered PNG is `width × height`).
 - Every chosen font is `loaded` in `document.fonts` (no silent fallback).
-- Zero broken images and zero placeholders left (`document.querySelectorAll('[data-image-slot]').length === 0`).
+- Zero broken images (`<img>` with `naturalWidth === 0`) and zero placeholders left (`document.querySelectorAll('[data-image-slot]').length === 0`).
 - Zero accidental element overlaps and zero text clipped at the canvas edges.
 - Exact WCAG contrast ratios match `decisions.json` (≥4.5:1 small details, ≥3:1 display).
 
@@ -119,6 +119,6 @@ Record the checks in `decisions.json`. Fix what fails, re-screenshot once, then 
 
 ## 9. Deliver
 
-Give the user `index.html` (plus any linked `style.css` and referenced `assets/` files), `moodboard.html`, `research/decisions.json` (and `research/images/credits.json` only if the image script was used), with a short note: the client identity and where it came from (supplied, saved brand, extracted, or none and why), the three sources and their links (or the composition source alone when the brand fixed colour and type), the visual concept and three transformations, any font stand-in, any step that fell back or was skipped, and anything that still fails the check.
+Give the user `index.html` (plus any linked `style.css` and referenced `assets/` files), `moodboard.html`, `research/decisions.json` (and `research/images/credits.json` when images came from a web search or the image script), with a short note: the client identity and where it came from (supplied, saved brand, extracted, or none and why), the three sources and their links (or the composition source alone when the brand fixed colour and type), the visual concept and three transformations, any font stand-in, any step that fell back or was skipped, and anything that still fails the check.
 
 For a later change, work from the saved decisions and redo only the steps the request changes.
