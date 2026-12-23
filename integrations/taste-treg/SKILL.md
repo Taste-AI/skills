@@ -1,0 +1,43 @@
+---
+name: taste-treg
+description: >-
+  Use Taste Labs design tools through treg: search curated websites, graphic assets, slide decks and web app flows for design references, extract a website's design system, and check how closely a page follows a brand. Use when the Taste Labs tools reach you through treg (tool ids that start with `tastelabs.`) and you are finding design references, designing something new from them, or building a page inside an existing brand. With the Taste Engine MCP connected, use taste-search, taste-director or brand-adherence directly instead.
+---
+
+# Taste Labs on treg
+
+treg already handles the account and the key, so skip every step in the playbooks about connecting the MCP, signing up or API keys.
+
+## The tools
+
+The playbooks below were written for the Taste Engine MCP. Where one names a tool from the last column, call the treg tool on its row.
+
+| treg tool | HTTP API | name in the playbooks |
+|---|---|---|
+| `tastelabs.web.design.search` | `POST /v2/search` | `search` |
+| `tastelabs.companies.brand.styleguide` | `POST /v2/extract/website` | `extract_website` |
+| `tastelabs.companies.brand.styleguide.status` | `GET /v2/extractions/{id}` | `get_extraction` |
+| `tastelabs.web.design.adherence` | `POST /v2/verify/brand-adherence` | `verify_brand_adherence` (fast) |
+| `tastelabs.web.design.adherence.full` | `POST /v2/verify/brand-adherence` | `verify_brand_adherence` with `mode="full"` |
+| `tastelabs.web.design.adherence.status` | `GET /v2/verifications/{id}` | `get_verification` |
+
+Parameters are the same as the [HTTP API](https://docs.tastelabs.com). A few differ from the MCP calls in the playbooks:
+
+- `search(result_id="<id>")`: send `"result": {"media_type": "<the card's media_type>", "id": "<id>"}`.
+- `get_extraction(extraction_id, sections=[...])`: the id goes in the path, and `sections` is one comma-separated string (`"colors,typography"`).
+- `session_id`: the HTTP API returns one but takes none. Ignore what the playbooks say about passing it.
+- Search results carry image links, not inline previews. Download an image to look at it.
+
+Extractions and brand checks are jobs. The start call answers with an `id`; read it with the matching `.status` tool until `status` is `completed` or `failed`. A brand check on a page that can't be loaded ends `completed` with a `skip_reason` and no findings, and it is charged: check for `skip_reason` before you read an empty result as a pass.
+
+## Pick the playbook and follow it
+
+- **References only** (inspiration, a moodboard): [taste-search](https://github.com/Taste-AI/skills/blob/main/skills/taste-search/SKILL.md).
+- **Something new from references** (a web page, a web app screen, a poster, a slide, a redesign): [taste-director](https://github.com/Taste-AI/skills/blob/main/skills/taste-director/SKILL.md). It sends you on to one of its playbooks in `references/`.
+- **A web page inside an existing brand's site design system** ("a pricing page for X"): [brand-adherence](https://github.com/Taste-AI/skills/blob/main/skills/brand-adherence/SKILL.md).
+
+If you can't open links, read the same files from `GET https://api.tastelabs.com/v2/skills/<skill>/<path>`, for example `/v2/skills/taste-director/references/website.md`. Where a playbook says `get_skill(name, path)`, fetch that file from either place.
+
+## Tools that aren't on treg yet
+
+`get_search_result`, `get_deck_slides`, `get_webapp_flow_steps`, `extract_brand_asset`, `extract_brand_kit`, `extract_photography`, `list_brands`, `get_brand_foundation` and `send_feedback`. When a playbook step needs one of them, take the fallback the playbook gives for that step, or skip only that step and say so when you deliver. For colour and type from a graphic result or a slide, use a website reference with `tastelabs.companies.brand.styleguide` instead.
