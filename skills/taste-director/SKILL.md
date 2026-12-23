@@ -16,7 +16,7 @@ Work in the project folder: every file path below is relative to it.
 
 ## What you need
 
-The Taste Engine MCP (`search`, `get_search_result`, `get_deck_slides`, `get_webapp_flow_steps`, `extract_website`, `extract_brand_asset`, `extract_brand_kit`, `get_extraction`, `list_brands`, `get_brand_foundation`, `send_feedback`, `get_skill` — including `taste-search`), plus optionally a browser or screenshot tool (for visual checks) and Python + Pillow (for `scripts/find_images.py` and slicing/sampling images). None of those local tools are hard requirements: where one is missing or scripts cannot be run, use the fallback the playbook gives, or skip only that part and say so when you deliver.
+The Taste Engine MCP (`search`, `get_search_result`, `get_deck_slides`, `get_webapp_flow_steps`, `extract_website`, `extract_brand_asset`, `extract_brand_kit`, `get_extraction`, `list_brands`, `get_brand_foundation`, `send_feedback`, `get_skill` — including `taste-search`), plus optionally a browser or screenshot tool (for visual checks), a web search tool (an image fallback), and Python with Pillow (for `scripts/find_images.py`, which also runs without Pillow, and for slicing/sampling images). None of those local tools are hard requirements: where one is missing or scripts cannot be run, use the fallback the playbook gives, or skip only that part and say so when you deliver.
 
 **Sessions.** Run your first Taste Engine call alone so it returns a `session_id`, then pass that `session_id` into every later call of the task that accepts one — do not fire two initial searches in parallel before you have a `session_id`, or the run splits into two sessions.
 
@@ -59,6 +59,26 @@ The playbooks extract real colour and typography values with the Taste Engine ra
 - Call `extract_website(url, sections=[...])` with a website's page URL, or `extract_brand_asset(url)` with a graphic search result's `image_url` or an individual slide's `image_url` / `cover_url` / `best_slide_url` (it must be a single direct HTTPS image file — never a webpage or a deck's `overview_url` contact sheet). Both return an extraction `id`. If a brand asset extraction fails with `error.code` `NOT_A_BRAND_ASSET`, don't send that image again: use another result.
 - Poll and read with `get_extraction(extraction_id)` — check only the ids that are not finished yet, between other work and not in a loop, until `status` is `"completed"`. Once `"completed"`, the same response returns `result` and `artifacts`.
 - An extraction has failed if it errors, is refused, has `status: "failed"`, is still running when the rest of the planning step is done, or returns something that is not the reference you chose (an error page, a cookie wall). Then use the fallback the playbook gives.
+
+## How images are found (shared)
+
+Every photograph or illustration a playbook asks for goes through this, once the layout, palette and type are set.
+
+**Brief each slot first.** Under `images` in `research/decisions.json`, write one entry per slot: what it shows, as a concrete subject and setting (*"a potter's hands on the wheel, wet clay, side light"*, not *"craft"*); whether it shows what the client offers (then it stays untreated) or is a backdrop; its crop and orientation in the layout; and how it sits with the palette (warm or cool, light or dark, where text lies over it). Choose real, specific scenes over posed stock: no handshakes, no models smiling at the camera, no people pointing at laptops. A person at work who looks up is fine.
+
+**Then source each slot, taking the first of these that works:**
+
+1. **The client's own images:** files the user supplied, used as given, and, for an existing business, photos from its own site or press page (download them into `assets/`, open each, and credit the page).
+2. **A named or connected tool:** an image source or tool the user or project names, or an image-search or image-generation tool your environment already has. Give it each slot's brief together with the palette, the light and the crop or orientation, so the pictures come back as one set.
+3. **The web search tool you already have.** Search for each slot's brief as a photographer would describe the shot, and look for high-craft, unwatermarked photographs. Skip watermarked stock sites (Getty, iStock, Shutterstock, Alamy). Download each image into `assets/<slot>.jpg` (never hotlink), open every file to confirm it shows the brief, has no watermark, and sits with the others as one set, and add its page URL to `research/images/credits.json`.
+4. **`scripts/find_images.py`**, when you have no web search tool or the pages you found refuse downloads (needs Python and internet; Pillow is optional). When you read the skill through the MCP, fetch it with `get_skill(name="taste-director", path="scripts/find_images.py")` and save it to `scripts/find_images.py`.
+   - Write `research/images/slots.json` from the briefs: `[{"slot": "hero", "query": "potter hands clay", "orientation": "any", "kind": "photo"}, …]`, with 2 to 3 concrete subject words (never style words like "moody" or "minimal"); `orientation` is `wide`, `tall`, `square` or `any` (prefer `any` when `object-fit: cover` does the crop), `kind` is `photo` or `illustration`. The script searches Openverse by keyword.
+   - Run `python3 scripts/find_images.py search research/images/slots.json`. It writes numbered contact sheets (`research/images/sheet-*.png`); without Pillow it lists the candidate files instead. Open every sheet (or file) and pick the candidates that match each brief and look like one set. For a slot with no fit, search once more with new words for that slot only.
+   - Apply with `python3 scripts/find_images.py pick hero=3 studio=1 …`: it writes `assets/<slot>.jpg` and `research/images/credits.json`.
+   - If it exits with code 3, no image source can be reached from here: do not retry, go on to 5.
+5. **Otherwise, design the slot without a photo.** Take the first that suits the layout source: remove the slot and let the content beside it take its room; or make it a block of type or colour from the palette (a large word, figure or quote, or a pattern or texture the layout source uses, in CSS); only if neither works, a simple drawn SVG. Never draw a crude picture of the subject in place of a photo.
+
+While you build, each image slot is a grey block carrying `data-image-slot="<slot>"`, and each one is replaced by its image or its design from 5. None may be left: `document.querySelectorAll('[data-image-slot]').length` is 0 in the finished piece. Record each slot's source in `images` (`user`, `tool`, `web`, `script` or `designed`), and name the slots designed without a photo when you deliver.
 
 ## Reporting issues
 

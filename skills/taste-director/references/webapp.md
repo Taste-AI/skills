@@ -151,6 +151,7 @@ Build what the request asks for, as a working app: every screen reachable, and e
 - **Navigation goes somewhere.** An action leads to its own view, panel or step, as in the references. Do not put every option in the same dropdown or left menu.
 - **Only the brand.** Write the brand from step 5 as tokens in `:root` first (colours, fonts, radii, line weights, shadows, heights, spacing) and build every component from them: only the palette and only the chosen fonts, as `references/website.md` step 6 says, and no button, field, card or menu drawn another way than `brand` says.
 - **Realistic content,** written for this client: real-looking names, amounts and dates.
+- **Pictures the content needs** (products, listings, people, places) are found as "How images are found" in `SKILL.md` says, once the screens work. Small avatars can be initials on a palette colour instead. No grey block is left: `document.querySelectorAll('[data-image-slot]').length` is 0.
 
 ### Avoid AI tells
 
@@ -215,6 +216,6 @@ While you walk, do not fix anything and do not explain anything away: "the plan 
 
 ## 10. Deliver
 
-Give the user what you built, `research/decisions.json` and `research/walkthrough.json`, with a short note: the client identity and where it came from, the references you used and what each gave you, the colour and type sources with their links, any font you replaced, any step you skipped and anything that still fails the check.
+Give the user what you built, `research/decisions.json` and `research/walkthrough.json` (and `research/images/credits.json` when images came from a web search or the image script), with a short note: the client identity and where it came from, the references you used and what each gave you, the colour and type sources with their links, any font you replaced, any step you skipped and anything that still fails the check.
 
 For a later change, work from the saved decisions and redo only the steps the request changes.

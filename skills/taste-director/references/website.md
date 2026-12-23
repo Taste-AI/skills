@@ -182,7 +182,7 @@ Build what the request asks for (`index.html` and `style.css`, with `script.js` 
 - **Only the chosen fonts,** set the way the type source sets them (or the client's own typefaces when a brand identity was resolved).
 - **The client's logo, when the identity has one:** the brand's own file, unaltered, on a background its rules allow, at a size that reads. Never redraw it or set the name in a look-alike font.
 - **Any detail from the colour or type source appears on the page,** recognisably.
-- **Grey blocks while you build; the images go in at step 7.** Wherever the page needs a photograph or an illustration, put a plain grey block at the size and crop the layout needs, with a note in the code of what it will show: mid grey `#BDBDBD`, or dark grey `#4D4D4D` where light text sits on it. The blocks are placeholders only: none is left in the finished page. Simple geometric shapes or patterns that the layout source uses can be built in CSS in palette colours, but only fall back to drawing custom SVGs if there is no other alternative. If the user supplied their own images, use those.
+- **Grey blocks while you build; the images go in at step 7.** Wherever the page needs a photograph or an illustration, put a plain grey block with `data-image-slot="<slot>"` at the size and crop the layout needs, with a note in the code of what it will show: mid grey `#BDBDBD`, or dark grey `#4D4D4D` where light text sits on it. The blocks are placeholders only: none is left in the finished page. Simple geometric shapes or patterns that the layout source uses can be built in CSS in palette colours, but only fall back to drawing custom SVGs if there is no other alternative. If the user supplied their own images, use those.
 - **Realistic copy,** written for this client. Follow the scope of the request: one page if it asks for one page.
 - **Live interactivity and motion.** Make the page feel alive in a way that fits this client and the reference's visual character: working controls and flows (filters, drawers, modals, tabs, booking or pricing interactions), smooth state transitions on buttons, inputs and panels (never stiff snaps or dead hovers), and one or two authored motion moments that direct attention and reflect the brand's character rather than scattered decorative effects or identical section fades. Do not hide sections at `opacity: 0` waiting for scroll (content must stay visible on load and in full-page captures), and respect `prefers-reduced-motion`.
 
@@ -200,16 +200,7 @@ Unless the brief explicitly requires one, keep every one of these off the page:
 
 ## 7. Images, last
 
-Add images only once the layout, palette and type are set, in this order:
-
-1. **The user's own images:** use them as given.
-2. **The user's/project's instructions or connected image tools:** if the user or project specifies an image source or tool, or your environment already provides an image-search or image-generation tool, use that first.
-3. **Otherwise, use `scripts/find_images.py`** (only when you have no other image source or tool; needs Python with Pillow — fetch it via `get_skill(name="taste-director", path="scripts/find_images.py")` and save it to `scripts/find_images.py` when reading through the MCP). Do not search in a browser or on stock sites.
-   - Write `research/images/slots.json`: `[{"slot": "hero", "query": "potter hands clay", "orientation": "any", "kind": "photo"}, …]`. Use 2 to 3 concrete subject words (never style words like "moody" or "minimal"); `orientation` is `wide`, `tall`, `square` or `any` (prefer `any` when `object-fit: cover` handles cropping so narrow queries don't come back empty), `kind` is `photo` or `illustration`.
-   - Run `python3 scripts/find_images.py search research/images/slots.json` to search Wikimedia Commons and Openverse and generate numbered contact sheets (`research/images/sheet-*.png`).
-   - Open every sheet and pick cohesive, well-cropped candidates. For misses, re-run once with revised queries for only those slots (two searches at most); redesign any slot that still has nothing without a photo.
-   - Apply with `python3 scripts/find_images.py pick hero=3 studio=1 …` to write `assets/<slot>.jpg` and `research/images/credits.json`, then replace each grey block.
-   - **If you cannot run Python scripts (or Pillow is unavailable):** never guess or invent unverified image URLs. Redesign the slot cleanly with typography and colour; only fall back to drawing custom SVGs if there is no other alternative, and note any missing photo slots when you deliver.
+Add images only once the layout, palette and type are set. Brief every grey block and source it as "How images are found" in `SKILL.md` says, in its order, then replace the block with the image or with the design that step 5 there gives it.
 
 **Treat an image only where it is part of the page's style.**
 
@@ -224,8 +215,8 @@ Inspect the built page (with all layout transformations and images in) using wha
    - zero horizontal overflow (`scrollWidth <= clientWidth`) and no text running outside the viewport,
    - content sits cleanly on the columns, margins and gutters of each breakpoint range,
    - zero clipped text (`text_clipping`), zero overlapping text (`text_collisions`), and zero unintended empty vertical bands,
-   - zero broken images (`<img>` with `naturalWidth === 0`) and zero grey placeholder blocks left behind,
-   - every chosen web font is `loaded` in `document.fonts` (no silent fallback to system fonts),
+   - zero broken images (`<img>` with `naturalWidth === 0`) and zero placeholders left (`document.querySelectorAll('[data-image-slot]').length === 0`),
+   - every chosen web font is `loaded` in `document.fonts` (no silent fallback to system fonts). Only when the fonts cannot be downloaded at all (no internet, blocked egress), end each `font-family` with the system stack of the same kind (`ui-serif, Georgia, serif`, `ui-sans-serif, system-ui, sans-serif` or `ui-monospace, monospace`), check the page in those, and name the fonts that did not load when you deliver,
    - WCAG contrast ratios (≥4.5:1 body/labels, ≥3:1 large headings) and minimum sizes (body ≥16 px, labels ≥12 px).
 2. **Visual & craft inspection:** take full-page screenshots at 1440 and 390 px wide (plus spot-check 768, 1024 and 1280 px), slice 1440 and 390 into 900 px screen-height pieces when inspecting tall pages, and check every slice and computed style:
    - **Layout:** put your full page next to the layout source's, at the same width, and ask two questions. Both must pass.
@@ -235,7 +226,7 @@ Inspect the built page (with all layout transformations and images in) using wha
    - **Type:** are the fonts the chosen ones, set the way the type source sets them, in the colour pairs you chose for them? Is any of them on the never-shortlist list? That is only allowed if it is the client's own font, or the extraction names it as the reference's own font; otherwise compare again.
    - **Client identity (when resolved):** every colour on the page is a brand colour (or a tint of one) in the brand's proportions, the type is the brand's (or its recorded stand-in), the logo is the brand's own file on an allowed background, and no reference palette or font slipped in.
    - **Details from the colour or type source:** for each one, find it in the reference and on the page. Remove any that does not fit the layout source's look.
-   - **Images:** is every grey block replaced by a picked image, or redesigned without one? Do the images look like one set and fit their crops, and are the images that show what the client offers untreated? Swap a pick from the contact sheets if one does not fit (no new search). No grey block is left on the page.
+   - **Images:** is every grey block replaced by a picked image, or redesigned without one? Do the images look like one set and fit their crops, and are the images that show what the client offers untreated? Swap a pick from the candidates you already downloaded if one does not fit (no new search). No grey block is left on the page: a slot that still has no image is designed without one, as step 5 of "How images are found" says.
    - **Responsive widths (390, 768, 1024, 1280, 1440):** content sits on the columns of that range, nothing overflows sideways, navigation stays reachable, content order holds, and every block keeps its idea.
    - **Reading:** no clipped/covered text, no broken mid-word wraps, no low-contrast text, no body under 16 px or label under 12 px.
    - **Skimming:** on every screen-height slice, one thing is clearly biggest and seen first, there is one order to read in, and the opening screen has one main action. Where several blocks compete, each with its own headline, give one the lead and let the others step back (smaller type, no headline of their own), keeping the source's look.
@@ -247,6 +238,6 @@ Inspect the built page (with all layout transformations and images in) using wha
 
 ## 9. Deliver
 
-Give the user the finished design, `moodboard.html`, `research/decisions.json` and, when the image script was used, `research/images/credits.json`, with a short note: the client identity and where it came from (supplied, saved brand, extracted, or none and why), the three sources and their links (or the layout source alone when the brand fixed colour and type), your assumptions about the client, any font you replaced, any step that fell back or was skipped, and anything that still fails the check.
+Give the user the finished design, `moodboard.html`, `research/decisions.json` and, when images came from a web search or the image script, `research/images/credits.json`, with a short note: the client identity and where it came from (supplied, saved brand, extracted, or none and why), the three sources and their links (or the layout source alone when the brand fixed colour and type), your assumptions about the client, any font you replaced, any step that fell back or was skipped, and anything that still fails the check.
 
 For a later change, work from the saved decisions and redo only the steps the request changes.

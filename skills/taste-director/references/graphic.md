@@ -95,7 +95,7 @@ Build a single self-contained HTML file (`index.html`, with inline CSS/SVG or a 
 
 Most posters, flyers and title slides are stronger as pure typography, geometric framing and print texture — **skip this step unless your chosen direction genuinely calls for a photograph.**
 
-If the piece does need photography: use the user's own images first, or follow their/project instructions or use an image-search or image-generation tool already connected in your environment. Only when you have no other image source or tool, use `scripts/find_images.py` (fetch via `get_skill(name="taste-director", path="scripts/find_images.py")` and save to `scripts/find_images.py` when reading through the MCP): write `research/images/slots.json` (`[{"slot": "hero", "query": "2 to 3 concrete subject words", "orientation": "any", "kind": "photo"}]` — prefer `orientation: "any"` when cropped with `object-fit: cover`), run `python3 scripts/find_images.py search research/images/slots.json`, open `research/images/sheet-*.png`, and apply picks with `python3 scripts/find_images.py pick hero=3 …` (adding `--duotone "#DARK,#LIGHT"` / `--grain 0.05` with `--treat hero` only on graphic backdrops, never on client products or people unless the poster direction explicitly treats them as editorial print art). If you cannot run Python scripts (or Pillow is unavailable), never invent unverified image URLs — lean on typography and colour, and only fall back to drawing custom SVGs if there is no other alternative.
+If the piece does need photography, brief and source it as "How images are found" in `SKILL.md` says, in its order. Treat a picked photo (`pick hero=3 --duotone "#DARK,#LIGHT" --grain 0.05 --treat hero`) only when it is a graphic backdrop, never client products or people unless the direction explicitly treats them as editorial print art. When no photo can be found, the piece goes on as pure typography, colour and print texture (step 5 there): no grey block and no placeholder frame is left on the canvas.
 
 ## 8. Check once at exact canvas dimensions
 
@@ -104,6 +104,7 @@ Render a screenshot at the **exact requested pixel dimensions** (the canvas fram
 When a browser or screenshot tool is available, also verify programmatically:
 - Exact canvas fit with zero overflow (`scrollWidth <= width`, `scrollHeight <= height`, rendered PNG is `width × height`).
 - Every chosen font is `loaded` in `document.fonts` (no silent fallback).
+- Zero broken images (`<img>` with `naturalWidth === 0`) and zero placeholders left (`document.querySelectorAll('[data-image-slot]').length === 0`).
 - Zero accidental element overlaps and zero text clipped at the canvas edges.
 - Exact WCAG contrast ratios match `decisions.json` (≥4.5:1 small details, ≥3:1 display).
 
@@ -118,6 +119,6 @@ Record the checks in `decisions.json`. Fix what fails, re-screenshot once, then 
 
 ## 9. Deliver
 
-Give the user `index.html` (plus any linked `style.css` and referenced `assets/` files), `moodboard.html`, `research/decisions.json` (and `research/images/credits.json` only if the image script was used), with a short note: the client identity and where it came from (supplied, saved brand, extracted, or none and why), the three sources and their links (or the composition source alone when the brand fixed colour and type), the visual concept and three transformations, any font stand-in, any step that fell back or was skipped, and anything that still fails the check.
+Give the user `index.html` (plus any linked `style.css` and referenced `assets/` files), `moodboard.html`, `research/decisions.json` (and `research/images/credits.json` when images came from a web search or the image script), with a short note: the client identity and where it came from (supplied, saved brand, extracted, or none and why), the three sources and their links (or the composition source alone when the brand fixed colour and type), the visual concept and three transformations, any font stand-in, any step that fell back or was skipped, and anything that still fails the check.
 
 For a later change, work from the saved decisions and redo only the steps the request changes.
