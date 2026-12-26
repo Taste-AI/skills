@@ -26,7 +26,7 @@ from pathlib import Path
 try:
     from PIL import Image, ImageDraw
 except ImportError:
-    print("wireframe.py needs Pillow (pip install pillow)", file=sys.stderr)
+    print("wireframe.py needs Pillow: run `pip install pillow` and try again", file=sys.stderr)
     sys.exit(2)
 
 WORK_W = 240       # the screenshot is read at this width: 1 px here is 6 px at 1440
