@@ -14,7 +14,7 @@ Skills use the open [`SKILL.md`](https://github.com/vercel-labs/skills) standard
 
 ## Integrations
 
-`integrations/` holds skills for agents that reach the Taste Engine through another service, kept out of `skills/` so the installs and plugins below don't pick them up. [`taste-treg`](integrations/taste-treg/SKILL.md) is for agents calling Taste Labs tools through [treg](https://treg.to). A daily check (`uv run scripts/check_treg_tools.py`) fails when its tool table no longer matches treg's catalog or our API.
+`integrations/` holds skills for agents that reach the Taste Engine through another service, kept out of `skills/` so the installs and plugins below don't pick them up. [`taste-treg`](integrations/taste-treg/SKILL.md) is for agents calling Taste Labs tools through [treg](https://treg.to).
 
 ## Install Skills
 
