@@ -10,4 +10,4 @@ reviews:
         change to that table, and tell the author the taste-treg table needs updating too. Flag nothing else.
       include:
         - "skills/**"
-        - "integrations/**"
+        - "integrations/taste-treg/SKILL.md"
