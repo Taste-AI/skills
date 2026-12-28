@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://cubic.dev/schema/cubic-repository-config.schema.json
+version: 1
+reviews:
+  custom_rules:
+    - name: "taste-treg tool table"
+      description: >-
+        integrations/taste-treg/SKILL.md maps each treg tool to the Taste Engine tool name the playbooks use
+        (search, extract_website, get_extraction, verify_brand_adherence, get_verification). Flag a pull request
+        that renames or removes one of those tool names, or changes how it is called, in skills/ without the same
+        change to that table, and tell the author the taste-treg table needs updating too. Flag nothing else.
+      include:
+        - "skills/**"
+        - "integrations/taste-treg/SKILL.md"
